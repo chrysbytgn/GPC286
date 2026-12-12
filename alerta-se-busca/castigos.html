@@ -37,6 +37,7 @@
 <body>
   <h1>🔒 Castigos</h1>
   <div class="lema">CASTIGADO y NO VAS, con la foto de quien tú elijas</div>
+  <div id="emergencia"></div>
   <nav class="pestanas"><a href="ajustes.html">🤠 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a class="activa" href="castigos.html">🔒 Castigos</a></nav>
 
   <section class="tarjeta">
@@ -87,9 +88,11 @@
   </section>
 
   <script src="js/recompensa.js"></script>
+  <script src="js/emergencia.js"></script>
   <script src="js/textos.js"></script>
   <script>
     "use strict";
+    SeBusca.emergencia.barra(document.getElementById("emergencia"));
     const $ = (id) => document.getElementById(id);
     const t = SeBusca.textos.leer();
     $("cmd1").textContent = `${t.comandoCastigo} @usuario`;
@@ -107,7 +110,7 @@
         $("estado").textContent = "✘ Los castigos están desactivados en 🤠 Carteles → «Castigos».";
         return;
       }
-      localStorage.setItem("seBusca.orden", JSON.stringify({ tipo, login, nombre: nombre || "", motivo: motivo || "", t: Date.now() }));
+      SeBusca.emergencia.ordenar("seBusca.orden", JSON.stringify({ tipo, login, nombre: nombre || "", motivo: motivo || "", t: Date.now() }));
       $("estado").style.color = "#2e6b2e";
       $("estado").textContent = `✔ ${tipo === "novas" ? "NO VAS" : "CASTIGADO"} enviado a OBS para ${login}.`;
     }

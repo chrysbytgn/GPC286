@@ -301,6 +301,42 @@
     return;
   }
 
+  // --- «!cumple 14/03» y «!cumple borrar» --------------------------------------
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const ultimoComando = new Map();
+  function alComandoCumple(m) {
+    const orden = C.interpretarCumple(m.texto, ajustes.comando, ajustes.palabraBorrar);
+    if (!orden) return false;
+    const usuario = C.limpiarUsuario(m.usuario);
+    if (!usuario) return true;
+    // Una vez cada 30 s por persona (evita que se llene la pantalla de rótulos).
+    if (Date.now() - (ultimoComando.get(usuario) || 0) < 30000) return true;
+    ultimoComando.set(usuario, Date.now());
+    const nombre = m.nombre || usuario;
+    const cmd = String(ajustes.comando || "!cumple").trim();
+    let texto;
+    if (orden.accion === "anotar") {
+      almacen.anotarCumple(usuario, orden.dia, orden.mes);
+      recalcular();
+      texto = `🎂 ${nombre}: apuntado el ${orden.dia} de ${MESES[orden.mes - 1]}`;
+    } else if (orden.accion === "borrar") {
+      almacen.borrarCumple(usuario);
+      recalcular();
+      texto = `🎂 ${nombre}: borrado de la lista de cumpleaños`;
+    } else {
+      texto = `🎂 ${nombre}: escribe ${cmd} día/mes, por ejemplo ${cmd} 14/03`;
+    }
+    if (ajustes.avisoComando !== false && ajustes.activo !== false) rotulo(texto);
+    return true;
+  }
+  function rotulo(texto) {
+    if (localStorage.getItem("seBusca.pausa") === "1") return;
+    const r = el("div", "rotulo-cumple", texto);
+    document.body.appendChild(r);
+    setTimeout(() => r.classList.add("fuera"), 5000);
+    setTimeout(() => r.remove(), 6000);
+  }
+
   // --- Arranque normal (OBS) --------------------------------------------------
   aplicarDisposicion();
   recalcular();
@@ -313,6 +349,7 @@
       canal: ajustes.canal,
       onEstado: mostrarEstado,
       onMensaje: (m) => {
+        if (alComandoCumple(m)) return;
         if (ajustes.modo === "saludo" && !C.esSaludo(m.texto, String(ajustes.saludos).split(","))) return;
         felicitar(m.usuario, m.nombre);
       },

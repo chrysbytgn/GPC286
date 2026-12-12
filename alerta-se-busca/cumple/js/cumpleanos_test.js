@@ -56,3 +56,15 @@ t("saludos", () => {
 t("textos con huecos", () => {
   igual(C.rellenar("Cumple {edad} en {canal}", { edad: 30, canal: "Lapoblet" }), "Cumple 30 en Lapoblet");
 });
+
+t("!cumple: apuntarse, borrarse y fechas no válidas", () => {
+  const I = globalThis.Cumple.interpretarCumple;
+  igual(I("!cumple 14/03"), { accion: "anotar", dia: 14, mes: 3 });
+  igual(I("!CUMPLE 1-12"), { accion: "anotar", dia: 1, mes: 12 });
+  igual(I("!cumple 29/02"), { accion: "anotar", dia: 29, mes: 2 });
+  igual(I("!cumple borrar"), { accion: "borrar" });
+  igual(I("!cumple 31/04"), { accion: "error" });
+  igual(I("!cumple 14/03/1995"), { accion: "error" });
+  igual(I("!cumple"), { accion: "error" });
+  igual(I("hola !cumple 14/03"), null);
+});

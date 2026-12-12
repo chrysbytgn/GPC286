@@ -314,3 +314,10 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .cartel.entrando, .cartel.saliendo { animation-duration: 0.01s; }
 }
+
+/* Rótulo pequeño de «!cumple» (confirmación en pantalla, sin foto). */
+.rotulo-cumple { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 22px; border-radius: 12px;
+  font: 700 26px/1.2 "Special Elite", "Courier New", monospace; color: #3a2410; background: #f1dfb4; border: 3px solid #6b4a24;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); animation: rotulo-entra 0.4s ease-out; transition: opacity 0.8s; z-index: 50; }
+.rotulo-cumple.fuera { opacity: 0; }
+@keyframes rotulo-entra { from { opacity: 0; transform: translate(-50%, 20px); } }

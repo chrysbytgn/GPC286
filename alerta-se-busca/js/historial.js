@@ -95,7 +95,9 @@
     try {
       iconos = JSON.parse(localStorage.getItem(CLAVE_ICONOS) || "{}");
     } catch (_e) { /* sin iconos */ }
-    return { version: 1, registros: leer(), iconos };
+    // Quien está en la lista de privacidad sale sin foto también en la copia.
+    const registros = leer().map((r) => ({ ...r, avatar: fotoPermitida(r.avatar, r.login, r.usuario), rivalAvatar: r.rivalAvatar ? fotoPermitida(r.rivalAvatar, r.rivalLogin, r.rival) : r.rivalAvatar }));
+    return { version: 1, registros, iconos };
   }
 
   function importar(copia) {

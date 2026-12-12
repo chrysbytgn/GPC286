@@ -106,6 +106,22 @@
     return String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   }
 
+  /** Descarga todos los cumpleaños (los del Excel y los del chat) en un Excel nuevo. */
+  function descargarExcel() {
+    const lista = [...(almacen.lista().lista || [])].sort((a, b) => a.mes - b.mes || a.dia - b.dia);
+    const dos = (n) => String(n).padStart(2, "0");
+    const filas = [["Usuario", "Cumpleaños", "Cómo se apuntó"]].concat(lista.map((e) => [
+      e.usuario,
+      `${dos(e.dia)}/${dos(e.mes)}${e.anio ? "/" + e.anio : ""}`,
+      e.origen === "chat" ? "Comando del chat" : "Excel o panel",
+    ]));
+    const hoja = global.XLSX.utils.aoa_to_sheet(filas);
+    hoja["!cols"] = [{ wch: 26 }, { wch: 14 }, { wch: 20 }];
+    const libro = global.XLSX.utils.book_new();
+    global.XLSX.utils.book_append_sheet(libro, hoja, "Cumpleaños");
+    global.XLSX.writeFile(libro, `cumpleanos-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+
   function pintarLista() {
     const datos = almacen.lista();
     const lista = datos.lista || [];
@@ -115,7 +131,7 @@
     $("filas").innerHTML = ordenada
       .filter((e) => !filtro || e.usuario.includes(filtro))
       .slice(0, 500)
-      .map((e) => `<tr><td>${escapar(e.usuario)}</td><td>${escapar(C.fechaBonita(e))}</td><td style="text-align:right"><button class="mini claro" data-borrar="${escapar(e.usuario)}" title="Quitar">✕</button></td></tr>`)
+      .map((e) => `<tr><td>${escapar(e.usuario)}</td><td>${escapar(C.fechaBonita(e))}${e.origen === "chat" ? ' <span title="Se apuntó en el chat con el comando">💬</span>' : ""}</td><td style="text-align:right"><button class="mini claro" data-borrar="${escapar(e.usuario)}" title="Quitar">✕</button></td></tr>`)
       .join("") || `<tr><td colspan="3" class="ayuda">Todavía no hay ninguna lista cargada.</td></tr>`;
 
     if (!lista.length && !$("resultado").innerHTML) {
@@ -139,7 +155,7 @@
     const borrar = e.target.closest("[data-borrar]");
     if (borrar) {
       const d = almacen.lista();
-      almacen.guardarLista(d.lista.filter((x) => x.usuario !== borrar.dataset.borrar), d.archivo);
+      almacen.guardarLista(d.lista.filter((x) => x.usuario !== borrar.dataset.borrar), d.archivo, true);
       pintarLista();
     }
     const probar = e.target.closest("[data-probar]");
@@ -161,7 +177,7 @@
     const d = almacen.lista();
     const lista = (d.lista || []).filter((x) => x.usuario !== usuario);
     lista.push({ usuario, dia: fecha.dia, mes: fecha.mes, anio: fecha.anio });
-    almacen.guardarLista(lista, d.archivo || "añadidos a mano");
+    almacen.guardarLista(lista, d.archivo || "añadidos a mano", true);
     $("nuevo-usuario").value = "";
     $("nueva-fecha").value = "";
     pintarLista();
@@ -179,6 +195,12 @@
           <button class="mini claro" data-permitir="${escapar(u.usuario)}" title="Podrá salir otra vez hoy">↺</button></span>`).join("")
       : `<p class="ayuda">Todavía no se ha felicitado a nadie hoy.</p>`;
   }
+  $("descargar-excel").addEventListener("click", descargarExcel);
+  $("aviso-comando").checked = almacen.ajustes().avisoComando !== false;
+  $("aviso-comando").addEventListener("change", () => almacen.guardarAjustes({ avisoComando: $("aviso-comando").checked }));
+  const cmdCumple = String(almacen.ajustes().comando || "!cumple");
+  $("ej-cumple").textContent = `${cmdCumple} 14/03`;
+  $("ej-borrar").textContent = `${cmdCumple} ${almacen.ajustes().palabraBorrar || "borrar"}`;
   $("reiniciar-hoy").addEventListener("click", () => { almacen.olvidarMostrado(null); pintarFelicitados(); pintarLista(); });
 
   // --- Vista previa y pruebas -----------------------------------------------------------

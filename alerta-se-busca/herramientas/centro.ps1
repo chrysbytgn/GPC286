@@ -53,6 +53,10 @@ function Guardar-Datos {
   }
 }
 
+# Órdenes rápidas (pausa, quitar cartel, probar cartel) del Centro a OBS: solo en memoria.
+$ordenes = New-Object System.Collections.ArrayList
+function Ahora-Ms { [double]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) }
+
 $tipos = @{
   '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'
   '.css' = 'text/css; charset=utf-8'; '.json' = 'application/json; charset=utf-8'
@@ -81,6 +85,21 @@ while ($listener.IsListening) {
     if ($req.HttpMethod -eq 'OPTIONS') { Responder $resp 204 $null $null }
     elseif ($ruta -eq 'api/estado') {
       Responder $resp 200 'application/json' ([Text.Encoding]::UTF8.GetBytes('{"ok":true}'))
+    }
+    elseif ($ruta -eq 'api/orden' -and $req.HttpMethod -eq 'POST') {
+      $lector = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
+      $o = $lector.ReadToEnd() | ConvertFrom-Json
+      if ([string]$o.clave -like 'seBusca.*') {
+        [void]$ordenes.Add(@{ id = (Ahora-Ms); clave = [string]$o.clave; valor = $o.valor })
+        while ($ordenes.Count -gt 50) { $ordenes.RemoveAt(0) }
+      }
+      Responder $resp 200 'application/json' ([Text.Encoding]::UTF8.GetBytes('{"ok":true}'))
+    }
+    elseif ($ruta -eq 'api/ordenes') {
+      $desde = [double]$req.QueryString['desde']
+      $sel = @($ordenes | Where-Object { $_.id -gt $desde })
+      $json = ConvertTo-Json -InputObject @{ ordenes = $sel; ahora = (Ahora-Ms) } -Depth 5 -Compress
+      Responder $resp 200 'application/json; charset=utf-8' ([Text.Encoding]::UTF8.GetBytes($json))
     }
     elseif ($ruta -eq 'api/datos' -and $req.HttpMethod -eq 'POST') {
       # Recibe { claves: { k: { v, t } }, desde: t } y devuelve lo que sea más nuevo que «desde».

@@ -104,6 +104,15 @@
     comandoLurk: "!lurk",
     comandoNoFoto: "!nofoto",
     comandoSiFoto: "!sifoto",
+    // Emergencia (emisora y mods): pausar, seguir y quitar el cartel de ahora.
+    comandoPausa: "!pausa",
+    comandoSeguir: "!seguir",
+    comandoQuitar: "!quitar",
+    // Accesibilidad y anti-spam.
+    movimiento: "normal", // normal | reducido (sin estrellas, partículas ni balanceos)
+    repeticionSegundos: "60", // misma persona y mismo cartel (castigo, duelo, raid…) no se repite antes
+    colaMaxima: "8", // con más carteles esperando, los follows y extras no salen (se guardan)
+    colaPrioridad: "si", // raids y subs pasan delante de follows
     textoLurk: "{usuario} se va en la diligencia… ¡vuelve pronto!",
     lurkAltura: "abajo", // abajo | arriba
     lurkEstilo: "lapoblet", // lapoblet (su dibujo) | dibujo (la de serie)

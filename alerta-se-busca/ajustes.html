@@ -74,6 +74,7 @@
     <p>Cambia textos, tipografías, sonidos y qué carteles salen. Se guarda solo y la alerta lo usa al momento. Deja un campo vacío para usar el texto original.</p>
   </header>
 
+  <div id="emergencia"></div>
   <nav class="pestanas"><a class="activa" href="ajustes.html">🤠 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a href="castigos.html">🔒 Castigos</a></nav>
 
   <div class="marco">
@@ -205,6 +206,45 @@
           <div><label for="comandoNoFoto">Comando para quitar la foto</label><input id="comandoNoFoto" data-campo="comandoNoFoto"></div>
           <div><label for="comandoSiFoto">Comando para volver a ponerla</label><input id="comandoSiFoto" data-campo="comandoSiFoto"></div>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>♿ Accesibilidad y anti-spam</legend>
+        <small>Para quien se marea con el movimiento y para que el chat no llene la pantalla. El volumen de cada tipo de cartel está en «Sonidos».</small>
+        <div class="doble">
+          <div><label for="movimiento">Movimiento</label>
+            <select id="movimiento" data-campo="movimiento"><option value="normal">Normal</option><option value="reducido">Menos movimiento (sin estrellas, partículas ni destellos)</option></select></div>
+          <div><label for="repeticionSegundos">No repetir el mismo cartel a la misma persona antes de (segundos)</label>
+            <input id="repeticionSegundos" data-campo="repeticionSegundos" type="number" min="0" max="3600"></div>
+        </div>
+        <div class="doble">
+          <div><label for="colaMaxima">Si hay más de estos carteles esperando, los follows no salen</label>
+            <input id="colaMaxima" data-campo="colaMaxima" type="number" min="3" max="50"></div>
+          <div><label for="colaPrioridad">Raids y subs pasan delante</label>
+            <select id="colaPrioridad" data-campo="colaPrioridad"><option value="si">Sí</option><option value="no">No, en orden de llegada</option></select></div>
+        </div>
+        <small>Afecta a castigos, «no vas», duelos, fianzas, raids, VIP y aniversarios. Las subs y los bits salen siempre. Lo que no sale se guarda igual en el álbum y los créditos.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>💾 Copia de seguridad</legend>
+        <small>Guarda en un archivo todos tus ajustes, el álbum, los rankings, la lista de privacidad, los cumpleaños, los sonidos y las imágenes subidas. Hazla <b>antes de actualizar</b>. Si tienes el Centro de mando, además se hace una copia automática cada día (se guardan las 7 últimas en la carpeta %APPDATA%\SeBusca).</small>
+        <div class="botones" style="justify-content:flex-start">
+          <button type="button" class="secundario oscuro" id="copia-descargar">⬇ Descargar copia</button>
+          <label class="secundario oscuro boton-archivo" for="copia-cargar" style="cursor:pointer;padding:8px 14px;border-radius:10px;background:#5a3c1c;color:#fff;font-weight:700">📂 Cargar copia</label>
+          <input type="file" id="copia-cargar" accept=".json" hidden>
+        </div>
+        <small id="copia-estado"></small>
+      </fieldset>
+
+      <fieldset>
+        <legend>🚨 Emergencia en directo</legend>
+        <small>Si sale algo que no debe: <b>⏸️ Pausa de emergencia</b> (arriba del todo) quita lo que hay en pantalla y no deja salir nada más hasta que pulses «Volver a encender». Lo que llegue mientras tanto no se ve, pero sí se guarda en el álbum y los créditos (lo puedes borrar del álbum con ✕). Tú y tus mods también podéis usarlo desde el chat:</small>
+        <div class="doble">
+          <div><label for="comandoPausa">Pausar todo</label><input id="comandoPausa" data-campo="comandoPausa"></div>
+          <div><label for="comandoSeguir">Volver a encender</label><input id="comandoSeguir" data-campo="comandoSeguir"></div>
+        </div>
+        <label for="comandoQuitar">Quitar solo el cartel de ahora</label><input id="comandoQuitar" data-campo="comandoQuitar">
       </fieldset>
 
       <fieldset>
@@ -536,6 +576,7 @@
   </div>
 
   <script src="js/recompensa.js"></script>
+  <script src="js/emergencia.js"></script>
   <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
@@ -545,6 +586,7 @@
   <script src="js/temporada.js"></script>
   <script>
     "use strict";
+    SeBusca.emergencia.barra(document.getElementById("emergencia"));
     const $ = (id) => document.getElementById(id);
     const { textos: T, TEXTOS_POR_DEFECTO: D } = SeBusca;
 
@@ -1064,7 +1106,7 @@
     $("probar-obs").addEventListener("click", () => {
       const evento = conEmotes({ ...EJEMPLOS[ultimo] });
       delete evento.plus;
-      localStorage.setItem("seBusca.prueba", JSON.stringify({ evento, t: Date.now() }));
+      SeBusca.emergencia.probar(evento);
       $("estado").textContent = "✔ Enviado a OBS. Si no aparece, abre este panel desde OBS (Paneles → Paneles de navegador personalizados).";
     });
     document.querySelectorAll("[data-ejemplo]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.ejemplo)));
@@ -1161,6 +1203,38 @@
       mostrar();
     });
     rellenar();
+
+    // ----- Copia de seguridad (todo lo de «Se busca» y Cumpleaños) -----
+    const DE_UN_MOMENTO = new Set(["seBusca.prueba", "seBusca.orden", "seBusca.quitar", "seBusca.pausa", "seBusca.sinc", "seBusca.subsEvento", "cumple.prueba", "cumple.latido"]);
+    const deLaCopia = (k) => (k.startsWith("seBusca.") || k.startsWith("cumple.")) && !DE_UN_MOMENTO.has(k);
+    $("copia-descargar").addEventListener("click", () => {
+      const datos = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (deLaCopia(k)) datos[k] = localStorage.getItem(k);
+      }
+      const blob = new Blob([JSON.stringify({ programa: "Se busca", version: 1, fecha: new Date().toISOString(), datos })], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `se-busca-copia-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      $("copia-estado").textContent = `✔ Copia descargada (${Object.keys(datos).length} apartados).`;
+    });
+    $("copia-cargar").addEventListener("change", async (e) => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      try {
+        const copia = JSON.parse(await archivo.text());
+        if (!copia || copia.programa !== "Se busca" || !copia.datos) throw new Error("no es una copia");
+        Object.entries(copia.datos).forEach(([k, v]) => { if (deLaCopia(k)) localStorage.setItem(k, v); });
+        $("copia-estado").textContent = "✔ Copia cargada. La alerta ya la usa; refresca la fuente de OBS si no ves algún cambio.";
+        rellenar();
+        mostrar();
+      } catch (_e) {
+        $("copia-estado").textContent = "✖ Ese archivo no es una copia de «Se busca».";
+      }
+      e.target.value = "";
+    });
 
     // ----- Cumpleaños (se guarda en los ajustes de la carpeta cumple/) -----
     function ajustesCumple() {

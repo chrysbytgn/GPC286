@@ -95,11 +95,47 @@
     }
     aplicarDisposicion();
     global.SeBusca.diseno.aplicarDiseno(t);
+    document.body.classList.toggle("poco-movimiento", t.movimiento === "reducido");
   }
   aplicarDisenoGuardado();
   const cola = [];
   let mostrando = false;
   let cartelActual = null; // permite quitar el cartel en pantalla (pruebas)
+
+  // --- Pausa de emergencia ---------------------------------------------------
+  // seBusca.pausa = "1": no sale nada en pantalla (lo que llega se guarda igual
+  // en el álbum y los créditos). seBusca.quitar: quita el cartel de ahora.
+  const CLAVE_PAUSA = "seBusca.pausa";
+  function enPausa() {
+    if (config.demo) return false; // la guía y las vistas previas siguen funcionando
+    try { return localStorage.getItem(CLAVE_PAUSA) === "1"; } catch (_e) { return false; }
+  }
+  function quitarDePantalla() {
+    if (cartelActual) cartelActual.terminar();
+    document.querySelectorAll(".diligencia").forEach((d) => d.remove());
+    diligenciasEnCamino = 0;
+  }
+  function aplicarPausa() {
+    const pausa = enPausa();
+    if (pausa) quitarDePantalla();
+    const cumple = document.getElementById("marco-cumple");
+    if (cumple) cumple.style.visibility = pausa ? "hidden" : "visible";
+  }
+  function ponerPausa(si) {
+    try {
+      if (si) localStorage.setItem(CLAVE_PAUSA, "1");
+      else localStorage.removeItem(CLAVE_PAUSA);
+    } catch (_e) { /* sin sitio */ }
+    aplicarPausa();
+  }
+  function pedirQuitar() {
+    quitarDePantalla();
+    try { localStorage.setItem("seBusca.quitar", String(Date.now())); } catch (_e) { /* sin sitio */ }
+  }
+  globalThis.addEventListener("storage", (e) => {
+    if (e.key === CLAVE_PAUSA) aplicarPausa();
+    if (e.key === "seBusca.quitar" && e.newValue) quitarDePantalla();
+  });
 
   function mostrarEstado(texto, error) {
     if (!estadoEl) return;
@@ -403,7 +439,23 @@
     return evento;
   }
 
+  // --- Anti-spam: misma persona y mismo tipo de cartel en poco tiempo --------
+  const vistosHace = new Map();
+  const TIPOS_SIN_REPETIR = ["castigo", "novas", "duelo", "fianza", "raid", "vip", "vipnuevo", "aniversario"];
+  function repetido(evento) {
+    if (evento.guardar === false || !TIPOS_SIN_REPETIR.includes(evento.tipo)) return false;
+    const t = global.SeBusca.mezclarTextos(textos);
+    const segundos = Math.max(0, Number(t.repeticionSegundos) || 0);
+    if (!segundos) return false;
+    const clave = `${evento.tipo}:${String(evento.login || evento.usuario || "").toLowerCase()}`;
+    const antes = vistosHace.get(clave) || 0;
+    if (Date.now() - antes < segundos * 1000) return true;
+    vistosHace.set(clave, Date.now());
+    return false;
+  }
+
   function mostrar(evento) {
+    if (repetido(evento)) return Promise.resolve();
     sinFotoSiToca(evento);
     return new Promise((resolver) => {
       const datos = construirCartel(evento, {
@@ -429,6 +481,10 @@
           puntosPlus: datos.plus ? datos.plus.suma : puntosPlus(evento),
           objetivoAlcanzado: Boolean(datos.plus && datos.plus.alcanzado),
         });
+      }
+      if (enPausa() || evento.soloGuardar) {
+        resolver();
+        return;
       }
       disponerPara(datos);
       const { cartel, cifra } = construirDom(datos, evento.avatar);
@@ -494,12 +550,33 @@
     };
   }
 
+  // Prioridad cuando se juntan muchos: raids y subs primero, follows al final.
+  const PRIORIDAD = { raid: 0, nuevo: 1, renovacion: 1, regalo: 1, regalado: 1, bits: 1, follow: 4, primero: 3, aniversario: 3 };
+  const prioridad = (e) => (e.tipo in PRIORIDAD ? PRIORIDAD[e.tipo] : 2);
+  function siguiente() {
+    const t = global.SeBusca.mezclarTextos(textos);
+    const maximo = Math.max(3, Number(t.colaMaxima) || 0);
+    // Cola llena: los de menos prioridad (follows primero) no salen, pero se guardan.
+    if (t.colaMaxima && cola.length > maximo) {
+      const ordenados = cola.filter((e) => !e.soloGuardar).sort((a, b) => prioridad(b) - prioridad(a));
+      for (const e of ordenados) {
+        if (cola.filter((x) => !x.soloGuardar).length <= maximo || prioridad(e) < 3) break;
+        e.soloGuardar = true;
+      }
+    }
+    if (cola.length <= 2 || t.colaPrioridad === "no") return cola.shift();
+    let mejor = 0;
+    for (let i = 1; i < cola.length; i++) if (prioridad(cola[i]) < prioridad(cola[mejor])) mejor = i;
+    return cola.splice(mejor, 1)[0];
+  }
+
   async function procesarCola() {
     if (mostrando) return;
     mostrando = true;
     while (cola.length) {
-      await mostrar(cola.shift());
-      await new Promise((r) => setTimeout(r, 400));
+      const e = siguiente();
+      await mostrar(e);
+      if (!e.soloGuardar && !enPausa()) await new Promise((r) => setTimeout(r, 400));
     }
     mostrando = false;
   }
@@ -784,6 +861,7 @@
   // La diligencia va por su cuenta: no espera a los carteles ni los tapa.
   let diligenciasEnCamino = 0;
   function lanzarDiligencia(nombre, avatar, t) {
+    if (enPausa()) return;
     const d = document.createElement("div");
     d.className = `diligencia ${t.lurkAltura === "arriba" ? "arriba" : "abajo"}`;
     const tam = Math.min(200, Math.max(40, Number(t.lurkTamano) || 100)) / 100;
@@ -864,6 +942,12 @@
       else P.quitar(quien);
       return;
     }
+    if (m.esEmisor || m.esMod) {
+      const cmd = (k, d) => String(t[k] || d).trim().toLowerCase();
+      if (primeraPalabra === cmd("comandoPausa", "!pausa")) return ponerPausa(true);
+      if (primeraPalabra === cmd("comandoSeguir", "!seguir")) return ponerPausa(false);
+      if (primeraPalabra === cmd("comandoQuitar", "!quitar")) return pedirQuitar();
+    }
     if (!m.esEmisor && !esBot(m.login, t) && !(P && P.fuera(m.login, m.nombre))) global.SeBusca.rankings.anotarChat(m.login, m.nombre, m.emotes);
     if (!m.esEmisor && !esBot(m.login, t)) {
       primerForajido(m, t);
@@ -927,9 +1011,11 @@
     if (config.depurar) datos.set("depurar", "1");
     cumple.src = `cumple/index.html#${datos}`;
     cumple.title = "Cumpleaños";
+    cumple.id = "marco-cumple";
     cumple.setAttribute("allowtransparency", "true");
     cumple.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;z-index:5";
     document.body.appendChild(cumple);
+    aplicarPausa();
 
     cliente = crearClienteTwitch({
       clientId: config.clientId,
@@ -945,6 +1031,8 @@
     cliente.iniciar();
     // Copia en el disco y Centro de mando del PC (si está instalado).
     if (global.SeBusca.sincronizar) global.SeBusca.sincronizar.iniciar(20000);
+    // Órdenes rápidas del Centro de mando (pausa, quitar, probar): cada 2 s.
+    if (global.SeBusca.emergencia) global.SeBusca.emergencia.escuchar();
 
     // Puntos actuales para el objetivo Plus (se resincronizan cada 5 min).
     const sincronizarPuntos = async () => {

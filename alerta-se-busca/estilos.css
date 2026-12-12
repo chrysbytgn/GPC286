@@ -604,6 +604,16 @@ html, body {
   .cartel.entrando, .cartel.saliendo { animation-duration: 0.01s; }
 }
 
+/* --- Menos movimiento (Ajustes → Accesibilidad) ----------------------------- */
+body.poco-movimiento .cartel.entrando { animation: aparecer-suave 0.5s ease-out both; }
+body.poco-movimiento .cartel.saliendo { animation: desaparecer-suave 0.5s ease-in forwards; }
+body.poco-movimiento .cartel *, body.poco-movimiento .caja-cartel > :not(.cartel) { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+body.poco-movimiento .estrella, body.poco-movimiento .temporada-particulas, body.poco-movimiento .polvo,
+body.poco-movimiento .adorno-emotes.lluvia, body.poco-movimiento .luces { display: none !important; }
+body.poco-movimiento .cartel, body.poco-movimiento .cartel .cuerpo { filter: none !important; }
+@keyframes aparecer-suave { from { opacity: 0; } to { opacity: 1; } }
+@keyframes desaparecer-suave { from { opacity: 1; } to { opacity: 0; } }
+
 /* --- Subtítulos largos (p. ej. la pregunta de una apuesta) ------------------ */
 .subtitulo.largo { letter-spacing: 0.04em; font-size: 0.85em; line-height: 1.25; text-transform: none; }
 

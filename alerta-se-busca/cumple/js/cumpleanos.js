@@ -211,7 +211,23 @@
     return `${e.dia} de ${MESES_TEXTO[e.mes - 1]}${e.anio ? ` de ${e.anio}` : ""}`;
   }
 
+  /**
+   * «!cumple 14/03», «!cumple 14-03» o «!cumple borrar».
+   * Devuelve {accion: "anotar", dia, mes} | {accion: "borrar"} | {accion: "error"} | null (no es el comando).
+   */
+  function interpretarCumple(texto, comando, palabraBorrar) {
+    const partes = String(texto || "").trim().split(/\s+/);
+    if ((partes[0] || "").toLowerCase() !== String(comando || "!cumple").trim().toLowerCase()) return null;
+    const arg = (partes[1] || "").toLowerCase();
+    const borrar = String(palabraBorrar || "borrar").trim().toLowerCase();
+    if (arg === borrar || arg === "borrar" || arg === "quitar") return { accion: "borrar" };
+    const m = /^(\d{1,2})[/-](\d{1,2})$/.exec(arg);
+    const fecha = m && valida(Number(m[1]), Number(m[2]), null);
+    return fecha ? { accion: "anotar", dia: fecha.dia, mes: fecha.mes } : { accion: "error" };
+  }
+
   global.Cumple = Object.assign(global.Cumple || {}, {
+    interpretarCumple,
     parsearFecha,
     limpiarUsuario,
     detectarColumnas,

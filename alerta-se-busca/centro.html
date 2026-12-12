@@ -49,8 +49,12 @@
       <button data-pestana="album">📖 Álbum</button>
       <button data-pestana="ajustes">⚙️ Ajustes</button>
       <button data-pestana="guia">🎓 Guía</button>
+      <button data-pestana="practica">🧪 Práctica</button>
+      <button data-pestana="hoja">📋 Hoja para mods</button>
+      <button data-pestana="tablon">🪧 Tablón</button>
     </nav>
     <span id="sinc">Comprobando…</span>
+    <div id="emergencia" style="flex-basis:100%;margin:0"></div>
   </header>
 
   <main>
@@ -67,6 +71,9 @@
     <section class="pestana" id="album"><iframe title="Álbum" data-src="album.html"></iframe></section>
     <section class="pestana" id="ajustes"><iframe title="Ajustes" data-src="ajustes.html"></iframe></section>
     <section class="pestana" id="guia"><iframe title="Guía" data-src="guia.html"></iframe></section>
+    <section class="pestana" id="practica"><iframe title="Práctica" data-src="practica.html"></iframe></section>
+    <section class="pestana" id="hoja"><iframe title="Hoja para mods" data-src="hoja-mods.html"></iframe></section>
+    <section class="pestana" id="tablon"><iframe title="Tablón" data-src="tablon.html"></iframe></section>
   </main>
   <footer>© 2026 Cb21.IA</footer>
 
@@ -75,9 +82,11 @@
   <script src="js/historial.js"></script>
   <script src="js/rankings.js"></script>
   <script src="js/sincronizar.js"></script>
+  <script src="js/emergencia.js"></script>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
+    SeBusca.emergencia.barra($("emergencia"));
     const R = SeBusca.rankings;
     const num = SeBusca.formatearNumero;
 
@@ -94,7 +103,7 @@
     // La guía puede pedir abrir otra pestaña («Ábrelo ahora»).
     addEventListener("message", (e) => {
       const d = e.data || {};
-      if (d.origen === "se-busca-guia" && ["rankings", "album", "ajustes"].includes(d.abrir)) abrir(d.abrir);
+      if (d.origen === "se-busca-guia" && ["rankings", "album", "ajustes", "practica", "hoja", "tablon"].includes(d.abrir)) abrir(d.abrir);
     });
 
     // ----- Rankings -----
@@ -193,7 +202,7 @@
     });
 
     const inicial = (location.hash || "").slice(1);
-    abrir(["rankings", "album", "ajustes", "guia"].includes(inicial) ? inicial : "rankings");
+    abrir(["rankings", "album", "ajustes", "guia", "practica", "hoja", "tablon"].includes(inicial) ? inicial : "rankings");
   </script>
 </body>
 </html>
