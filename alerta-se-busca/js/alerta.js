@@ -149,14 +149,19 @@
 
     if (datos.etiquetaPrime) cuerpo.appendChild(crearElemento("div", "corona"));
     const titulo = crearElemento("div", "titulo", datos.titulo);
-    if (datos.titulo.length > 8) titulo.classList.add("largo");
+    if (datos.titulo.length > 9) titulo.classList.add("largo");
     cuerpo.appendChild(titulo);
     cuerpo.appendChild(crearElemento("div", "subtitulo", datos.subtitulo));
     if (datos.etiquetaPrime) {
       cuerpo.appendChild(crearElemento("div", "banda-prime", datos.etiquetaPrime));
     }
 
+    if (datos.tipo === "vip" || datos.tipo === "vipnuevo") cuerpo.appendChild(crearElemento("div", "estrella-sheriff"));
+    if (datos.tipo === "duelo") {
+      cuerpo.appendChild(construirDuelo(datos, avatar));
+    }
     const marco = crearElemento("div", "marco");
+    if (datos.tipo === "duelo") marco.hidden = true;
     const img = document.createElement("img");
     img.alt = "";
     img.referrerPolicy = "no-referrer";
@@ -174,6 +179,7 @@
     cuerpo.appendChild(marco);
 
     const nombre = crearElemento("div", "nombre", datos.nombre);
+    if (datos.esVip) nombre.appendChild(crearElemento("span", "insignia-vip", "★"));
     if (datos.nombre.length > 14) nombre.classList.add("largo");
     if (datos.nombre.length > 20) nombre.classList.add("muy-largo");
     cuerpo.appendChild(nombre);
@@ -210,6 +216,36 @@
 
     cartel.appendChild(cuerpo);
     return { cartel, cifra };
+  }
+
+  // Duelo: dos fotos frente a frente, cuenta atrás y el perdedor cae.
+  function construirDuelo(datos, avatar) {
+    const caja = crearElemento("div", "duelo-caja");
+    const lado = (src, clase, nombre) => {
+      const l = crearElemento("div", `duelista ${clase}`);
+      const m = crearElemento("div", "marco");
+      const i = document.createElement("img");
+      i.alt = ""; i.referrerPolicy = "no-referrer";
+      i.src = src || SILUETA;
+      i.onerror = () => { i.onerror = null; i.src = SILUETA; };
+      m.appendChild(i);
+      l.append(m, crearElemento("div", "duelista-nombre", nombre));
+      return l;
+    };
+    // El ganador sale a la izquierda o a la derecha al azar.
+    const ganaIzq = Math.random() < 0.5;
+    const g = lado(avatar, "ganador", datos.nombre);
+    const p = lado(datos.rivalAvatar, "perdedor", datos.rival);
+    const vs = crearElemento("div", "vs", "3");
+    if (ganaIzq) caja.append(g, vs, p);
+    else caja.append(p, vs, g);
+    ["3", "2", "1", "¡FUEGO!"].forEach((t, i) => setTimeout(() => { vs.textContent = t; vs.classList.toggle("fuego", i === 3); }, 700 + i * 650));
+    setTimeout(() => {
+      caja.classList.add("resuelto");
+      const banda = crearElemento("div", "banda-ganador", datos.etiquetaDuelo);
+      g.appendChild(banda);
+    }, 700 + 3 * 650 + 200);
+    return caja;
   }
 
   function construirPlus(plus) {
@@ -290,6 +326,9 @@
       datos.monedaNombre = m.nombre;
       datos.monedaIcono = config.icono || null;
       datos.plus = calcularPlus(evento);
+      const tAj = global.SeBusca.mezclarTextos(textos);
+      datos.esVip = tAj.vipInsignia !== "no" && Boolean(datos.login) && vips.has(String(datos.login).toLowerCase()) &&
+        !["vip", "vipnuevo"].includes(datos.tipo);
       // Los follows no van al álbum (es el álbum de la banda), pero sí a los créditos.
       if (evento.guardar !== false && historial && datos.tipo === "follow") historial.guardarFollow(evento);
       if (evento.guardar !== false && config.album && historial && datos.tipo !== "follow") {
@@ -299,6 +338,11 @@
         });
       }
       const { cartel, cifra } = construirDom(datos, evento.avatar);
+      if (datos.hito) {
+        cartel.appendChild(crearElemento("div", "cinta-objetivo cinta-hito", datos.cintaHito));
+        cartel.classList.add("objetivo");
+        lanzarEstrellas(cartel, 40, 1800);
+      }
       if (datos.plus && datos.plus.alcanzado) {
         const cinta = crearElemento("div", "cinta-objetivo", datos.cinta);
         cartel.appendChild(cinta);
@@ -310,6 +354,9 @@
       const caja = crearElemento("div", "caja-cartel");
       caja.appendChild(cartel);
       escenario.replaceChildren(caja);
+      global.SeBusca.diseno.ajustarTitulo(cartel);
+      // Si la tipografía aún se está cargando, se vuelve a medir al terminar.
+      document.fonts.ready.then(() => global.SeBusca.diseno.ajustarTitulo(cartel));
       reproducirSonido(datos);
       requestAnimationFrame(() => cartel.classList.add("entrando"));
       if (cifra) animarCifra(cifra, datos.recompensa, 1100);
@@ -334,7 +381,7 @@
 
   function calcularPlus(evento) {
     if (evento.plus) return evento.plus; // datos simulados desde las pruebas
-    if (evento.tipo === "follow" || evento.tipo === "bits") return null;
+    if (!["nuevo", "renovacion", "regalo", "regalado"].includes(evento.tipo)) return null;
     if (!config.objetivo || puntosActuales == null) return null;
     const suma = puntosPlus(evento);
     const antes = puntosActuales;
@@ -371,6 +418,12 @@
       seguidoresVistos.add(clave);
     }
     if ((evento.tipo === "castigo" || evento.tipo === "novas") && t.castigos === "no") return;
+    if (evento.tipo === "canje") return alCanje(evento);
+    if (evento.tipo === "raid" && (t.raids === "no" || Number(evento.viewers) < Number(t.raidsMinimo || 1))) return;
+    if (evento.tipo === "vipnuevo") {
+      if (evento.login) vips.add(String(evento.login).toLowerCase());
+      if (t.vipNuevo === "no") return;
+    }
     if (evento.tipo === "bits") {
       if (t.bits === "no") return;
       if (Number(evento.bits) < Number(t.bitsMinimo || 1)) return;
@@ -411,6 +464,85 @@
     cola.push({ ...d.evento, guardar: Boolean(d.guardar) });
     procesarCola();
   });
+
+  // --- VIP: lista del canal, «Sheriff del pueblo» una vez por directo -----
+  const vips = new Set();
+  let sesionDirecto = new Date().toDateString();
+  function vipsVistos() {
+    try {
+      const d = JSON.parse(localStorage.getItem("seBusca.vipVistos") || "{}");
+      return d.sesion === sesionDirecto ? d : { sesion: sesionDirecto, logins: [] };
+    } catch (_e) {
+      return { sesion: sesionDirecto, logins: [] };
+    }
+  }
+  async function saludarVip(m) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    vips.add(String(m.login).toLowerCase());
+    if (t.vipSheriff === "no") return;
+    const d = vipsVistos();
+    const clave = String(m.login).toLowerCase();
+    if (d.logins.includes(clave)) return;
+    d.logins.push(clave);
+    try { localStorage.setItem("seBusca.vipVistos", JSON.stringify(d)); } catch (_e) { /* sin sitio */ }
+    const avatar = cliente ? await cliente.obtenerAvatar(clave) : null;
+    cola.push({ tipo: "vip", usuario: m.nombre, login: clave, avatar });
+    procesarCola();
+  }
+
+  // --- Duelos: «!duelo @usuario» --------------------------------------------
+  let ultimoDuelo = 0;
+  async function retarDuelo(m) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    if (t.duelos === "no") return;
+    if (t.duelosQuien === "mods" && !(m.esEmisor || m.esMod || m.esVip)) return;
+    const espera = Math.max(0, Number(t.duelosEspera) || 0) * 1000;
+    if (Date.now() - ultimoDuelo < espera) return;
+    const partes = m.texto.trim().split(/\s+/);
+    const rivalLogin = (partes[1] || "").replace(/^@/, "").toLowerCase();
+    const retador = String(m.login).toLowerCase();
+    if (!/^[a-z0-9_]{3,25}$/.test(rivalLogin) || rivalLogin === retador) return;
+    ultimoDuelo = Date.now();
+    let a = { login: retador, nombre: m.nombre, avatar: null };
+    let b = { login: rivalLogin, nombre: rivalLogin, avatar: null };
+    if (cliente) {
+      const [ua, ub] = await Promise.all([cliente.buscarUsuario(retador), cliente.buscarUsuario(rivalLogin)]);
+      if (!ub) return; // el rival no existe
+      a = ua || a;
+      b = ub;
+    }
+    const [ganador, perdedor] = Math.random() < 0.5 ? [a, b] : [b, a];
+    cola.push({
+      tipo: "duelo",
+      usuario: ganador.nombre,
+      login: ganador.login,
+      avatar: ganador.avatar,
+      rival: perdedor.nombre,
+      rivalAvatar: perdedor.avatar,
+    });
+    procesarCola();
+  }
+
+  // --- Fianza: canje de puntos del canal ------------------------------------
+  async function alCanje(ev) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    if (t.fianza === "no") return;
+    if (String(ev.recompensa).trim().toLowerCase() !== String(t.recompensaFianza).trim().toLowerCase()) return;
+    const hace12h = new Date(Date.now() - 12 * 3600 * 1000);
+    const castigados = (historial ? historial.desde(hace12h) : [])
+      .filter((r) => r.tipo === "castigo" || r.tipo === "novas");
+    const pedido = String(ev.texto || "").trim().split(/\s+/)[0].replace(/^@/, "").toLowerCase();
+    const preso = pedido
+      ? castigados.reverse().find((r) => String(r.login || r.usuario).toLowerCase() === pedido)
+      : castigados[castigados.length - 1];
+    if (!preso) {
+      mostrarEstado(`Fianza: «${pedido || "?"}» no está castigado hoy.`, true);
+      return;
+    }
+    const avatar = preso.avatar || (cliente ? await cliente.obtenerAvatar(preso.login) : null);
+    cola.push({ tipo: "fianza", usuario: preso.usuario, login: preso.login, avatar, pagador: ev.usuario });
+    procesarCola();
+  }
 
   // --- Castigos: «!castigo @usuario» y «!novas @usuario» -------------------
   let cliente = null;
@@ -455,6 +587,12 @@
 
   function alChat(m) {
     const t = global.SeBusca.mezclarTextos(textos);
+    if (m.esVip) saludarVip(m);
+    const primera = m.texto.trim().split(/\s+/)[0].toLowerCase();
+    if (primera === String(t.comandoDuelo).trim().toLowerCase()) {
+      retarDuelo(m);
+      return;
+    }
     const permitido = m.esEmisor || (m.esMod && t.castigosMods !== "no");
     if (permitido && m.texto.trim().startsWith("!")) {
       const ultimo = recientes.find((r) => r.login !== String(m.login).toLowerCase());
@@ -525,5 +663,15 @@
     };
     sincronizarPuntos();
     setInterval(sincronizarPuntos, 5 * 60 * 1000);
+
+    // Lista de VIP (para la estrella) y sesión del directo (sheriff una vez por directo).
+    const sincronizarVips = async () => {
+      const lista = await cliente.obtenerVips();
+      if (lista) lista.forEach((v) => vips.add(v));
+      const inicio = await cliente.obtenerInicioDirecto();
+      if (inicio) sesionDirecto = inicio;
+    };
+    sincronizarVips();
+    setInterval(sincronizarVips, 10 * 60 * 1000);
   }
 })(globalThis);

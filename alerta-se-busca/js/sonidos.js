@@ -12,10 +12,11 @@
     espuelas: "Espuelas",
     cerrojo: "Puerta de la cárcel",
     cadenas: "Cadenas y candado",
+    estampida: "Estampida de caballos",
     propio: "Mi propio sonido",
     ninguno: "Sin sonido",
   };
-  const CLAVES = ["1", "2", "3", "Prime", "Follow", "Bits", "Castigo", "NoVas"];
+  const CLAVES = ["1", "2", "3", "Prime", "Follow", "Bits", "Castigo", "NoVas", "Raid", "Duelo", "Fianza", "Vip"];
   const PREFIJO = "seBusca.sonido.";
 
   let ctx = null;
@@ -86,6 +87,18 @@
       tono(c, out, { f: 1100, f2: 1900, inicio: t, dur: 0.35, vol: 0.35 });
       tono(c, out, { f: 1900, f2: 1300, inicio: t + 0.42, dur: 0.7, vol: 0.35 });
     },
+    estampida(c, out, t) {
+      // Galope: grupos de tres golpes graves que se acercan.
+      for (let i = 0; i < 8; i++) {
+        const base = t + i * 0.32;
+        const vol = 0.3 + i * 0.09;
+        [0, 0.08, 0.16].forEach((d) => {
+          tono(c, out, { f: 70 + Math.random() * 20, f2: 40, inicio: base + d, dur: 0.12, vol });
+          ruido(c, out, { inicio: base + d, dur: 0.06, vol: vol * 0.6, frec: 500 });
+        });
+      }
+      tono(c, out, { f: 600, f2: 900, inicio: t + 2.4, dur: 0.5, vol: 0.2, tipo: "sawtooth" });
+    },
     cerrojo(c, out, t) {
       // Rejas que caen y portazo metálico.
       ruido(c, out, { inicio: t, dur: 0.25, vol: 0.5, filtro: "bandpass", frec: 2500 });
@@ -119,6 +132,10 @@
     if (cartel && cartel.tipo === "follow") return "Follow";
     if (cartel && cartel.tipo === "bits") return "Bits";
     if (cartel && cartel.tipo === "castigo") return "Castigo";
+    if (cartel && cartel.tipo === "raid") return "Raid";
+    if (cartel && cartel.tipo === "duelo") return "Duelo";
+    if (cartel && cartel.tipo === "fianza") return "Fianza";
+    if (cartel && (cartel.tipo === "vip" || cartel.tipo === "vipnuevo")) return "Vip";
     if (cartel && cartel.tipo === "novas") return "NoVas";
     if (cartel && cartel.estilo && cartel.estilo.includes("prime")) return "Prime";
     return String((cartel && cartel.tier) || 1);

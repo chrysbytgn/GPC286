@@ -136,3 +136,19 @@ Deno.test("comandos de castigo del chat", () => {
   igual(c.titulo, "NO VAS");
   igual(c.sinRecompensa, true);
 });
+
+Deno.test("raid, duelo, hitos y VIP", () => {
+  const r = construirCartel({ tipo: "raid", usuario: "BandaRival", viewers: 1234 }, { canal: "Lapoblet" });
+  igual(r.titulo, "¡LLEGA LA BANDA!");
+  igual(r.etiquetaBits, "1.234 FORAJIDOS");
+  igual(r.delito, "BandaRival asalta el pueblo de Lapoblet");
+  const d = construirCartel({ tipo: "duelo", usuario: "Ana", rival: "Luis" }, { canal: "Lapoblet" });
+  igual(d.delito, "Ana gana el duelo a Luis");
+  const h = construirCartel({ tipo: "renovacion", usuario: "Pepe", tier: "2000", meses: 12 }, {});
+  igual(h.hito, true);
+  igual(h.cintaHito, "¡12 MESES EN LA BANDA!");
+  igual(construirCartel({ tipo: "renovacion", usuario: "Pepe", tier: "2000", meses: 13 }, {}).hito, false);
+  igual(construirCartel({ tipo: "renovacion", usuario: "Pepe", meses: 5 }, { textos: { hitos: "5" } }).hito, true);
+  igual(construirCartel({ tipo: "vip", usuario: "Estrella" }, { canal: "Lapoblet" }).estilo, "oro vip");
+  igual(construirCartel({ tipo: "fianza", usuario: "Preso", pagador: "Amigo" }, {}).delito, "Amigo ha pagado la fianza de Preso");
+});

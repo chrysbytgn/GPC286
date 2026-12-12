@@ -149,7 +149,7 @@
   <section class="paso" data-paso="3">
     <div class="numero">Paso 3 de 6</div>
     <h2>Conectar con Twitch</h2>
-    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i> suscripciones, follows, bits y los avisos del chat (así sabemos si una sub es de Prime). No puede escribir ni cambiar nada.</p>
+    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i>: suscripciones, follows, bits, el chat (para Prime, castigos y duelos), los canjes de puntos (fianza) y quién es VIP. No puede escribir ni cambiar nada.</p>
     <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
     <div id="resultado-conexion"></div>
     <div class="navegacion">
@@ -339,7 +339,7 @@
   const $ = (id) => document.getElementById(id);
   const PASOS = 6;
   // Ver subs, avisos del chat (para distinguir Prime), follows y bits. Solo lectura.
-  const ALCANCE = "channel:read:subscriptions user:read:chat moderator:read:followers bits:read";
+  const ALCANCE = "channel:read:subscriptions user:read:chat moderator:read:followers bits:read channel:read:redemptions channel:read:vips";
   const esArchivo = location.protocol === "file:";
   const aqui = location.origin + location.pathname;
   const guardado = (k, v) => (v === undefined ? localStorage.getItem("seBusca." + k) || "" : localStorage.setItem("seBusca." + k, v));

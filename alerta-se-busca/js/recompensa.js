@@ -63,6 +63,28 @@
     subtituloNoVas: "PROHIBIDO EL PASO",
     delitoNoVas: "{canal} ha dicho que no vas",
     creditosCastigos: "CASTIGADOS DEL DÍA",
+    tituloRaid: "¡LLEGA LA BANDA!",
+    subtituloRaid: "ASALTO AL PUEBLO",
+    delitoRaid: "{usuario} asalta el pueblo de {canal}",
+    etiquetaRaid: "{viewers} FORAJIDOS",
+    tituloDuelo: "DUELO AL SOL",
+    subtituloDuelo: "SOLO PUEDE QUEDAR UNO",
+    delitoDuelo: "{ganador} gana el duelo a {perdedor}",
+    etiquetaDuelo: "GANADOR",
+    cintaHito: "¡{meses} MESES EN LA BANDA!",
+    tituloFianza: "FIANZA PAGADA",
+    subtituloFianza: "LIBERTAD BAJO PALABRA",
+    delitoFianza: "{pagador} ha pagado la fianza de {usuario}",
+    tituloVip: "SHERIFF DEL PUEBLO",
+    subtituloVip: "HA LLEGADO LA LEY",
+    delitoVip: "{usuario} patrulla el saloon de {canal}",
+    tituloVipNuevo: "NUEVO SHERIFF",
+    subtituloVipNuevo: "SE LE ENTREGA LA ESTRELLA",
+    delitoVipNuevo: "{canal} nombra sheriff a {usuario}",
+    creditosVip: "SHERIFFS DEL PUEBLO",
+    creditosRaids: "BANDAS QUE ASALTARON EL PUEBLO",
+    creditosDuelos: "GANADORES DE DUELOS",
+    rankingTitulo: "LOS MÁS BUSCADOS DEL MES",
     tituloFollow: "FORASTERO",
     subtituloFollow: "VISTO EN EL PUEBLO",
     delitoFollow: "Acaba de seguir a {canal}",
@@ -85,6 +107,22 @@
     creditosCumple: "si", // cumpleaños del día en los créditos
     creditosFollows: "si", // seguidores nuevos en los créditos
     creditosAgrupar: "6", // a partir de cuántas personas se agrupan en cuadrícula
+    raids: "si",
+    raidsMinimo: "1", // espectadores mínimos
+    duelos: "si",
+    duelosQuien: "todos", // todos | mods (incluye VIP y emisora)
+    duelosEspera: "60", // segundos entre duelos
+    comandoDuelo: "!duelo",
+    hitos: "6, 12, 24, 36",
+    fianza: "si",
+    recompensaFianza: "Pagar fianza", // nombre de la recompensa de puntos del canal
+    vipSheriff: "si", // cartel la primera vez que escribe cada VIP en el directo
+    vipNuevo: "si",
+    vipInsignia: "si", // estrella junto al nombre en los carteles
+    creditosVipSeccion: "si",
+    creditosRaidsSeccion: "si",
+    creditosDuelosSeccion: "si",
+    rankingCriterio: "recompensa", // recompensa | meses | bits
     // Sonido por tipo de cartel: campana | monedas | disparo | silbido |
     // espuelas | propio (archivo subido) | ninguno. Volumen de 0 a 100.
     sonido1: "campana",
@@ -94,6 +132,10 @@
     sonidoFollow: "espuelas",
     sonidoBits: "monedas",
     sonidoCastigo: "cerrojo",
+    sonidoRaid: "estampida",
+    sonidoDuelo: "disparo",
+    sonidoFianza: "monedas",
+    sonidoVip: "silbido",
     sonidoNoVas: "cadenas",
     volumen1: "60",
     volumen2: "60",
@@ -102,12 +144,16 @@
     volumenFollow: "40",
     volumenBits: "60",
     volumenCastigo: "60",
+    volumenRaid: "70",
+    volumenDuelo: "60",
+    volumenFianza: "60",
+    volumenVip: "50",
     volumenNoVas: "60",
     // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
     ...Object.fromEntries(
-      ["papel", "prime", "plata", "oro", "follow", "castigo", "novas"].flatMap((k) =>
-        ["tinta_", "fondo_", "marco_", "textura_"].map((c) => [c + k, ""])
+      ["papel", "prime", "plata", "oro", "follow", "castigo", "novas", "raid", "duelo", "vip"].flatMap((k) =>
+        ["tinta_", "fondo_", "marco_", "textura_", "tituloColor_", "tituloTam_", "tituloFuente_"].map((c) => [c + k, ""])
       ),
     ),
     tamano: "",
@@ -159,7 +205,7 @@
    */
   function puntosPlus(evento) {
     if (!evento || evento.tipo === "regalo" || evento.tipo === "regalado") return 0;
-    if (["follow", "bits", "castigo", "novas"].includes(evento.tipo)) return 0;
+    if (["follow", "bits", "castigo", "novas", "raid", "duelo", "fianza", "vip", "vipnuevo"].includes(evento.tipo)) return 0;
     if (evento.prime) return 0;
     return PUNTOS_PLUS[normalizarTier(evento.tier)];
   }
@@ -205,6 +251,7 @@
 
     if (tipo === "follow") return cartelFollow(evento, textos, canal);
     if (tipo === "castigo" || tipo === "novas") return cartelCastigo(evento, textos, canal);
+    if (["raid", "duelo", "fianza", "vip", "vipnuevo"].includes(tipo)) return cartelEspecial(evento, textos, canal);
     if (tipo === "bits") return cartelBits(evento, textos, canal, base, moneda);
 
     let cantidad;
@@ -236,6 +283,7 @@
     const anonimo = Boolean(evento.anonimo) || !evento.usuario;
     const recompensa = calcularRecompensa(cantidad, tier, base);
 
+    const hito = tipo === "renovacion" && listaHitos(textos.hitos).includes(cantidad);
     const prime = Boolean(evento.prime) && tier === 1 && tipo !== "regalo" &&
       tipo !== "regalado";
     const cartelPrime = prime && textos.cartelPrime !== "tier1";
@@ -244,6 +292,9 @@
     return {
       tier,
       prime,
+      tipo,
+      hito,
+      cintaHito: hito ? plantilla(textos.cintaHito, { meses: cantidad }) : "",
       estilo: cartelPrime ? "papel prime" : ESTILO[tier],
       nombreTier,
       etiquetaPrime: cartelPrime ? textos.etiquetaPrime : "",
@@ -287,6 +338,50 @@
       etiquetaPrime: "",
       cinta: "",
       pie: "",
+    };
+  }
+
+  /** Lista de hitos «6, 12, 24» -> [6, 12, 24]. */
+  function listaHitos(texto) {
+    return String(texto || "").split(/[^0-9]+/).map(Number).filter((n) => n > 0);
+  }
+
+  /** Carteles de raid, duelo, fianza y VIP (sin recompensa). */
+  function cartelEspecial(evento, textos, canal) {
+    const tipo = evento.tipo;
+    const usuario = String(evento.usuario || "");
+    const v = { canal, usuario, pagador: evento.pagador || "", ganador: usuario, perdedor: evento.rival || "", viewers: formatearNumero(entero(evento.viewers, 1)) };
+    const T = {
+      raid: ["tituloRaid", "subtituloRaid", "delitoRaid", "papel raid", "Cartel de raid"],
+      duelo: ["tituloDuelo", "subtituloDuelo", "delitoDuelo", "papel duelo", "Cartel de duelo"],
+      fianza: ["tituloFianza", "subtituloFianza", "delitoFianza", "papel fianza", "Cartel de fianza"],
+      vip: ["tituloVip", "subtituloVip", "delitoVip", "oro vip", "Cartel de sheriff"],
+      vipnuevo: ["tituloVipNuevo", "subtituloVipNuevo", "delitoVipNuevo", "oro vip vipnuevo", "Cartel de sheriff"],
+    }[tipo];
+    return {
+      tier: 0,
+      tipo,
+      estilo: T[3],
+      nombreTier: T[4],
+      nombre: usuario,
+      login: evento.login || null,
+      anonimo: false,
+      delito: plantilla(textos[T[2]], v),
+      rango: "",
+      cantidad: entero(evento.viewers, 1),
+      recompensa: 0,
+      sinRecompensa: true,
+      mensaje: evento.mensaje ? String(evento.mensaje).slice(0, 100) : "",
+      titulo: textos[T[0]],
+      subtitulo: textos[T[1]],
+      etiquetaRecompensa: "",
+      etiquetaPrime: "",
+      etiquetaBits: tipo === "raid" ? plantilla(textos.etiquetaRaid, v) : "",
+      etiquetaDuelo: tipo === "duelo" ? textos.etiquetaDuelo : "",
+      rival: evento.rival || "",
+      rivalAvatar: evento.rivalAvatar || null,
+      cinta: "",
+      pie: plantilla(textos.pie, { canal, cartel: T[4] }),
     };
   }
 
@@ -378,6 +473,7 @@
     formatearNumero,
     construirCartel,
     interpretarComando,
+    listaHitos,
     puntosPlus,
     plantilla,
     mezclarTextos,

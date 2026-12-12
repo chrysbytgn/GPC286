@@ -90,6 +90,10 @@
         ["channel.cheer", "1", { broadcaster_user_id: emisor.id }],
         // Mensajes del chat: comandos de castigo y lista de quién escribe.
         ["channel.chat.message", "1", { broadcaster_user_id: emisor.id, user_id: emisor.id }],
+        // Raids (no necesitan permiso), canjes de puntos (fianza) y VIP nuevos.
+        ["channel.raid", "1", { to_broadcaster_user_id: emisor.id }],
+        ["channel.channel_points_custom_reward_redemption.add", "1", { broadcaster_user_id: emisor.id }],
+        ["channel.vip.add", "1", { broadcaster_user_id: emisor.id }],
       ];
       for (const [tipo, version, condition] of extras) {
         try {
@@ -161,6 +165,26 @@
           tier: ev.tier,
           meses: ev.cumulative_months || 1,
           mensaje: ev.message && ev.message.text,
+        };
+      }
+      if (tipo === "channel.raid") {
+        return {
+          tipo: "raid",
+          usuario: ev.from_broadcaster_user_name,
+          login: ev.from_broadcaster_user_login,
+          viewers: ev.viewers || 1,
+        };
+      }
+      if (tipo === "channel.vip.add") {
+        return { tipo: "vipnuevo", usuario: ev.user_name, login: ev.user_login };
+      }
+      if (tipo === "channel.channel_points_custom_reward_redemption.add") {
+        return {
+          tipo: "canje",
+          usuario: ev.user_name,
+          login: ev.user_login,
+          recompensa: (ev.reward && ev.reward.title) || "",
+          texto: ev.user_input || "",
         };
       }
       if (tipo === "channel.follow") {
@@ -247,6 +271,7 @@
                   texto: (ev.message && ev.message.text) || "",
                   esEmisor: ev.chatter_user_id === emisor.id || insignias.includes("broadcaster"),
                   esMod: insignias.includes("moderator") || insignias.includes("lead_moderator"),
+                  esVip: insignias.includes("vip"),
                 });
               }
               return;
@@ -258,6 +283,10 @@
             }
             const evento = traducir(tipo, ev);
             if (!evento) return;
+            if (evento.tipo === "canje") {
+              if (onEvento) onEvento(evento);
+              return;
+            }
             if (evento.tier === "1000" && (evento.tipo === "nuevo" || evento.tipo === "renovacion")) {
               evento.prime = await esPrime(evento.login, 2500);
             }
@@ -330,6 +359,25 @@
       }
     }
 
+    /** Logins de los VIP del canal (en minúsculas), o null si falta permiso. */
+    async function obtenerVips() {
+      try {
+        await identificar();
+        const vips = new Set();
+        let cursor = "";
+        for (let i = 0; i < 10; i++) {
+          const datos = await helix(`/channels/vips?broadcaster_id=${emisor.id}&first=100${cursor ? `&after=${cursor}` : ""}`);
+          (datos.data || []).forEach((v) => vips.add(String(v.user_login).toLowerCase()));
+          cursor = datos.pagination && datos.pagination.cursor;
+          if (!cursor) break;
+        }
+        return vips;
+      } catch (e) {
+        console.warn("[Se busca] No se pudo leer la lista de VIP:", e.message);
+        return null;
+      }
+    }
+
     /** Puntos de sub actuales del canal (1/2/6 por tier), o null. */
     async function obtenerPuntos() {
       try {
@@ -370,6 +418,7 @@
       identificar,
       obtenerAvatar,
       buscarUsuario,
+      obtenerVips,
       obtenerPuntos,
       obtenerInicioDirecto,
       detener() {

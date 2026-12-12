@@ -81,6 +81,7 @@
       guardar: guardarTextos,
       restaurar,
       aplicarFuentes,
+      cargarFuente,
       alCambiar,
       FUENTES_TITULO,
       FUENTES_TEXTO,

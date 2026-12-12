@@ -338,12 +338,13 @@
 
     // ----- Diseño -----
     const DZ = SeBusca.diseno;
+    const colorOriginal = (k, c) => DZ.ORIGINALES[k][c === "tituloColor_" ? "tinta" : c.slice(0, -1)];
     Object.entries(DZ.TIPOS).forEach(([k, t]) => {
       $("tipo-diseno").appendChild(new Option(t.nombre, k));
       const g = document.createElement("div");
       g.dataset.grupo = k;
       const materia = t.metal ? "Color del metal" : "Color del papel";
-      [["tinta_", "Color de las letras"], ["fondo_", materia], ["marco_", "Color del marco de la foto"]].forEach(([c, texto]) => {
+      [["tituloColor_", "Color del título"], ["tinta_", "Color de las demás letras"], ["fondo_", materia], ["marco_", "Color del marco de la foto"]].forEach(([c, texto]) => {
         const fila = document.createElement("div");
         fila.className = "color";
         const et = document.createElement("span");
@@ -355,10 +356,40 @@
         inp.setAttribute("aria-label", `${texto} (${t.nombre})`);
         const r = document.createElement("button");
         r.type = "button"; r.textContent = "↺"; r.title = "Volver al color original";
-        r.onclick = () => { inp.dataset.cambiado = ""; inp.value = DZ.ORIGINALES[k][c.slice(0, -1)]; guardarYa(); };
+        r.onclick = () => { inp.dataset.cambiado = ""; inp.value = colorOriginal(k, c); guardarYa(); };
         fila.append(et, inp, r);
         g.appendChild(fila);
       });
+      // Tamaño y tipografía del título de este cartel.
+      const lt = document.createElement("label");
+      lt.textContent = "Tamaño del título";
+      const sp = document.createElement("span");
+      sp.className = "valor-tam";
+      lt.appendChild(sp);
+      const tam = document.createElement("input");
+      tam.type = "range"; tam.min = 40; tam.max = 160; tam.step = 5;
+      tam.dataset.campo = "tituloTam_" + k;
+      tam.dataset.opcional = "1";
+      tam.setAttribute("aria-label", `Tamaño del título (${t.nombre})`);
+      const pintarTam = () => { sp.textContent = tam.dataset.cambiado === "1" ? `: ${tam.value} %` : ": automático"; };
+      tam.addEventListener("input", () => { tam.dataset.cambiado = "1"; pintarTam(); });
+      tam.pintar = pintarTam;
+      const lf = document.createElement("label");
+      lf.textContent = "Tipografía del título";
+      const fu = document.createElement("select");
+      fu.dataset.campo = "tituloFuente_" + k;
+      fu.setAttribute("aria-label", `Tipografía del título (${t.nombre})`);
+      fu.appendChild(new Option("La misma que los demás carteles", ""));
+      T.FUENTES_TITULO.forEach((f) => { const o = new Option(f, f); o.style.fontFamily = f; fu.appendChild(o); });
+      const rt = document.createElement("div");
+      rt.className = "botones izquierda";
+      const bt = document.createElement("button");
+      bt.type = "button"; bt.className = "secundario oscuro"; bt.textContent = "↺ Título automático";
+      bt.title = "El título vuelve a su tamaño y letra originales y se encoge solo si no cabe";
+      bt.onclick = () => { tam.dataset.cambiado = ""; tam.value = 100; fu.value = ""; pintarTam(); guardarYa(); };
+      rt.appendChild(bt);
+      g.append(lt, tam, lf, fu, rt);
+
       const tex = document.createElement("div");
       tex.className = "textura";
       tex.innerHTML = "<b>Textura o fondo propio</b> <small>Sube una foto (JPG o PNG, máx. 1,5 MB) para usarla como fondo del cartel. Tapa el color del papel o del metal.</small>";
@@ -414,10 +445,13 @@
     function restablecerDiseno(tipos) {
       tipos.forEach((k) => {
         DZ.guardarTextura(k, "");
-        ["tinta_", "fondo_", "marco_"].forEach((c) => {
+        ["tituloColor_", "tinta_", "fondo_", "marco_"].forEach((c) => {
           const el = document.querySelector(`[data-campo="${c + k}"]`);
-          el.dataset.cambiado = ""; el.value = DZ.ORIGINALES[k][c.slice(0, -1)];
+          el.dataset.cambiado = ""; el.value = colorOriginal(k, c);
         });
+        const tam = document.querySelector(`[data-campo="tituloTam_${k}"]`);
+        tam.dataset.cambiado = ""; tam.value = 100; tam.pintar();
+        document.querySelector(`[data-campo="tituloFuente_${k}"]`).value = "";
         document.querySelector(`[data-campo="textura_${k}"]`).value = "";
       });
       guardarYa();
@@ -459,8 +493,12 @@
         const k = el.dataset.campo;
         if (el.type === "color") {
           const [c, tipo] = k.split("_");
-          el.value = g[k] || DZ.ORIGINALES[tipo][c];
+          el.value = g[k] || colorOriginal(tipo, c + "_");
           el.dataset.cambiado = g[k] ? "1" : "";
+        } else if (k.startsWith("tituloTam_")) {
+          el.value = g[k] || 100;
+          el.dataset.cambiado = g[k] ? "1" : "";
+          if (el.pintar) el.pintar();
         } else if (k === "tamano") {
           el.dataset.cambiado = g[k] ? "1" : "";
         } else if (el.type === "hidden") el.value = g[k] || "";

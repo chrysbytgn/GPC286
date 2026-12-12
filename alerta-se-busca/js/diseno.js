@@ -6,13 +6,16 @@
 
   // Tipos de cartel editables y el selector CSS de cada uno.
   const TIPOS = {
-    papel: { nombre: "Tier 1 · papel", selector: ".cartel.papel:not(.prime):not(.follow):not(.bits)", metal: false },
+    papel: { nombre: "Tier 1 · papel", selector: ".cartel.papel:not(.prime):not(.follow):not(.bits):not(.castigo):not(.novas):not(.raid):not(.duelo):not(.fianza)", metal: false },
     prime: { nombre: "Prime", selector: ".cartel.prime", metal: false },
     plata: { nombre: "Tier 2 · plata", selector: ".cartel.plata", metal: true },
-    oro: { nombre: "Tier 3 · oro", selector: ".cartel.oro", metal: true },
+    oro: { nombre: "Tier 3 · oro", selector: ".cartel.oro:not(.vip)", metal: true },
     follow: { nombre: "Follow", selector: ".cartel.follow", metal: false },
     castigo: { nombre: "Castigado", selector: ".cartel.castigo", metal: false },
     novas: { nombre: "No vas", selector: ".cartel.novas", metal: false },
+    raid: { nombre: "Raid", selector: ".cartel.raid", metal: false },
+    duelo: { nombre: "Duelo", selector: ".cartel.duelo", metal: false },
+    vip: { nombre: "Sheriff (VIP)", selector: ".cartel.vip", metal: true },
   };
   // Colores originales (para rellenar el selector de color del panel).
   const ORIGINALES = {
@@ -23,6 +26,9 @@
     follow: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
     castigo: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
     novas: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
+    raid: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
+    duelo: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
+    vip: { tinta: "#3d2603", fondo: "#e7c25a", marco: "#8a5a0c" },
   };
   const PREFIJO_TEXTURA = "seBusca.textura.";
   const RUIDO = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.08 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
@@ -73,6 +79,15 @@
           : `${RUIDO}, radial-gradient(ellipse at 50% 50%, ${tono(fondo, 0.4)} 0%, ${fondo} 55%, ${tono(fondo, -0.25)} 88%, ${tono(fondo, -0.55)} 100%)`;
         css += `${s} .cuerpo { background: ${fondoCss} !important; }\n`;
       }
+      const tColor = a["tituloColor_" + k];
+      const tTam = Number(a["tituloTam_" + k]);
+      const tFuente = a["tituloFuente_" + k];
+      if (valido(tColor)) css += `${s} .titulo { color: ${tColor} !important; }\n`;
+      if (tTam >= 40 && tTam <= 160) css += `${s} .titulo { font-size: ${Math.round(74 * tTam / 100)}px !important; }\n`;
+      if (tFuente && /^[A-Za-z0-9 ]+$/.test(tFuente)) {
+        if (global.SeBusca.textos && global.SeBusca.textos.cargarFuente) global.SeBusca.textos.cargarFuente(tFuente);
+        css += `${s} .titulo { font-family: "${tFuente}", var(--fuente-titulo) !important; }\n`;
+      }
       if (valido(marco)) {
         css += `${s} .marco { background: ${marco} !important; box-shadow: 0 0 0 3px ${tono(marco, 0.7)}, 0 0 0 6px ${marco} !important; }\n`;
       }
@@ -81,6 +96,36 @@
   }
 
   /** Pone (o cambia) la hoja de estilos del diseño en la página. */
+  /**
+   * Encoge el título si alguna palabra no cabe en el ancho del cartel,
+   * para que «CASTIGADO» o un título largo siempre respiren.
+   */
+  function ajustarTitulo(cartel) {
+    const t = cartel && cartel.querySelector(".titulo");
+    if (!t) return;
+    t.style.removeProperty("font-size");
+    const margen = 0.9; // deja un 10 % de aire a los lados
+    let tam = parseFloat(getComputedStyle(t).fontSize) || 74;
+    const ancho = t.clientWidth * margen;
+    let vueltas = 0;
+    while (t.scrollWidth > ancho && tam > 22 && vueltas++ < 40) {
+      tam -= 2;
+      t.style.setProperty("font-size", `${tam}px`, "important");
+    }
+    // scrollWidth no crece por debajo del ancho: medimos la palabra más larga.
+    const medir = document.createElement("span");
+    medir.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit";
+    t.appendChild(medir);
+    const palabras = t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent.split(/\s+/) : [];
+    const masLarga = () => Math.max(0, ...palabras.map((p) => { medir.textContent = p; return medir.offsetWidth; }));
+    vueltas = 0;
+    while (masLarga() > ancho && tam > 22 && vueltas++ < 40) {
+      tam -= 2;
+      t.style.setProperty("font-size", `${tam}px`, "important");
+    }
+    medir.remove();
+  }
+
   function aplicarDiseno(ajustes) {
     let hoja = document.getElementById("diseno-personalizado");
     if (!hoja) {
@@ -92,6 +137,6 @@
   }
 
   global.SeBusca = Object.assign(global.SeBusca || {}, {
-    diseno: { TIPOS, ORIGINALES, cssDiseno, aplicarDiseno, leerTextura, guardarTextura, tono },
+    diseno: { TIPOS, ORIGINALES, cssDiseno, aplicarDiseno, ajustarTitulo, leerTextura, guardarTextura, tono },
   });
 })(globalThis);
