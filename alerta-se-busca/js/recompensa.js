@@ -191,8 +191,9 @@
     volumenApuesta: "50",
     volumenLurk: "40",
     volumenNoVas: "60",
-    // Lapoblet sheriff asomada al cartel: sheriff_<tipo> "" = según el tipo
-    // (sí en castigo, no vas, raid y VIP), "si" o "no".
+    // Lapoblet sheriff junto al cartel: sheriff_<tipo> "" = según el tipo
+    // (sí en castigo, no vas, raid, VIP y duelo), "si" o "no".
+    sheriffJuego: "chaleco", // chaleco (con chaleco y pañuelo) | clasica
     // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
     ...Object.fromEntries(

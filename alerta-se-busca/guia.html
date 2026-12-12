@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Guía · Se busca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="herramientas/icono.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #2b1d0e; background: #2a1c10 radial-gradient(ellipse at top, #4d3520, #1d130a 70%) fixed; }
+    .todo { display: grid; grid-template-columns: 270px 1fr; gap: 18px; max-width: 1400px; margin: 0 auto; padding: 16px; }
+    @media (max-width: 900px) { .todo { grid-template-columns: 1fr; } }
+    aside { position: sticky; top: 12px; align-self: start; padding: 14px; border-radius: 14px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); }
+    aside h1 { margin: 0 0 4px; font: 24px/1.1 "Rye", Georgia, serif; }
+    aside p { margin: 0 0 10px; font-size: 13px; opacity: 0.8; }
+    .quien { display: flex; gap: 6px; margin-bottom: 12px; }
+    .quien button { flex: 1; padding: 8px; font: inherit; font-weight: 700; border-radius: 10px; border: 2px solid #c9a46a; color: #f3e2bd; background: transparent; cursor: pointer; }
+    .quien button.activa { color: #2b1d0e; background: #e9c46a; border-color: #e9c46a; }
+    .indice { list-style: none; margin: 0; padding: 0; }
+    .indice a { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
+    .indice a:hover, .indice a.actual { background: rgba(233, 196, 106, 0.18); }
+    .indice .marca { width: 20px; text-align: center; }
+    .progreso { height: 8px; margin: 12px 0 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+    .progreso i { display: block; height: 100%; width: 0; background: #e9c46a; transition: width 0.3s; }
+    main { min-width: 0; }
+    section.capitulo { display: none; padding: 22px 26px; border-radius: 16px; background: #f4e6c4 linear-gradient(180deg, #f8edd2, #ead39f); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
+    section.capitulo.activa { display: block; }
+    h2 { margin: 0 0 6px; font: 30px/1.15 "Rye", Georgia, serif; }
+    h3 { margin: 20px 0 6px; font: 19px "Rye", Georgia, serif; }
+    .para { display: inline-block; margin-bottom: 10px; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; background: #8a5a1c; }
+    .para.mods { background: #2f6b3a; }
+    .demo-caja { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 12px 0; overflow: hidden; border-radius: 12px; background: #3d5a73 linear-gradient(#5d7f9c, #c9b07c 75%, #9c7a46); }
+    .demo-caja iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    button.ver, .botones button, .navegar button { padding: 8px 14px; font: inherit; font-weight: 700; border: 0; border-radius: 10px; color: #fff; background: #8a5a1c; cursor: pointer; }
+    button.ver::before { content: "▶ "; }
+    .botones button.secundario { color: #2b1d0e; background: #fff7e2; border: 2px solid #c9a46a; }
+    .navegar { display: flex; justify-content: space-between; margin-top: 22px; }
+    .navegar button[disabled] { visibility: hidden; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+    th, td { padding: 7px 8px; text-align: left; vertical-align: top; border-bottom: 1px dashed rgba(58, 36, 16, 0.25); }
+    th { font-family: "Rye", Georgia, serif; font-weight: 400; }
+    code { padding: 1px 6px; border-radius: 5px; font: 15px "Special Elite", monospace; background: #fff3cf; border: 1px solid #d9b97a; }
+    .consejo { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: #fff3cf; border-left: 6px solid #e0a83c; }
+    .ojo { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: #fde2dc; border-left: 6px solid #b23a2a; }
+    .chat { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+    @media (max-width: 1100px) { .chat { grid-template-columns: 1fr; } }
+    .ventana-chat { display: flex; flex-direction: column; height: 330px; border-radius: 12px; background: #18181b; color: #efeff1; overflow: hidden; }
+    .ventana-chat .cabeza { padding: 8px 12px; font-size: 13px; font-weight: 700; background: #0e0e10; }
+    .ventana-chat .mensajes { flex: 1; overflow: auto; padding: 8px 12px; font-size: 14px; }
+    .ventana-chat .mensajes p { margin: 3px 0; }
+    .ventana-chat .mensajes b { color: #bf94ff; }
+    .ventana-chat .mensajes .sistema { color: #adadb8; font-style: italic; }
+    .ventana-chat form { display: flex; gap: 6px; padding: 8px; background: #0e0e10; }
+    .ventana-chat input { flex: 1; min-width: 0; padding: 8px; font: inherit; color: #efeff1; background: #26262c; border: 1px solid #464649; border-radius: 6px; }
+    .ventana-chat select { padding: 6px; font: inherit; color: #efeff1; background: #26262c; border: 1px solid #464649; border-radius: 6px; }
+    .ventana-chat button { padding: 8px 12px; font: inherit; font-weight: 700; color: #fff; background: #9147ff; border: 0; border-radius: 6px; cursor: pointer; }
+    .retos { margin: 10px 0 0; padding-left: 20px; }
+    .retos li.hecho { text-decoration: line-through; opacity: 0.6; }
+    .retos li.hecho::marker { content: "✅ "; }
+    .pregunta { margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: #fffaf0; }
+    .pregunta p { margin: 0 0 8px; font-weight: 700; }
+    .pregunta button { display: block; width: 100%; margin: 5px 0; padding: 8px 12px; text-align: left; font: inherit; border-radius: 8px; border: 2px solid #d9b97a; background: #fff; cursor: pointer; }
+    .pregunta button.bien { background: #d8f2d0; border-color: #4f9a3f; }
+    .pregunta button.mal { background: #f8d4cc; border-color: #b23a2a; }
+    .pregunta .explica { margin-top: 6px; font-size: 14px; }
+    .placa { font: 22px "Rye", Georgia, serif; text-align: center; padding: 18px; border-radius: 14px; color: #3d2603; background: linear-gradient(135deg, #b88a1e, #f7dc84 40%, #c99a2a 60%, #f5d36b); }
+    footer { padding: 10px; text-align: center; font-size: 12px; color: #f3e2bd; opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <div class="todo">
+    <aside>
+      <h1>🎓 Guía</h1>
+      <p>Todo lo que hace «Se busca», con ejemplos que puedes ver y probar sin estar en directo.</p>
+      <div class="quien" role="group" aria-label="¿Quién eres?">
+        <button data-quien="lapoblet" class="activa">🤠 Soy Lapoblet</button>
+        <button data-quien="mods">🛡️ Soy mod</button>
+      </div>
+      <ol class="indice" id="indice"></ol>
+      <div class="progreso"><i id="barra"></i></div>
+      <p id="cuenta"></p>
+    </aside>
+
+    <main>
+      <section class="capitulo" data-id="inicio" data-para="todos" data-titulo="Bienvenida">
+        <h2>¡Bienvenida al pueblo!</h2>
+        <p>«Se busca» convierte lo que pasa en el directo en <b>carteles del Oeste</b>: subs, bits, raids, castigos, duelos… Esta guía te lo enseña todo en unos 10 minutos. Arriba a la izquierda elige si eres <b>Lapoblet</b> o <b>mod</b>: cada uno ve lo que le toca.</p>
+        <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
+        <div class="botones">
+          <button class="ver" data-ev="oro">Ver un cartel de oro</button>
+          <button class="ver" data-ev="lurk">Ver la diligencia</button>
+        </div>
+        <h3>Qué hay en cada sitio</h3>
+        <table>
+          <tr><th>Dónde</th><th>Qué hace</th></tr>
+          <tr><td>🎥 OBS, fuente «Se busca»</td><td>Los carteles que ve el chat. Funciona sola: no hay que tocar nada durante el directo.</td></tr>
+          <tr><td>⚙️ Panel de Ajustes</td><td>Textos, letras, colores, sitio en pantalla, sonidos, emotes, extras…</td></tr>
+          <tr><td>💬 Chat de Twitch</td><td>Comandos: <code>!castigo</code>, <code>!novas</code>, <code>!duelo</code>, <code>!lurk</code>.</td></tr>
+          <tr><td>🎛️ Stream Deck</td><td>Los mismos comandos con un botón.</td></tr>
+          <tr><td>⭐ Centro de mando</td><td>Rankings, álbum, ajustes y esta guía, aunque OBS esté cerrado.</td></tr>
+        </table>
+      </section>
+
+      <section class="capitulo" data-id="carteles" data-para="todos" data-titulo="Los carteles">
+        <h2>Los carteles «Se busca»</h2>
+        <p>Cada suscripción saca un cartel con la <b>foto de Twitch</b> de quien se suscribe. Cuantos más meses lleva, <b>más alta es la recompensa</b>.</p>
+        <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
+        <table>
+          <tr><th>Cartel</th><th>Cuándo sale</th><th></th></tr>
+          <tr><td>📜 Papel antiguo</td><td>Sub de Tier 1</td><td><button class="ver" data-ev="nuevo">Ver</button></td></tr>
+          <tr><td>🥈 Plata</td><td>Sub de Tier 2</td><td><button class="ver" data-ev="plata">Ver</button></td></tr>
+          <tr><td>🥇 Oro</td><td>Sub de Tier 3</td><td><button class="ver" data-ev="oro">Ver</button></td></tr>
+          <tr><td>👑 Prime</td><td>Sub con Prime Gaming</td><td><button class="ver" data-ev="prime">Ver</button></td></tr>
+          <tr><td>🎁 Regalos</td><td>Alguien regala subs</td><td><button class="ver" data-ev="regalo">Ver</button></td></tr>
+          <tr><td>💎 Bits</td><td>Alguien manda bits (con su mensaje)</td><td><button class="ver" data-ev="bits">Ver</button></td></tr>
+          <tr><td>🎖️ Hito</td><td>Renovación de 6, 12, 24 o 36 meses</td><td><button class="ver" data-ev="hito">Ver</button></td></tr>
+          <tr><td>👋 Follow</td><td>Un follow nuevo (cartel pequeño)</td><td><button class="ver" data-ev="follow">Ver</button></td></tr>
+          <tr><td>🏴 Raid</td><td>Llega una raid</td><td><button class="ver" data-ev="raid">Ver</button></td></tr>
+          <tr><td>⭐ VIP</td><td>Un VIP habla por primera vez en el directo</td><td><button class="ver" data-ev="vip">Ver</button></td></tr>
+        </table>
+        <div class="consejo">💡 Las estrellas que caen indican que la sub ayuda al <b>objetivo Plus</b>. Cuando se alcanza, sale una cinta dorada.</div>
+      </section>
+
+      <section class="capitulo" data-id="comandos" data-para="todos" data-titulo="Comandos del chat">
+        <h2>Comandos del chat</h2>
+        <p>Prueba aquí los comandos como si estuvieras en el chat. Nada de esto sale en tu directo: es un simulador.</p>
+        <div class="chat">
+          <div class="ventana-chat">
+            <div class="cabeza">💬 Chat de prueba</div>
+            <div class="mensajes" id="mensajes"><p class="sistema">Escribe un comando y pulsa «Chat». Por ejemplo: !castigo @Spoileador por spoilear</p></div>
+            <form id="form-chat">
+              <select id="rol" aria-label="Quién escribe"><option value="emisora">Lapoblet</option><option value="mod">Mod</option><option value="vip">VIP</option><option value="viewer">Viewer</option></select>
+              <input id="texto-chat" autocomplete="off" placeholder="Escribe aquí…" aria-label="Mensaje">
+              <button>Chat</button>
+            </form>
+          </div>
+          <div class="demo-caja" style="margin:0"><iframe class="demo" id="demo-chat" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
+        </div>
+        <p><b>Retos:</b></p>
+        <ol class="retos" id="retos">
+          <li data-reto="castigo">Castiga a alguien con <code data-cmd="comandoCastigo">!castigo</code> <code>@usuario</code> y un motivo.</li>
+          <li data-reto="novas">Prohíbele algo a alguien con <code data-cmd="comandoNoVas">!novas</code> <code>@usuario</code>.</li>
+          <li data-reto="duelo">Reta a un duelo con <code data-cmd="comandoDuelo">!duelo</code> <code>@usuario</code>.</li>
+          <li data-reto="lurk">Despídete con <code data-cmd="comandoLurk">!lurk</code> como si fueras un viewer.</li>
+          <li data-reto="prohibido">Prueba <code data-cmd="comandoCastigo">!castigo</code> siendo <b>viewer</b>: verás que no puede.</li>
+        </ol>
+        <h3>Quién puede usar cada comando</h3>
+        <table>
+          <tr><th>Comando</th><th>Quién</th><th>Qué hace</th></tr>
+          <tr><td><code data-cmd="comandoCastigo">!castigo</code> <code>@usuario motivo</code></td><td>Lapoblet y mods</td><td>Cartel CASTIGADO con barrotes. Sin <code>@usuario</code>, castiga al último que habló.</td></tr>
+          <tr><td><code data-cmd="comandoNoVas">!novas</code> <code>@usuario motivo</code></td><td>Lapoblet y mods</td><td>Cartel NO VAS con cadena y candado.</td></tr>
+          <tr><td><code data-cmd="comandoDuelo">!duelo</code> <code>@usuario</code></td><td id="quien-duelo">Todo el chat</td><td>Duelo a suerte entre los dos. Hay una espera entre duelos para que no se abuse.</td></tr>
+          <tr><td><code data-cmd="comandoLurk">!lurk</code></td><td>Todo el chat</td><td>Una diligencia con su foto cruza la pantalla. Una vez cada 5 minutos por persona.</td></tr>
+          <tr><td>🪙 «Pagar fianza»</td><td>Todo el chat, con puntos del canal</td><td>Libera al último castigado y sale quién pagó.</td></tr>
+        </table>
+        <div class="consejo">💡 Los nombres de los comandos se pueden cambiar en Ajustes. Esta guía siempre enseña los que tienes puestos.</div>
+      </section>
+
+      <section class="capitulo" data-id="mods" data-para="mods" data-titulo="Normas para mods">
+        <h2>Normas para mods</h2>
+        <span class="para mods">Para mods</span>
+        <ol>
+          <li><b>Castigos con gracia, nunca para humillar.</b> Son un juego del canal: úsalos cuando Lapoblet lo pida o cuando el chat lo esté buscando.</li>
+          <li><b>Pon siempre un motivo corto y divertido</b>: <code>!castigo @pepe por spoilear el final</code>. El motivo sale en el cartel y en los créditos.</li>
+          <li><b>No encadenes castigos</b>: deja que se vea el cartel (unos segundos) antes del siguiente.</li>
+          <li><b>Escribe bien el nombre</b>: con <code>@</code> y tal como sale en el chat. Si no pones nombre, se castiga al último que habló, ¡ojo!</li>
+          <li>Si alguien de verdad molesta, usa las herramientas de moderación de Twitch, no el cartel.</li>
+        </ol>
+        <div class="ojo">🔒 Nunca pidas ni compartas la dirección de la alerta de OBS: lleva el permiso de Twitch de Lapoblet y es como una contraseña.</div>
+      </section>
+
+      <section class="capitulo" data-id="extras" data-para="todos" data-titulo="Sorpresas automáticas">
+        <h2>Sorpresas automáticas</h2>
+        <p>Salen solas, sin que nadie haga nada:</p>
+        <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
+        <table>
+          <tr><th>Sorpresa</th><th>Cuándo</th><th></th></tr>
+          <tr><td>🌅 Primer forajido</td><td>El primero que escribe en el chat en cada directo</td><td><button class="ver" data-ev="primero">Ver</button></td></tr>
+          <tr><td>🎉 Aniversario de follow</td><td>Quien cumple años siguiendo el canal y escribe ese día</td><td><button class="ver" data-ev="aniversario">Ver</button></td></tr>
+          <tr><td>🎂 Cumpleaños</td><td>Quien cumple años (de la lista del Excel) y escribe ese día</td><td></td></tr>
+          <tr><td>🎲 Apuestas</td><td>Cuando Lapoblet abre y cierra una predicción de Twitch</td><td><button class="ver" data-ev="apuesta">Ver</button></td></tr>
+          <tr><td>⚔️ Duelo</td><td>Con <code>!duelo</code></td><td><button class="ver" data-ev="duelo">Ver</button></td></tr>
+          <tr><td>🪙 Fianza</td><td>Al canjear la recompensa «Pagar fianza»</td><td><button class="ver" data-ev="fianza">Ver</button></td></tr>
+        </table>
+      </section>
+
+      <section class="capitulo" data-id="streamdeck" data-para="todos" data-titulo="Stream Deck">
+        <h2>Stream Deck</h2>
+        <p>Los comandos con un botón, sin escribir:</p>
+        <ol>
+          <li>En la app de Stream Deck, abre la tienda (<b>Marketplace</b>) e instala el complemento <b>Twitch</b> de Elgato. Inicia sesión con tu cuenta.</li>
+          <li>Arrastra la acción <b>«Chat Message»</b> a un botón.</li>
+          <li>En el texto escribe <code data-cmd="comandoCastigo">!castigo</code>. Al pulsarlo castiga a <b>la última persona que habló</b>.</li>
+          <li>Repite con <code data-cmd="comandoNoVas">!novas</code> y, si quieres, con <code data-cmd="comandoDuelo">!duelo</code> <code>@alguien</code>.</li>
+          <li>Pon a cada botón un icono que reconozcas (por ejemplo 🔒 y ⛓️).</li>
+        </ol>
+        <div class="consejo">💡 Los mods también pueden tener estos botones en su Stream Deck, con su propia cuenta de Twitch.</div>
+      </section>
+
+      <section class="capitulo" data-id="ajustes" data-para="lapoblet" data-titulo="Cambiar cosas (Ajustes)">
+        <h2>Cambiar cosas: el panel de Ajustes</h2>
+        <span class="para">Para Lapoblet</span>
+        <p>Todo se guarda solo al cambiarlo. Si te lías, hay un botón para dejarlo como al principio.</p>
+        <table>
+          <tr><th>Quiero…</th><th>Dónde</th></tr>
+          <tr><td>Cambiar un texto («CASTIGADO», «SE BUSCA»…)</td><td>Ajustes → la sección del cartel</td></tr>
+          <tr><td>Cambiar letras, colores o el papel</td><td>Ajustes → Diseño → «¿Qué cartel quieres pintar?»</td></tr>
+          <tr><td>Poner un cartel en otro sitio o más grande</td><td>Ajustes → Diseño → pulsa en la pantalla pequeña</td></tr>
+          <tr><td>Poner mi dibujo de sheriff</td><td>Ajustes → Diseño → elige el cartel → «Lapoblet sheriff»</td></tr>
+          <tr><td>Cambiar sonidos y volumen</td><td>Ajustes → Sonidos</td></tr>
+          <tr><td>Añadir mis emotes</td><td>Ajustes → Emotes</td></tr>
+          <tr><td>Encender o apagar extras</td><td>Ajustes → Extras del directo</td></tr>
+          <tr><td>Cambiar la moneda (poblets, puntos, bits…)</td><td>Asistente de instalación → paso 5</td></tr>
+        </table>
+        <div class="botones"><button id="abrir-ajustes">⚙️ Abrir los Ajustes ahora</button></div>
+        <div class="consejo">💡 Para ver un cambio en tu escena real, pulsa «📺 Probar este cartel en OBS». Ese botón solo funciona desde el panel <b>dentro de OBS</b>.</div>
+      </section>
+
+      <section class="capitulo" data-id="final" data-para="todos" data-titulo="Créditos y rankings">
+        <h2>Créditos, rankings y saco</h2>
+        <h3>🎬 Créditos de final de directo</h3>
+        <p>Al acabar el directo, cambia a la escena de créditos: pasan las fotos de los subs, bits, raids, castigados, duelos… y los rankings del chat: <b>«El más charlatán»</b> y <b>«Rey de los emotes»</b>.</p>
+        <h3>🏆 Rankings</h3>
+        <p>En el <b>Centro de mando</b> están los rankings del <b>día, del mes y del año</b>: recompensa, meses, bits, regalos, mensajes, emotes, castigos y duelos.</p>
+        <div class="botones"><button id="abrir-rankings">🏆 Ver los rankings</button></div>
+        <h3>💰 Saco del objetivo de subs</h3>
+        <p>Un saco que se llena con cada sub hasta el objetivo que pongas en Ajustes.</p>
+        <h3>📖 Álbum</h3>
+        <p>Todos los carteles que han salido, con buscador. Puedes exportar una copia y guardarla en tu Drive.</p>
+      </section>
+
+      <section class="capitulo" data-id="problemas" data-para="lapoblet" data-titulo="Si algo falla">
+        <h2>Si algo falla</h2>
+        <span class="para">Para Lapoblet</span>
+        <table>
+          <tr><th>Pasa esto</th><th>Haz esto</th></tr>
+          <tr><td>No sale nada</td><td>En OBS: clic derecho en la fuente «Se busca» → Propiedades → «Actualizar la caché de la página actual».</td></tr>
+          <tr><td>No suena</td><td>En la fuente marca «Controlar el audio a través de OBS» y mira el mezclador de audio.</td></tr>
+          <tr><td>Cambio algo y no cambia en OBS</td><td>Abre los Ajustes desde el panel de OBS o desde el Centro de mando.</td></tr>
+          <tr><td>El Centro de mando dice «Sin conexión»</td><td>Doble clic en «Se busca - Centro de mando» del escritorio y espera 5 segundos.</td></tr>
+          <tr><td>Hay una versión nueva</td><td>Doble clic en el instalador nuevo. No se pierde nada.</td></tr>
+        </table>
+        <p>Los pasos completos están en el <a href="configurar.html" target="_blank">asistente de instalación, paso 6</a>.</p>
+      </section>
+
+      <section class="capitulo" data-id="examen" data-para="todos" data-titulo="Examen de sheriff">
+        <h2>Examen de sheriff</h2>
+        <p>Cinco preguntas para conseguir tu placa.</p>
+        <div id="preguntas"></div>
+        <div class="placa" id="placa" hidden>⭐ ¡Placa de sheriff conseguida! ⭐</div>
+      </section>
+
+      <div class="navegar"><button id="anterior">← Anterior</button><button id="siguiente">Siguiente →</button></div>
+    </main>
+  </div>
+  <footer>© 2026 Cb21.IA</footer>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    let t = {};
+    try { t = SeBusca.mezclarTextos(SeBusca.textos.leer()); } catch (_e) { t = SeBusca.mezclarTextos({}); }
+    // Los comandos que tiene puestos ahora mismo.
+    document.querySelectorAll("[data-cmd]").forEach((c) => { c.textContent = t[c.dataset.cmd] || c.textContent; });
+    if (t.duelosQuien === "mods") $("quien-duelo").textContent = "Lapoblet, mods y VIP";
+
+    // ----- Ejemplos -----
+    const EV = {
+      nuevo: { tipo: "nuevo", tier: "1000", usuario: "Polvo_del_Camino", plus: { suma: 1, antes: 120, despues: 121, objetivo: 300 } },
+      plata: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Sheriff_Plateado" },
+      oro: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "BandidoDeOro", plus: { suma: 6, antes: 296, despues: 302, objetivo: 300, alcanzado: true } },
+      prime: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
+      regalo: { tipo: "regalo", tier: "1000", cantidad: 10, usuario: "Santa_Vaquero" },
+      bits: { tipo: "bits", bits: 1500, usuario: "Pistolero_Bits", mensaje: "¡Yeehaw, sheriff!" },
+      hito: { tipo: "renovacion", tier: "2000", meses: 12, usuario: "Sheriff_Plateado" },
+      follow: { tipo: "follow", usuario: "Recien_Llegado" },
+      raid: { tipo: "raid", usuario: "BandaDelSur", viewers: 87 },
+      vip: { tipo: "vip", usuario: "Estrella_Fiel" },
+      primero: { tipo: "primero", usuario: "Madrugador_77" },
+      aniversario: { tipo: "aniversario", usuario: "Vecina_Fiel", anos: 2 },
+      apuesta: { tipo: "apuesta", pregunta: "¿Saldrá viva de la partida?", resultado: "Ni de broma", usuario: "Apostador_Loco", puntos: 25000 },
+      duelo: { tipo: "duelo", usuario: "Pistolera_Rapida", rival: "Vaquero_Lento" },
+      fianza: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" },
+      lurk: { tipo: "lurk", usuario: "Sombra_Silenciosa" },
+    };
+    function enviar(marco, evento) {
+      const w = marco.contentWindow;
+      const forzar = { escala: 1, posicion: "centro" };
+      w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos: SeBusca.textos.leer() }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 12, ...forzar, textos: SeBusca.textos.leer(), evento }, "*");
+    }
+    function escalar() {
+      document.querySelectorAll(".demo-caja").forEach((c) => {
+        const f = c.querySelector("iframe");
+        if (f && c.clientWidth) f.style.transform = `scale(${c.clientWidth / 1920})`;
+      });
+    }
+    addEventListener("resize", escalar);
+    document.querySelectorAll("button.ver").forEach((b) => b.addEventListener("click", () => {
+      const marco = b.closest("section").querySelector("iframe.demo");
+      enviar(marco, { ...EV[b.dataset.ev] });
+      marco.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+
+    // ----- Capítulos, «¿quién eres?» y progreso -----
+    const capitulos = [...document.querySelectorAll("section.capitulo")];
+    let quien = localStorage.getItem("seBusca.guiaQuien") || "lapoblet";
+    let vistos = new Set();
+    try { vistos = new Set(JSON.parse(localStorage.getItem("seBusca.guiaVistos." + quien) || "[]")); } catch (_e) { /* nada */ }
+    let actual = 0;
+    const visibles = () => capitulos.filter((c) => c.dataset.para === "todos" || c.dataset.para === quien);
+    function pintarIndice() {
+      const lista = visibles();
+      $("indice").replaceChildren(...lista.map((c, i) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#" + c.dataset.id;
+        a.className = c === lista[actual] ? "actual" : "";
+        a.innerHTML = `<span class="marca">${vistos.has(c.dataset.id) ? "✅" : i + 1}</span>`;
+        a.append(c.dataset.titulo);
+        a.onclick = (e) => { e.preventDefault(); ir(i); };
+        li.appendChild(a);
+        return li;
+      }));
+      const hechos = lista.filter((c) => vistos.has(c.dataset.id)).length;
+      $("barra").style.width = `${(hechos / lista.length) * 100}%`;
+      $("cuenta").textContent = `${hechos} de ${lista.length} capítulos vistos`;
+    }
+    function ir(i) {
+      const lista = visibles();
+      actual = Math.max(0, Math.min(lista.length - 1, i));
+      capitulos.forEach((c) => c.classList.toggle("activa", c === lista[actual]));
+      vistos.add(lista[actual].dataset.id);
+      try { localStorage.setItem("seBusca.guiaVistos." + quien, JSON.stringify([...vistos])); } catch (_e) { /* nada */ }
+      $("anterior").disabled = actual === 0;
+      $("siguiente").disabled = actual === lista.length - 1;
+      pintarIndice();
+      history.replaceState(null, "", "#" + lista[actual].dataset.id);
+      requestAnimationFrame(escalar);
+      scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function ponerQuien(q) {
+      quien = q;
+      try { localStorage.setItem("seBusca.guiaQuien", q); } catch (_e) { /* nada */ }
+      try { vistos = new Set(JSON.parse(localStorage.getItem("seBusca.guiaVistos." + q) || "[]")); } catch (_e) { vistos = new Set(); }
+      document.querySelectorAll("[data-quien]").forEach((b) => b.classList.toggle("activa", b.dataset.quien === q));
+      ir(0);
+    }
+    document.querySelectorAll("[data-quien]").forEach((b) => b.addEventListener("click", () => ponerQuien(b.dataset.quien)));
+    $("anterior").onclick = () => ir(actual - 1);
+    $("siguiente").onclick = () => ir(actual + 1);
+
+    // Abrir pestañas del Centro de mando (si la guía está dentro de él).
+    function abrirEnCentro(nombre, alternativa) {
+      if (parent !== window) parent.postMessage({ origen: "se-busca-guia", abrir: nombre }, "*");
+      else open(alternativa, "_blank");
+    }
+    $("abrir-ajustes").onclick = () => abrirEnCentro("ajustes", "ajustes.html");
+    $("abrir-rankings").onclick = () => abrirEnCentro("rankings", "centro.html#rankings");
+
+    // ----- Simulador del chat -----
+    const NOMBRE = { emisora: "Lapoblet", mod: "Mod_Ayudante", vip: "Estrella_Fiel", viewer: "Vaquero_Curioso" };
+    let ultimoQueHablo = "Charlatan_Del_Saloon";
+    function decir(html, clase) {
+      const p = document.createElement("p");
+      if (clase) p.className = clase;
+      p.innerHTML = html;
+      $("mensajes").appendChild(p);
+      $("mensajes").scrollTop = 1e9;
+    }
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    function reto(k) {
+      const li = document.querySelector(`[data-reto="${k}"]`);
+      if (li) li.classList.add("hecho");
+    }
+    decir(`<b>${ultimoQueHablo}:</b> jajaja el final es que muere el caballo`);
+    $("form-chat").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const texto = $("texto-chat").value.trim();
+      if (!texto) return;
+      const rol = $("rol").value;
+      const yo = NOMBRE[rol];
+      decir(`<b>${yo}:</b> ${esc(texto)}`);
+      $("texto-chat").value = "";
+      const marco = $("demo-chat");
+      const partes = texto.split(/\s+/);
+      const cmd = partes[0].toLowerCase();
+      const puedeCastigar = rol === "emisora" || (rol === "mod" && t.castigosMods !== "no");
+      const castigo = SeBusca.interpretarComando(texto, t, ultimoQueHablo);
+      if (castigo) {
+        if (!puedeCastigar) {
+          decir("🚫 No pasa nada: solo Lapoblet y los mods pueden castigar.", "sistema");
+          reto("prohibido");
+          return;
+        }
+        enviar(marco, { tipo: castigo.tipo, usuario: castigo.login, mensaje: castigo.motivo });
+        decir(`✔ Sale el cartel ${castigo.tipo === "novas" ? "NO VAS" : "CASTIGADO"} de ${esc(castigo.login)}.`, "sistema");
+        reto(castigo.tipo);
+        return;
+      }
+      if (cmd === String(t.comandoDuelo).toLowerCase()) {
+        const rival = (partes[1] || "").replace(/^@/, "");
+        if (!/^[a-z0-9_]{3,25}$/i.test(rival)) { decir("✘ Falta el rival: " + esc(t.comandoDuelo) + " @usuario", "sistema"); return; }
+        if (t.duelosQuien === "mods" && rol === "viewer") { decir("🚫 Los duelos están solo para Lapoblet, mods y VIP.", "sistema"); return; }
+        const [g, p] = Math.random() < 0.5 ? [yo, rival] : [rival, yo];
+        enviar(marco, { tipo: "duelo", usuario: g, rival: p });
+        decir(`✔ ¡Duelo! Gana ${esc(g)}.`, "sistema");
+        reto("duelo");
+        return;
+      }
+      if (cmd === String(t.comandoLurk).toLowerCase()) {
+        enviar(marco, { tipo: "lurk", usuario: yo });
+        decir("✔ La diligencia cruza la pantalla.", "sistema");
+        reto("lurk");
+        return;
+      }
+      if (texto.startsWith("!")) decir("Ese comando no lo conoce la alerta.", "sistema");
+      ultimoQueHablo = yo;
+    });
+
+    // ----- Examen -----
+    const PREGUNTAS = [
+      ["¿Qué color tiene el cartel de una sub de Tier 3?", ["Papel antiguo", "Plata", "Oro"], 2, "Tier 1 papel, Tier 2 plata y Tier 3 oro."],
+      ["Escribes !castigo sin poner nombre. ¿A quién castiga?", ["A nadie", "Al último que habló en el chat", "A Lapoblet"], 1, "Por eso conviene poner siempre @usuario."],
+      ["¿Quién puede usar !castigo?", ["Todo el chat", "Lapoblet y los mods", "Solo los VIP"], 1, "Los viewers no pueden castigar."],
+      ["¿Qué pasa con !lurk?", ["Echa a la persona del chat", "Cruza una diligencia con su foto", "Le quita puntos"], 1, "Una vez cada 5 minutos por persona."],
+      ["Hay una versión nueva. ¿Se pierden tus ajustes al instalarla?", ["Sí, hay que empezar de cero", "No, todo se queda como estaba"], 1, "Ajustes, álbum, castigos y emotes se guardan aparte."],
+    ];
+    let aciertos = new Set();
+    PREGUNTAS.forEach(([q, ops, bien, explica], i) => {
+      const caja = document.createElement("div");
+      caja.className = "pregunta";
+      const p = document.createElement("p");
+      p.textContent = `${i + 1}. ${q}`;
+      caja.appendChild(p);
+      const nota = document.createElement("div");
+      nota.className = "explica";
+      ops.forEach((o, j) => {
+        const b = document.createElement("button");
+        b.textContent = o;
+        b.onclick = () => {
+          caja.querySelectorAll("button").forEach((x) => x.classList.remove("bien", "mal"));
+          b.classList.add(j === bien ? "bien" : "mal");
+          nota.textContent = j === bien ? "✔ ¡Bien! " + explica : "✘ Casi. Prueba otra vez.";
+          if (j === bien) aciertos.add(i);
+          $("placa").hidden = aciertos.size < PREGUNTAS.length;
+        };
+        caja.appendChild(b);
+      });
+      caja.appendChild(nota);
+      $("preguntas").appendChild(caja);
+    });
+
+    // Arranque: capítulo de la dirección (#comandos) o el primero.
+    const pedido = location.hash.slice(1);
+    if (location.search.includes("mods")) quien = "mods";
+    document.querySelectorAll("[data-quien]").forEach((b) => b.classList.toggle("activa", b.dataset.quien === quien));
+    try { vistos = new Set(JSON.parse(localStorage.getItem("seBusca.guiaVistos." + quien) || "[]")); } catch (_e) { /* nada */ }
+    const idx = visibles().findIndex((c) => c.dataset.id === pedido);
+    ir(idx >= 0 ? idx : 0);
+  </script>
+</body>
+</html>

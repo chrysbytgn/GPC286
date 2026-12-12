@@ -617,17 +617,14 @@ html, body {
 .apuesta .titulo { color: #1f5a2a; }
 .fichas-apuesta { margin: 14px 0 4px; font-size: 64px; letter-spacing: 10px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35)); animation: latido 0.6s ease-in-out 1.2s 2; }
 
-/* --- Lapoblet sheriff asomada detrás del cartel ------------------------------ */
-.sheriff-lapoblet { position: absolute; z-index: -1; width: calc(46% * var(--sheriff, 1)); height: auto; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); animation: asomarse 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.5s both; }
-.sheriff-lapoblet.derecha { right: 0; --fuera: 62%; }
-.sheriff-lapoblet.izquierda { left: 0; --fuera: -62%; transform: scaleX(-1); }
-.sheriff-lapoblet.arriba { top: 4%; }
-.sheriff-lapoblet.medio { top: 30%; }
-.sheriff-lapoblet.abajo { bottom: 4%; }
-.sheriff-lapoblet.derecha { animation-name: asomarse-d; }
-.sheriff-lapoblet.izquierda { animation-name: asomarse-i; }
-@keyframes asomarse-d { from { translate: 0 0; rotate: 0deg; } to { translate: var(--fuera) 0; rotate: 8deg; } }
-@keyframes asomarse-i { from { translate: 0 0; rotate: 0deg; } to { translate: var(--fuera) 0; rotate: -8deg; } }
+/* --- Lapoblet sheriff de cuerpo entero junto al cartel ----------------------- */
+.sheriff-lapoblet { position: absolute; z-index: 6; height: calc(82% * var(--sheriff, 1)); width: auto; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); animation: llega-sheriff 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.45s both; }
+.sheriff-lapoblet.derecha { left: 100%; margin-left: -6%; --desde: 40px; }
+.sheriff-lapoblet.izquierda { right: 100%; margin-right: -6%; --desde: -40px; }
+.sheriff-lapoblet.abajo { bottom: 0; }
+.sheriff-lapoblet.medio { top: 50%; translate: 0 -50%; }
+.sheriff-lapoblet.arriba { top: 0; }
+@keyframes llega-sheriff { from { opacity: 0; transform: translateX(var(--desde)) scale(0.85); } to { opacity: 1; transform: none; } }
 
 /* --- !lurk: la diligencia cruza la pantalla --------------------------------- */
 .diligencia { position: fixed; left: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: cruzar var(--viaje, 11s) linear forwards; }

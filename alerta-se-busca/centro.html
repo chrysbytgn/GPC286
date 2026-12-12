@@ -90,6 +90,11 @@
       history.replaceState(null, "", `#${nombre}`);
     }
     document.querySelectorAll("[data-pestana]").forEach((b) => b.addEventListener("click", () => abrir(b.dataset.pestana)));
+    // La guía puede pedir abrir otra pestaña («Ábrelo ahora»).
+    addEventListener("message", (e) => {
+      const d = e.data || {};
+      if (d.origen === "se-busca-guia" && ["rankings", "album", "ajustes"].includes(d.abrir)) abrir(d.abrir);
+    });
 
     // ----- Rankings -----
     const TABLONES = [

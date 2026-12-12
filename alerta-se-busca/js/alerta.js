@@ -358,18 +358,26 @@
     cartel.appendChild(caja);
   }
 
-  // Lapoblet sheriff asomada por un lado del cartel (castigo, raid, VIP…).
-  const SHERIFF_DE_SERIE = new Set(["castigo", "novas", "raid", "vip"]);
+  // Lapoblet sheriff de cuerpo entero junto al cartel (castigo, raid, VIP, duelo).
+  // Lado de serie pensado para que mire o señale hacia el cartel.
+  const SHERIFF_DE_SERIE = { castigo: "derecha", novas: "derecha", raid: "izquierda", vip: "izquierda", duelo: "derecha" };
   function ponerSheriff(cartel, datos) {
     const t = global.SeBusca.mezclarTextos(textos);
     const k = global.SeBusca.diseno.grupoDe(datos.estilo);
     const elegido = t["sheriff_" + k];
-    if (elegido === "no" || (!elegido && !SHERIFF_DE_SERIE.has(k))) return;
+    if (elegido === "no" || (!elegido && !SHERIFF_DE_SERIE[k])) return;
     let propia = "";
     try { propia = localStorage.getItem("seBusca.sheriff." + k) || ""; } catch (_e) { /* nada */ }
+    const pose = k === "novas" ? "castigo" : SHERIFF_DE_SERIE[k] ? k : "castigo";
+    const juego = t.sheriffJuego === "clasica" ? "clasica" : "chaleco";
     const img = document.createElement("img");
-    img.className = `sheriff-lapoblet ${t["sheriffLado_" + k] === "izquierda" ? "izquierda" : "derecha"} ${t["sheriffAlto_" + k] || "arriba"}`;
-    img.src = propia || "img/sheriff-lapoblet.png";
+    let lado = t["sheriffLado_" + k] || SHERIFF_DE_SERIE[k] || "derecha";
+    // Si el cartel está pegado a un lado de la pantalla, ella se pone en el otro.
+    const horizontal = String(escenario.style.placeItems || "").split(" ")[1] || "center";
+    if (horizontal === "end") lado = "izquierda";
+    else if (horizontal === "start") lado = "derecha";
+    img.className = `sheriff-lapoblet ${lado} ${t["sheriffAlto_" + k] || "abajo"}`;
+    img.src = propia || `img/sheriff/${juego}-${pose}.png`;
     img.alt = "";
     const tam = Number(t["sheriffTam_" + k]);
     img.style.setProperty("--sheriff", String(tam >= 20 && tam <= 200 ? tam / 100 : 1));
