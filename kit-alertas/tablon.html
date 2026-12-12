@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Tablón del directo · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #c1c4ef; background: #121728 radial-gradient(ellipse at top, #2f3966, #121728 70%) fixed; text-align: center; }
+    h1 { margin: 0; font-size: 26px; }
+    p { margin: 6px auto 12px; max-width: 640px; }
+    .botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+    button { padding: 9px 14px; font: inherit; font-weight: 700; border: 0; border-radius: 8px; color: #fff; background: #4855d4; cursor: pointer; }
+    button.claro { color: #101429; background: #dfe1ff; }
+    canvas { width: min(540px, 100%); height: auto; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
+    .estado { min-height: 1.3em; color: #9be39b; font-size: 13px; }
+    footer { margin-top: 14px; font-size: 12px; opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <h1>🖼️ Tablón del directo</h1>
+  <p>Una imagen con lo mejor del directo de hoy para compartir en redes o en Discord. Solo salen nombres (nunca fotos) y quien pidió quedar «fuera de rankings y créditos» no aparece.</p>
+  <div class="botones">
+    <button id="descargar">⬇️ Descargar imagen</button>
+    <button id="copiar" class="claro">📋 Copiar imagen</button>
+    <button id="rehacer" class="claro">🔄 Actualizar</button>
+  </div>
+  <div class="estado" id="estado" role="status"></div>
+  <canvas id="lienzo" width="1080" height="1350"></canvas>
+  <footer>Alertas Temáticas · © 2026 Cb21.IA</footer>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/historial.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const q = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+    const DEMO = q.get("demo") === "1";
+    const HORAS = Number(q.get("horas")) || 14;
+    const PRIV = KitAlertas.privacidad;
+
+    function leerJson(k, d) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (_e) { return d; } }
+    const clave = (r) => String(r.login || r.usuario || "").toLowerCase();
+    const visible = (r) => r && !PRIV.fuera(r.login, r.usuario);
+
+    /** Lo mejor del directo, a partir del álbum y del ranking del chat. */
+    function datos() {
+      if (DEMO) {
+        return {
+          canal: "MiCanal", subs: 23, bits: 4200, raids: 2, primero: "Madrugador_77",
+          mejorSub: "OroPuro (36 meses)", duelo: "Rapida_Ana (3 victorias)", liberados: ["Spoileador"],
+          charlatan: "Pixel_Loco (412 mensajes)", emotes: "GamerGirl (233 emotes)", bitsTop: "Lluvia_De_Bits (1.500 bits)",
+        };
+      }
+      const desde = Date.now() - HORAS * 3600 * 1000;
+      const todos = KitAlertas.historial.desde(new Date(desde)).filter(visible);
+      const subsR = todos.filter((r) => ["nuevo", "renovacion", "regalo", "regalado"].includes(r.tipo));
+      const subs = subsR.reduce((s, r) => s + (r.tipo === "regalo" ? Number(r.cantidad) || 1 : r.tipo === "regalado" ? 0 : 1), 0);
+      const bitsR = todos.filter((r) => r.tipo === "bits").sort((a, b) => (b.cantidad || 0) - (a.cantidad || 0));
+      const mejor = subsR.filter((r) => r.tipo !== "regalo").sort((a, b) => (b.tier - a.tier) || ((b.meses || 0) - (a.meses || 0)))[0];
+      const victorias = new Map();
+      todos.filter((r) => r.tipo === "duelo").forEach((r) => {
+        const v = victorias.get(clave(r)) || { usuario: r.usuario, n: 0 };
+        v.n++; victorias.set(clave(r), v);
+      });
+      const duelo = [...victorias.values()].sort((a, b) => b.n - a.n)[0];
+      const liberados = [...new Set(todos.filter((r) => r.tipo === "fianza").map((r) => r.usuario))];
+      const p = leerJson("kitAlertas.primero", {});
+      const primeroOk = p && p.login && !PRIV.fuera(p.login) && (Date.now() - new Date(p.sesion).getTime() < HORAS * 3600 * 1000 || p.sesion === new Date().toDateString());
+      const chat = leerJson("kitAlertas.chat.ranking", null);
+      const usuarios = chat && Date.now() - (chat.inicio || 0) < HORAS * 3600 * 1000
+        ? Object.entries(chat.usuarios || {}).map(([login, u]) => ({ ...u, login })).filter((u) => !PRIV.fuera(u.login, u.nombre)) : [];
+      const top = (campo) => usuarios.filter((u) => u[campo] > 0).sort((a, b) => b[campo] - a[campo])[0];
+      const ch = top("mensajes"), em = top("emotes");
+      const n = (x) => KitAlertas.formatearNumero(x);
+      let canal = "";
+      try { canal = new URLSearchParams(localStorage.getItem("kitAlertas.urlAlerta") || "").get("canal") || ""; } catch (_e) { /* nada */ }
+      return {
+        canal: canal || localStorage.getItem("kitAlertas.canal") || "",
+        subs, bits: bitsR.reduce((s, r) => s + (Number(r.cantidad) || 0), 0), raids: todos.filter((r) => r.tipo === "raid").length,
+        primero: primeroOk ? p.login : "",
+        mejorSub: mejor ? `${mejor.usuario} (${mejor.meses || 1} ${mejor.meses === 1 ? "mes" : "meses"})` : "",
+        duelo: duelo ? `${duelo.usuario} (${duelo.n} ${duelo.n === 1 ? "victoria" : "victorias"})` : "",
+        liberados,
+        charlatan: ch ? `${ch.nombre || ch.login} (${n(ch.mensajes)} mensajes)` : "",
+        emotes: em ? `${em.nombre || em.login} (${n(em.emotes)} emotes)` : "",
+        bitsTop: bitsR[0] ? `${bitsR[0].usuario} (${n(bitsR[0].cantidad)} bits)` : "",
+      };
+    }
+
+    function ajustar(ctx, texto, maxAncho, tam, fuente) {
+      let t = tam;
+      ctx.font = `${t}px ${fuente}`;
+      while (ctx.measureText(texto).width > maxAncho && t > 16) { t -= 2; ctx.font = `${t}px ${fuente}`; }
+    }
+
+    async function dibujar() {
+      const textos = KitAlertas.textos.leer();
+      const t = KitAlertas.mezclarTextos(textos);
+      const tema = KitAlertas.temas.activo();
+      KitAlertas.textos.aplicarFuentes(textos);
+      try { await document.fonts.ready; await document.fonts.load(`40px "${t.fuenteTitulo}"`); await document.fonts.load(`20px "${t.fuenteTexto}"`); } catch (_e) { /* sin fuentes */ }
+      const [c1, c2, c3] = tema.colores || ["#e2c68c", "#3a2410", "#c99a1a"];
+      const d = datos();
+      const W = 1080, H = 1350;
+      const ctx = $("lienzo").getContext("2d");
+      const fT = `"${t.fuenteTitulo}", Georgia, serif`, fX = `"${t.fuenteTexto}", system-ui, sans-serif`;
+      // Fondo
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc((i * 137) % W, (i * 241) % H, 6 + (i % 5) * 6, 0, 7); ctx.fill(); }
+      ctx.strokeStyle = c3; ctx.lineWidth = 14; ctx.strokeRect(24, 24, W - 48, H - 48);
+      // Cabecera
+      const claro = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 140; };
+      const tinta = claro(c1) ? c2 : "#ffffff";
+      ctx.textAlign = "center"; ctx.fillStyle = tinta;
+      ctx.font = `60px ${fX}`; ctx.fillText(tema.emoji || "⭐", W / 2, 120);
+      ajustar(ctx, (t.creditosTitulo || "GRACIAS").toUpperCase(), W - 140, 78, fT);
+      ctx.fillText((t.creditosTitulo || "GRACIAS").toUpperCase(), W / 2, 215);
+      ctx.font = `30px ${fX}`;
+      ctx.fillText(`${d.canal ? d.canal + " · " : ""}${new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}`, W / 2, 265);
+      // Cifras
+      const cifras = [[`${d.subs}`, "subs"], [KitAlertas.formatearNumero(d.bits), "bits"], [`${d.raids}`, d.raids === 1 ? "raid" : "raids"]];
+      cifras.forEach(([v, l], i) => {
+        const x = 90 + i * 310, y = 310;
+        ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.beginPath(); ctx.roundRect(x, y, 280, 150, 22); ctx.fill();
+        ctx.fillStyle = c2; ctx.font = `70px ${fT}`; ctx.fillText(v, x + 140, y + 88);
+        ctx.font = `28px ${fX}`; ctx.fillText(l, x + 140, y + 128);
+      });
+      // Premios
+      const premios = [
+        ["🌅", "Primera persona del chat", d.primero],
+        ["🏅", "Sub con más antigüedad", d.mejorSub],
+        ["💎", "Más bits", d.bitsTop],
+        ["⚔️", "Campeón de duelos", d.duelo],
+        ["🗝️", "Liberados con fianza", d.liberados.slice(0, 3).join(", ") + (d.liberados.length > 3 ? ` y ${d.liberados.length - 3} más` : "")],
+        ["💬", "Más charlatán", d.charlatan],
+        ["😂", "Rey de los emotes", d.emotes],
+      ].filter((p) => p[2]);
+      let y = 500;
+      const alto = premios.length > 5 ? 100 : 118;
+      if (!premios.length) {
+        ctx.fillStyle = tinta; ctx.font = `34px ${fX}`; ctx.fillText(t.creditosVacio || "Hoy no hubo carteles", W / 2, 700);
+      }
+      premios.forEach(([icono, titulo, valor]) => {
+        ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.beginPath(); ctx.roundRect(90, y, W - 180, alto - 14, 18); ctx.fill();
+        ctx.textAlign = "left"; ctx.fillStyle = c2;
+        ctx.font = `48px ${fX}`; ctx.fillText(icono, 115, y + alto / 2 + 10);
+        ctx.font = `bold 24px ${fX}`; ctx.fillText(titulo.toUpperCase(), 195, y + 38);
+        ajustar(ctx, valor, W - 320, 36, fT);
+        ctx.fillText(valor, 195, y + 80);
+        ctx.textAlign = "center";
+        y += alto;
+      });
+      ctx.fillStyle = claro(c2) ? "#1d1d2b" : "#ffffff"; ctx.font = `38px ${fT}`;
+      ctx.fillText((t.creditosGracias || "¡GRACIAS!").toUpperCase(), W / 2, H - 70);
+      $("estado").textContent = premios.length ? "" : "Aún no hay datos de hoy: sale cuando haya habido carteles en el directo.";
+    }
+
+    $("descargar").onclick = () => {
+      const a = document.createElement("a");
+      a.href = $("lienzo").toDataURL("image/png");
+      a.download = `tablon-${new Date().toISOString().slice(0, 10)}.png`;
+      a.click();
+      $("estado").textContent = "✔ Imagen guardada en Descargas.";
+    };
+    $("copiar").onclick = () => $("lienzo").toBlob(async (b) => {
+      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); $("estado").textContent = "✔ Copiada: pégala en Discord o en redes con Ctrl+V."; }
+      catch (_e) { $("estado").textContent = "Este navegador no deja copiar imágenes: usa «Descargar imagen»."; }
+    });
+    $("rehacer").onclick = dibujar;
+    dibujar();
+  </script>
+</body>
+</html>
