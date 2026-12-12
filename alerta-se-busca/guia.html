@@ -77,17 +77,39 @@
     .pregunta button.mal { background: #f8d4cc; border-color: #b23a2a; }
     .pregunta .explica { margin-top: 6px; font-size: 14px; }
     .placa { font: 22px "Rye", Georgia, serif; text-align: center; padding: 18px; border-radius: 14px; color: #3d2603; background: linear-gradient(135deg, #b88a1e, #f7dc84 40%, #c99a2a 60%, #f5d36b); }
-    .solo-imprimir { display: none; max-width: 100%; margin: 10px auto; border-radius: 10px; }
-    body.imprimir { background: #fff; }
-    body.imprimir .todo { display: block; padding: 0; }
+    .solo-imprimir, .portada-imprimir { display: none; }
+    /* ----- Versión para imprimir (PDF): compacta, a dos columnas ----- */
+    body.imprimir { background: #fff; font-size: 8.8pt; line-height: 1.33; }
+    body.imprimir .todo { display: block; max-width: none; padding: 0; }
     body.imprimir aside, body.imprimir .navegar, body.imprimir .demo-caja, body.imprimir .no-imprimir,
     body.imprimir button.ver, body.imprimir .botones, body.imprimir td:has(> button.ver), body.imprimir th:empty { display: none !important; }
-    body.imprimir section.capitulo { display: block; margin: 0 0 18px; box-shadow: none; break-inside: auto; page-break-before: always; }
-    body.imprimir section.capitulo:first-of-type { page-break-before: auto; }
-    body.imprimir .solo-imprimir { display: block; }
+    body.imprimir main { column-count: 2; column-gap: 7mm; column-fill: auto; }
+    body.imprimir .portada-imprimir { display: block; column-span: all; margin: 0 0 5mm; padding: 5mm 6mm; border-radius: 4mm; color: #f3e2bd; background: #2a1c10; }
+    body.imprimir .portada-imprimir h1 { margin: 0; font: 22pt/1.1 "Rye", Georgia, serif; }
+    body.imprimir .portada-imprimir p { margin: 1.5mm 0 0; font-size: 9.5pt; }
+    body.imprimir .portada-imprimir .indice-imp { margin-top: 2.5mm; font-size: 8.5pt; columns: 3; opacity: 0.9; }
+    body.imprimir section.capitulo { display: block; margin: 0 0 4mm; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    body.imprimir h2 { margin: 0 0 1.5mm; padding-bottom: 1mm; font-size: 13.5pt; border-bottom: 1.5px solid #c9a46a; break-after: avoid; }
+    body.imprimir h3 { margin: 2.5mm 0 1mm; font-size: 10.5pt; break-after: avoid; }
+    body.imprimir p, body.imprimir ol, body.imprimir ul { margin: 0 0 1.8mm; }
+    body.imprimir ol { padding-left: 5mm; }
+    body.imprimir li { margin-bottom: 0.6mm; }
+    body.imprimir .para { margin-bottom: 1.5mm; padding: 0 2mm; font-size: 7pt; }
+    body.imprimir table { margin: 1mm 0 2mm; font-size: 8pt; break-inside: avoid; }
+    body.imprimir th, body.imprimir td { padding: 1mm 1.2mm; }
+    body.imprimir code { padding: 0 1mm; font-size: 8pt; }
+    body.imprimir .consejo, body.imprimir .ojo { margin: 1.5mm 0; padding: 1.5mm 2.5mm; font-size: 8.3pt; break-inside: avoid; }
+    body.imprimir .solo-imprimir { display: block; width: 100%; max-height: 44mm; object-fit: contain; margin: 1.5mm 0 2mm; border-radius: 2mm; break-inside: avoid; }
+    body.imprimir .pregunta { margin: 1mm 0; padding: 1mm 2mm; break-inside: avoid; background: #faf3e2; }
+    body.imprimir .pregunta p { margin: 0 0 1mm; }
     body.imprimir .pregunta button { display: none; }
-    body.imprimir .pregunta button.bien { display: block; }
-    body.imprimir footer { color: #333; }
+    body.imprimir .pregunta p { display: inline; }
+    body.imprimir .pregunta button.bien { display: inline; width: auto; margin: 0 0 0 1.5mm; padding: 0 1.5mm; font-size: 8.3pt; font-weight: 700; }
+    body.imprimir .pregunta .explica { margin-top: 0.5mm; font-size: 7.8pt; }
+    body.imprimir .placa { display: none; }
+    body.imprimir .junto { break-inside: avoid; }
+    body.imprimir footer { display: none; }
+    @page { size: A4; margin: 10mm 11mm; }
     @page { size: A4; margin: 14mm; }
     footer { padding: 10px; text-align: center; font-size: 12px; color: #f3e2bd; opacity: 0.55; }
   </style>
@@ -107,9 +129,14 @@
     </aside>
 
     <main>
+      <div class="portada-imprimir">
+        <h1>⭐ Se busca · Guía</h1>
+        <p>Alertas del Oeste para el canal de Lapoblet: qué hace cada cosa, comandos del chat, Stream Deck, ajustes y qué hacer si algo falla. Para Lapoblet y sus mods. · © 2026 Cb21.IA</p>
+        <div class="indice-imp" id="indice-imp"></div>
+      </div>
       <section class="capitulo" data-id="inicio" data-para="todos" data-titulo="Bienvenida">
         <h2>¡Bienvenida al pueblo!</h2>
-        <p>«Se busca» convierte lo que pasa en el directo en <b>carteles del Oeste</b>: subs, bits, raids, castigos, duelos… Esta guía te lo enseña todo en unos 10 minutos. Arriba a la izquierda elige si eres <b>Lapoblet</b> o <b>mod</b>: cada uno ve lo que le toca.</p>
+        <p>«Se busca» convierte lo que pasa en el directo en <b>carteles del Oeste</b>: subs, bits, raids, castigos, duelos… Esta guía te lo enseña todo en unos 10 minutos.<span class="no-imprimir"> Arriba a la izquierda elige si eres <b>Lapoblet</b> o <b>mod</b>: cada uno ve lo que le toca.</span></p>
         <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
         <div class="botones">
           <button class="ver" data-ev="oro">Ver un cartel de oro</button>
@@ -149,7 +176,7 @@
 
       <section class="capitulo" data-id="comandos" data-para="todos" data-titulo="Comandos del chat">
         <h2>Comandos del chat</h2>
-        <p>Prueba aquí los comandos como si estuvieras en el chat. Nada de esto sale en tu directo: es un simulador.</p>
+        <p class="no-imprimir">Prueba aquí los comandos como si estuvieras en el chat. Nada de esto sale en tu directo: es un simulador.</p>
         <div class="chat no-imprimir">
           <div class="ventana-chat">
             <div class="cabeza">💬 Chat de prueba</div>
@@ -228,7 +255,7 @@
         <p>En <b>todo</b>: carteles de sub, bits, raids, VIP, castigos, duelos, la diligencia de <code>!lurk</code>, cumpleaños, el álbum, los créditos y los rankings.</p>
         <h3>«Fuera de rankings y créditos»</h3>
         <p>Si alguien prefiere no aparecer en ninguna clasificación, marca esa casilla en Ajustes. Seguirá saliendo su cartel cuando se suscriba (con silueta), pero no estará en los rankings del Centro de mando, en el ranking del mes ni en los créditos del final.</p>
-        <div class="consejo">💡 Prueba <code data-cmd="comandoNoFoto">!nofoto</code> en el chat de práctica del capítulo «Comandos del chat».</div>
+        <div class="consejo no-imprimir">💡 Prueba <code data-cmd="comandoNoFoto">!nofoto</code> en el chat de práctica del capítulo «Comandos del chat».</div>
       </section>
 
       <section class="capitulo" data-id="streamdeck" data-para="todos" data-titulo="Stream Deck">
@@ -522,6 +549,25 @@
       document.body.classList.add("imprimir");
       document.querySelectorAll(".pregunta").forEach((c, i) => c.querySelectorAll("button")[PREGUNTAS[i][2]].classList.add("bien"));
       document.querySelectorAll(".pregunta .explica").forEach((e, i) => { e.textContent = "✔ " + PREGUNTAS[i][3]; });
+      // Que ningún título se quede solo al final de una columna: va pegado a lo que le sigue.
+      document.querySelectorAll("section.capitulo h2, section.capitulo h3").forEach((h) => {
+        const grupo = document.createElement("div");
+        grupo.className = "junto";
+        h.before(grupo);
+        grupo.appendChild(h);
+        let n = 0;
+        while (grupo.nextElementSibling && n < 3) {
+          const sig = grupo.nextElementSibling;
+          if (/^H[23]$/.test(sig.tagName) || sig.matches(".no-imprimir, .demo-caja, .botones")) {
+            if (sig.matches(".no-imprimir, .demo-caja, .botones")) { grupo.after(sig); grupo.appendChild(sig); continue; }
+            break;
+          }
+          grupo.appendChild(sig);
+          n++;
+          if (sig.matches("table, ol, ul, img, .pregunta") || (sig.tagName === "P" && n >= 2)) break;
+        }
+      });
+      $("indice-imp").replaceChildren(...capitulos.map((c, i) => Object.assign(document.createElement("div"), { textContent: `${i + 1}. ${c.dataset.titulo}` })));
     }
     // Versión suelta (un solo archivo): sin enlaces a otras páginas.
     if (globalThis.GUIA_SUELTA) {

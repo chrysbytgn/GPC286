@@ -192,6 +192,7 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `prueba.html` | Panel de pruebas. |
 | `centro.html`, `CENTRO-DE-MANDO-WINDOWS.bat`, `herramientas/centro.*` | Centro de mando fuera de OBS y su sincronización. |
 | `guia.html` | Guía interactiva para Lapoblet y los mods. |
+| `Guia-Se-busca.pdf` | La guía para imprimir (3 páginas). Se genera con `guia.html?imprimir=1`. |
 | `img/` | Diligencia de Lapoblet para `!lurk`. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
 | `herramientas/instalador/` | Instalador `.exe` de Windows (NSIS): `construir.sh` genera el `.exe` y el `.zip`. |
