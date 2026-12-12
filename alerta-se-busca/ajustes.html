@@ -60,7 +60,13 @@
     .ayuda { margin-top: 12px; padding: 12px 16px; border-radius: 12px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); font-size: 13px; }
     .ayuda ol, .ayuda ul { margin: 4px 0 10px; padding-left: 20px; }
     .estado { margin-top: 8px; text-align: center; color: #9be39b; font-size: 13px; min-height: 1.2em; }
-  </style>
+      .lista-privacidad { list-style: none; margin: 8px 0; padding: 0; }
+    .lista-privacidad li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 8px; border-bottom: 1px dashed rgba(58, 36, 16, 0.25); }
+    .lista-privacidad li b { min-width: 120px; }
+    .lista-privacidad li label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+    .lista-privacidad li button { margin-left: auto; padding: 4px 10px; }
+    .lista-privacidad li.vacia { opacity: 0.65; font-style: italic; }
+</style>
 </head>
 <body>
   <header>
@@ -150,6 +156,22 @@
         <input id="hitos" data-campo="hitos">
         <small>Cuando una renovación llega a uno de estos meses, el cartel lleva una cinta dorada especial.</small>
         <label for="cintaHito">Texto de la cinta</label><input id="cintaHito" data-campo="cintaHito">
+      </fieldset>
+
+      <fieldset>
+        <legend>🙈 Privacidad: gente sin foto</legend>
+        <small>Quien esté en esta lista <b>nunca sale con su foto</b>: ni en los carteles, ni en duelos, castigos, la diligencia, cumpleaños, álbum, créditos o rankings. Sale su nombre con una silueta. Si además marcas «Fuera de rankings y créditos», tampoco aparece en ninguna clasificación ni en los créditos del final.</small>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <input id="priv-nombre" placeholder="nombre de usuario (sin @)" aria-label="Usuario para la lista de privacidad" style="flex:1;min-width:160px">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:400"><input type="checkbox" id="priv-fuera" style="width:auto"> Fuera de rankings y créditos</label>
+          <button type="button" class="secundario oscuro" id="priv-anadir" style="padding:6px 12px">Añadir</button>
+        </div>
+        <ul id="priv-lista" class="lista-privacidad"></ul>
+        <small>También desde el chat: cualquiera puede escribir <code id="priv-cmd1">!nofoto</code> para quitar su propia foto (y <code id="priv-cmd2">!sifoto</code> para volver a ponerla). Tú y tus mods: <code>!nofoto @usuario</code>.</small>
+        <div class="doble">
+          <div><label for="comandoNoFoto">Comando para quitar la foto</label><input id="comandoNoFoto" data-campo="comandoNoFoto"></div>
+          <div><label for="comandoSiFoto">Comando para volver a ponerla</label><input id="comandoSiFoto" data-campo="comandoSiFoto"></div>
+        </div>
       </fieldset>
 
       <fieldset>
@@ -484,6 +506,7 @@
   <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
   <script src="js/sonidos.js"></script>
   <script src="js/diseno.js"></script>
   <script>
@@ -1014,6 +1037,50 @@
 
     // ----- Guardado automático -----
     let temporizador = null;
+    // ----- Lista de privacidad -----
+    const PRIV = SeBusca.privacidad;
+    function pintarPrivacidad() {
+      const lista = PRIV.leer();
+      const ul = $("priv-lista");
+      ul.replaceChildren();
+      const nombres = Object.keys(lista).sort();
+      if (!nombres.length) {
+        const li = document.createElement("li");
+        li.className = "vacia";
+        li.textContent = "Nadie en la lista todavía.";
+        ul.appendChild(li);
+      }
+      nombres.forEach((n) => {
+        const li = document.createElement("li");
+        const nom = document.createElement("b");
+        nom.textContent = n;
+        const fuera = document.createElement("label");
+        const chk = document.createElement("input");
+        chk.type = "checkbox"; chk.checked = lista[n].fuera === true; chk.style.width = "auto";
+        chk.onchange = () => { PRIV.anadir(n, { fuera: chk.checked }); $("estado").textContent = "✔ Guardado."; };
+        fuera.append(chk, " Fuera de rankings y créditos");
+        const quitar = document.createElement("button");
+        quitar.type = "button"; quitar.className = "secundario oscuro"; quitar.textContent = "Quitar de la lista";
+        quitar.onclick = () => { PRIV.quitar(n); pintarPrivacidad(); $("estado").textContent = `✔ ${n} vuelve a salir con su foto.`; };
+        li.append(nom, fuera, quitar);
+        ul.appendChild(li);
+      });
+    }
+    $("priv-anadir").addEventListener("click", () => {
+      const n = $("priv-nombre").value;
+      if (!PRIV.anadir(n, { fuera: $("priv-fuera").checked })) {
+        $("estado").textContent = "✘ Escribe un nombre de usuario de Twitch válido (letras, números y _).";
+        return;
+      }
+      $("priv-nombre").value = ""; $("priv-fuera").checked = false;
+      pintarPrivacidad();
+      $("estado").textContent = "✔ Añadido: ya no sale su foto.";
+    });
+    $("priv-nombre").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("priv-anadir").click(); } });
+    // Cambios desde el chat (!nofoto) o desde otra ventana.
+    addEventListener("storage", (e) => { if (e.key === PRIV.CLAVE || e.key === null) pintarPrivacidad(); });
+    pintarPrivacidad();
+
     function guardarYa() {
       clearTimeout(temporizador);
       T.guardar(recoger());

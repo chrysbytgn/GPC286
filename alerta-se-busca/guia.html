@@ -170,6 +170,7 @@
           <li data-reto="novas">Prohíbele algo a alguien con <code data-cmd="comandoNoVas">!novas</code> <code>@usuario</code>.</li>
           <li data-reto="duelo">Reta a un duelo con <code data-cmd="comandoDuelo">!duelo</code> <code>@usuario</code>.</li>
           <li data-reto="lurk">Despídete con <code data-cmd="comandoLurk">!lurk</code> como si fueras un viewer.</li>
+          <li data-reto="nofoto">Quita tu foto con <code data-cmd="comandoNoFoto">!nofoto</code> y vuelve a ponerla con <code data-cmd="comandoSiFoto">!sifoto</code>.</li>
           <li data-reto="prohibido">Prueba <code data-cmd="comandoCastigo">!castigo</code> siendo <b>viewer</b>: verás que no puede.</li>
         </ol>
         <h3>Quién puede usar cada comando</h3>
@@ -179,6 +180,7 @@
           <tr><td><code data-cmd="comandoNoVas">!novas</code> <code>@usuario motivo</code></td><td>Lapoblet y mods</td><td>Cartel NO VAS con cadena y candado.</td></tr>
           <tr><td><code data-cmd="comandoDuelo">!duelo</code> <code>@usuario</code></td><td id="quien-duelo">Todo el chat</td><td>Duelo a suerte entre los dos. Hay una espera entre duelos para que no se abuse.</td></tr>
           <tr><td><code data-cmd="comandoLurk">!lurk</code></td><td>Todo el chat</td><td>Una diligencia con su foto cruza la pantalla. Una vez cada 5 minutos por persona.</td></tr>
+          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code> / <code data-cmd="comandoSiFoto">!sifoto</code></td><td>Todo el chat (para sí); Lapoblet y mods con <code>@usuario</code></td><td>Quita o vuelve a poner la foto. Mira el capítulo «Privacidad».</td></tr>
           <tr><td>🪙 «Pagar fianza»</td><td>Todo el chat, con puntos del canal</td><td>Libera al último castigado y sale quién pagó.</td></tr>
         </table>
         <div class="consejo">💡 Los nombres de los comandos se pueden cambiar en Ajustes. Esta guía siempre enseña los que tienes puestos.</div>
@@ -212,6 +214,23 @@
         </table>
       </section>
 
+      <section class="capitulo" data-id="privacidad" data-para="todos" data-titulo="Privacidad: sin foto">
+        <h2>Privacidad: gente sin foto</h2>
+        <p>Hay quien no quiere que salga su cara en el directo. Para eso está la <b>lista de privacidad</b>: quien esté en ella sale siempre con una <b>silueta</b> y su nombre, nunca con su foto.</p>
+        <table>
+          <tr><th>Cómo</th><th>Quién</th><th>Qué pasa</th></tr>
+          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code></td><td>Cualquiera, para sí mismo</td><td>Su foto deja de salir en todo.</td></tr>
+          <tr><td><code data-cmd="comandoSiFoto">!sifoto</code></td><td>Cualquiera, para sí mismo</td><td>Vuelve a salir su foto.</td></tr>
+          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code> <code>@usuario</code></td><td>Lapoblet y mods</td><td>Quitan la foto de otra persona (por ejemplo, si lo pide por privado).</td></tr>
+          <tr><td>Ajustes → «Privacidad»</td><td>Lapoblet</td><td>Ver la lista, añadir o quitar gente y marcar «Fuera de rankings y créditos».</td></tr>
+        </table>
+        <h3>Dónde se quita la foto</h3>
+        <p>En <b>todo</b>: carteles de sub, bits, raids, VIP, castigos, duelos, la diligencia de <code>!lurk</code>, cumpleaños, el álbum, los créditos y los rankings.</p>
+        <h3>«Fuera de rankings y créditos»</h3>
+        <p>Si alguien prefiere no aparecer en ninguna clasificación, marca esa casilla en Ajustes. Seguirá saliendo su cartel cuando se suscriba (con silueta), pero no estará en los rankings del Centro de mando, en el ranking del mes ni en los créditos del final.</p>
+        <div class="consejo">💡 Prueba <code data-cmd="comandoNoFoto">!nofoto</code> en el chat de práctica del capítulo «Comandos del chat».</div>
+      </section>
+
       <section class="capitulo" data-id="streamdeck" data-para="todos" data-titulo="Stream Deck">
         <h2>Stream Deck</h2>
         <p>Los comandos con un botón, sin escribir:</p>
@@ -237,6 +256,7 @@
           <tr><td>Poner mi dibujo de sheriff</td><td>Ajustes → Diseño → elige el cartel → «Lapoblet sheriff»</td></tr>
           <tr><td>Cambiar sonidos y volumen</td><td>Ajustes → Sonidos</td></tr>
           <tr><td>Añadir mis emotes</td><td>Ajustes → Emotes</td></tr>
+          <tr><td>Quitar la foto de alguien que no quiere salir</td><td>Ajustes → Privacidad (o <code>!nofoto @usuario</code>)</td></tr>
           <tr><td>Encender o apagar extras</td><td>Ajustes → Extras del directo</td></tr>
           <tr><td>Cambiar la moneda (poblets, puntos, bits…)</td><td>Asistente de instalación → paso 5</td></tr>
         </table>
@@ -273,7 +293,7 @@
 
       <section class="capitulo" data-id="examen" data-para="todos" data-titulo="Examen de sheriff">
         <h2>Examen de sheriff</h2>
-        <p>Cinco preguntas para conseguir tu placa.</p>
+        <p>Seis preguntas para conseguir tu placa.</p>
         <div id="preguntas"></div>
         <div class="placa" id="placa" hidden>⭐ ¡Placa de sheriff conseguida! ⭐</div>
       </section>
@@ -394,6 +414,7 @@
     // ----- Simulador del chat -----
     const NOMBRE = { emisora: "Lapoblet", mod: "Mod_Ayudante", vip: "Estrella_Fiel", viewer: "Vaquero_Curioso" };
     let ultimoQueHablo = "Charlatan_Del_Saloon";
+    let fotoQuitada = false;
     function decir(html, clase) {
       const p = document.createElement("p");
       if (clase) p.className = clase;
@@ -447,6 +468,17 @@
         reto("lurk");
         return;
       }
+      const cmdNo = String(t.comandoNoFoto || "!nofoto").toLowerCase(), cmdSi = String(t.comandoSiFoto || "!sifoto").toLowerCase();
+      if (cmd === cmdNo || cmd === cmdSi) {
+        const otro = (partes[1] || "").replace(/^@/, "");
+        const manda = rol === "emisora" || rol === "mod";
+        if (otro && !manda) decir(`ℹ️ Solo Lapoblet y los mods pueden hacerlo con otra persona: se aplica a ${esc(yo)}.`, "sistema");
+        const quien = otro && manda ? otro : yo;
+        decir(cmd === cmdNo ? `✔ ${esc(quien)} ya no saldrá con su foto: sale una silueta.` : `✔ ${esc(quien)} vuelve a salir con su foto.`, "sistema");
+        if (cmd === cmdNo) fotoQuitada = true;
+        else if (fotoQuitada) reto("nofoto");
+        return;
+      }
       if (texto.startsWith("!")) decir("Ese comando no lo conoce la alerta.", "sistema");
       ultimoQueHablo = yo;
     });
@@ -457,6 +489,7 @@
       ["Escribes !castigo sin poner nombre. ¿A quién castiga?", ["A nadie", "Al último que habló en el chat", "A Lapoblet"], 1, "Por eso conviene poner siempre @usuario."],
       ["¿Quién puede usar !castigo?", ["Todo el chat", "Lapoblet y los mods", "Solo los VIP"], 1, "Los viewers no pueden castigar."],
       ["¿Qué pasa con !lurk?", ["Echa a la persona del chat", "Cruza una diligencia con su foto", "Le quita puntos"], 1, "Una vez cada 5 minutos por persona."],
+      ["Alguien no quiere que salga su cara. ¿Qué escribe en el chat?", ["!lurk", "!nofoto", "!castigo"], 1, "Con !sifoto vuelve a salir. Lapoblet y los mods pueden hacerlo con !nofoto @usuario."],
       ["Hay una versión nueva. ¿Se pierden tus ajustes al instalarla?", ["Sí, hay que empezar de cero", "No, todo se queda como estaba"], 1, "Ajustes, álbum, castigos y emotes se guardan aparte."],
     ];
     let aciertos = new Set();

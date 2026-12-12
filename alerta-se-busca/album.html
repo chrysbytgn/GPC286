@@ -93,6 +93,7 @@
 
   <script src="js/recompensa.js"></script>
   <script src="js/moneda.js"></script>
+  <script src="js/privacidad.js"></script>
   <script src="js/historial.js"></script>
   <script>
     "use strict";
@@ -151,7 +152,7 @@
       else if (r.puntosPlus > 0) add("span", "insignia", "⭐");
       add("div", "se", r.tipo === "castigo" ? "CASTIGADO" : r.tipo === "novas" ? "NO VAS" : "SE BUSCA");
       const img = add("img");
-      img.src = r.avatar || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.src = SeBusca.privacidad.foto(r.avatar, r.login, r.usuario) || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
       add("div", "nombre", r.usuario);
       const detalle = r.tipo === "castigo" ? `🔒 Castigado${r.mensaje ? ` · ${r.mensaje}` : ""}`

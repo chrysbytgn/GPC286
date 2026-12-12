@@ -394,7 +394,17 @@
     global.SeBusca.sonidos.sonarCartel(datos, textos);
   }
 
+  // Lista de privacidad: quien no quiere foto sale con silueta.
+  function sinFotoSiToca(evento) {
+    const P = global.SeBusca.privacidad;
+    if (!P) return evento;
+    if (evento.avatar) evento.avatar = P.foto(evento.avatar, evento.login, evento.usuario);
+    if (evento.rivalAvatar) evento.rivalAvatar = P.foto(evento.rivalAvatar, evento.rivalLogin, evento.rival);
+    return evento;
+  }
+
   function mostrar(evento) {
+    sinFotoSiToca(evento);
     return new Promise((resolver) => {
       const datos = construirCartel(evento, {
         textos,
@@ -616,6 +626,7 @@
       avatar: ganador.avatar,
       rival: perdedor.nombre,
       rivalAvatar: perdedor.avatar,
+      rivalLogin: perdedor.login,
     });
     procesarCola();
   }
@@ -766,7 +777,8 @@
     if (Date.now() - (ultimoLurk.get(login) || 0) < 5 * 60 * 1000) return;
     ultimoLurk.set(login, Date.now());
     const avatar = cliente ? await cliente.obtenerAvatar(login) : null;
-    lanzarDiligencia(m.nombre || login, avatar, t);
+    const P = global.SeBusca.privacidad;
+    lanzarDiligencia(m.nombre || login, P ? P.foto(avatar, login, m.nombre) : avatar, t);
   }
   // La diligencia va por su cuenta: no espera a los carteles ni los tapa.
   let diligenciasEnCamino = 0;
@@ -838,7 +850,20 @@
   function alChat(m) {
     const t = global.SeBusca.mezclarTextos(textos);
     contarChat(m, t);
-    if (!m.esEmisor && !esBot(m.login, t)) global.SeBusca.rankings.anotarChat(m.login, m.nombre, m.emotes);
+    const P = global.SeBusca.privacidad;
+    const primeraPalabra = m.texto.trim().split(/\s+/)[0].toLowerCase();
+    // !nofoto (para uno mismo) o !nofoto @usuario (emisora y mods); !sifoto lo deshace.
+    const cmdNoFoto = String(t.comandoNoFoto || "!nofoto").trim().toLowerCase();
+    const cmdSiFoto = String(t.comandoSiFoto || "!sifoto").trim().toLowerCase();
+    if (P && (primeraPalabra === cmdNoFoto || primeraPalabra === cmdSiFoto)) {
+      const otro = (m.texto.trim().split(/\s+/)[1] || "").replace(/^@/, "");
+      const manda = m.esEmisor || m.esMod;
+      const quien = otro && manda ? otro : m.login;
+      if (primeraPalabra === cmdNoFoto) P.anadir(quien, { fuera: (P.leer()[P.limpio(quien)] || {}).fuera });
+      else P.quitar(quien);
+      return;
+    }
+    if (!m.esEmisor && !esBot(m.login, t) && !(P && P.fuera(m.login, m.nombre))) global.SeBusca.rankings.anotarChat(m.login, m.nombre, m.emotes);
     if (!m.esEmisor && !esBot(m.login, t)) {
       primerForajido(m, t);
       aniversarioFollow(m, t);

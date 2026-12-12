@@ -47,6 +47,11 @@
     localStorage.setItem(CLAVE, JSON.stringify(lista.slice(-MAXIMO)));
   }
 
+  function fotoPermitida(url, ...nombres) {
+    const P = global.SeBusca && global.SeBusca.privacidad;
+    return P ? P.foto(url, ...nombres) : url || null;
+  }
+
   /** Guarda un cartel mostrado. `cartel` es el resultado de construirCartel. */
   function guardar(evento, cartel, extra) {
     const lista = leer();
@@ -56,7 +61,7 @@
       tipo: evento.tipo,
       usuario: cartel.nombre,
       login: cartel.login,
-      avatar: evento.avatar || null,
+      avatar: fotoPermitida(evento.avatar, cartel.login, cartel.nombre),
       tier: cartel.tier,
       prime: Boolean(cartel.prime),
       meses: evento.tipo === "renovacion" ? cartel.cantidad : 1,
@@ -125,7 +130,7 @@
     } catch (_e) { /* lista dañada: se empieza de cero */ }
     const limite = Date.now() - 48 * 3600 * 1000;
     lista = lista.filter((f) => new Date(f.fecha).getTime() > limite && f.login !== evento.login);
-    lista.push({ login: evento.login, usuario: evento.usuario, avatar: evento.avatar || null, fecha: new Date().toISOString() });
+    lista.push({ login: evento.login, usuario: evento.usuario, avatar: fotoPermitida(evento.avatar, evento.login, evento.usuario), fecha: new Date().toISOString() });
     try {
       localStorage.setItem(CLAVE_FOLLOWS, JSON.stringify(lista.slice(-500)));
     } catch (_e) { /* sin sitio */ }

@@ -43,6 +43,7 @@
   <script src="js/recompensa.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
   <script src="js/historial.js"></script>
   <script>
     "use strict";
@@ -73,11 +74,11 @@
       const puestos = Math.max(1, Math.min(10, Number(p.get("puestos")) || 5));
       const ahora = new Date();
       const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-      const registros = (demo ? datosDemo() : historial.desde(inicioMes)).filter((r) => !ESPECIALES.includes(r.tipo) && !r.anonimo);
+      const registros = (demo ? datosDemo() : historial.desde(inicioMes)).filter((r) => !ESPECIALES.includes(r.tipo) && !r.anonimo && !SeBusca.privacidad.fuera(r.login, r.usuario));
       const porUsuario = new Map();
       registros.forEach((r) => {
         const k = String(r.login || r.usuario).toLowerCase();
-        const u = porUsuario.get(k) || { usuario: r.usuario, avatar: r.avatar, recompensa: 0, meses: 0, bits: 0 };
+        const u = porUsuario.get(k) || { usuario: r.usuario, login: r.login, avatar: r.avatar, recompensa: 0, meses: 0, bits: 0 };
         u.recompensa += r.recompensa || 0;
         u.meses = Math.max(u.meses, r.tipo === "bits" ? 0 : (r.meses || 0));
         if (r.tipo === "bits") u.bits += r.cantidad || 0;
@@ -107,7 +108,7 @@
         const n = document.createElement("div"); n.className = "puesto"; n.textContent = i + 1;
         const fo = document.createElement("div"); fo.className = "foto";
         const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer";
-        img.src = u.avatar || SILUETA; img.onerror = () => { img.onerror = null; img.src = SILUETA; };
+        img.src = SeBusca.privacidad.foto(u.avatar, u.login, u.usuario) || SILUETA; img.onerror = () => { img.onerror = null; img.src = SILUETA; };
         fo.appendChild(img);
         const no = document.createElement("div"); no.className = "nombre"; no.textContent = u.usuario;
         const d = document.createElement("div"); d.className = "dato";

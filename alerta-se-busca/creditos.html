@@ -80,6 +80,7 @@
   <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
   <script src="js/historial.js"></script>
   <script src="js/twitch.js"></script>
   <script>
@@ -138,7 +139,7 @@
     function foto(r, padre) {
       const f = el("div", "foto", null, padre);
       const img = el("img", null, null, f);
-      img.src = r.avatar || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.src = SeBusca.privacidad.foto(r.avatar, r.login, r.usuario) || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
       return f;
     }
@@ -248,7 +249,8 @@
       }
       if (!d) return { charlatanes: [], emotes: [] };
       const puestos = Math.max(1, Math.min(10, Number(textos.creditosChatPuestos) || 3));
-      const todos = Object.entries(d.usuarios || {}).map(([login, u]) => ({ ...u, login, usuario: u.nombre, tipo: "chat" }));
+      const todos = Object.entries(d.usuarios || {}).map(([login, u]) => ({ ...u, login, usuario: u.nombre, tipo: "chat" }))
+        .filter((u) => !SeBusca.privacidad.fuera(u.login, u.usuario));
       const medallas = ["🥇", "🥈", "🥉"];
       const top = (campo, palabra) => todos.filter((u) => u[campo] > 0).sort((a, b) => b[campo] - a[campo]).slice(0, puestos)
         .map((u, i) => ({ ...u, dato: `${medallas[i] || `${i + 1}.º`} ${formatearNumero(u[campo])} ${u[campo] === 1 ? palabra[0] : palabra[1]}` }));
@@ -278,16 +280,18 @@
 
     async function montar() {
       const desde = config.demo ? new Date(0) : await inicioDelDirecto();
-      const todos = config.demo ? [...demoDatos(), ...demoMas()] : historial.desde(desde);
+      // Quien está en la lista de privacidad con «fuera» no sale en los créditos.
+      const visible = (r) => !SeBusca.privacidad.fuera(r.login, r.usuario);
+      const todos = (config.demo ? [...demoDatos(), ...demoMas()] : historial.desde(desde)).filter(visible);
       const ESPECIALES = ["follow", "castigo", "novas", "raid", "duelo", "fianza", "vip", "vipnuevo"];
       const registros = todos.filter((r) => !ESPECIALES.includes(r.tipo))
         .sort((a, b) => (b.tier - a.tier) || ((b.recompensa || 0) - (a.recompensa || 0)));
       const castigados = textos.castigosEnCreditos === "si" || config.demo
         ? todos.filter((r) => r.tipo === "castigo" || r.tipo === "novas") : [];
       const seguidores = textos.creditosFollows !== "no"
-        ? (config.demo ? todos.filter((r) => r.tipo === "follow") : historial.followsDesde(desde).map((f) => ({ ...f, tipo: "follow" })))
+        ? (config.demo ? todos.filter((r) => r.tipo === "follow") : historial.followsDesde(desde).map((f) => ({ ...f, tipo: "follow" })).filter(visible))
         : [];
-      const cumples = textos.creditosCumple !== "no" ? await cumpleanosDeHoy() : [];
+      const cumples = textos.creditosCumple !== "no" ? (await cumpleanosDeHoy()).filter(visible) : [];
       const rodillo = document.getElementById("rodillo");
       rodillo.replaceChildren();
 

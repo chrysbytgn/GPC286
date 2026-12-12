@@ -43,7 +43,10 @@
   }
 
   /** Busca la foto de perfil: Twitch oficial si hay permiso; si no, servicios públicos. */
+  // Lista de privacidad de «Se busca»: sin foto para quien está en ella.
+  const sinFoto = (u) => Boolean(globalThis.SeBusca && globalThis.SeBusca.privacidad && globalThis.SeBusca.privacidad.enLista(u));
   async function buscarAvatar(usuario) {
+    if (sinFoto(usuario)) return null;
     if (cacheAvatar.has(usuario)) return cacheAvatar.get(usuario);
     let url = null;
     // Acceso oficial: el que le pasa la alerta «Se busca» en la dirección.
@@ -222,7 +225,8 @@
     ocupado = true;
     while (cola.length) {
       const d = cola.shift();
-      if (!d.avatar && d.usuario) d.avatar = await buscarAvatar(d.usuario);
+      if (sinFoto(d.usuario)) d.avatar = null;
+      else if (!d.avatar && d.usuario) d.avatar = await buscarAvatar(d.usuario);
       await mostrar(d);
       await new Promise((r) => setTimeout(r, 400));
     }
@@ -289,7 +293,7 @@
         escenario.replaceChildren(caja);
         colocarCinta(cartel);
         const img = cartel.querySelector(".marco img");
-        if (!d.datos.avatar && d.datos.usuario) buscarAvatar(d.datos.usuario).then((u) => { img.src = u; });
+        if (!d.datos.avatar && d.datos.usuario) buscarAvatar(d.datos.usuario).then((u) => { if (u) img.src = u; });
       } else if (d.datos) {
         encolar({ ...d.datos, canal: nombreCanal() });
       }

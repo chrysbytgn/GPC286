@@ -88,6 +88,12 @@ La dirección de la alerta y la de los créditos llevan el permiso de Twitch: **
 - En el álbum: **Exportar copia** descarga un archivo con todo y lo puedes guardar en tu Drive; **Importar copia** lo recupera en otro PC.
 - Los créditos muestran las subs del directo en curso (desde que empezó el stream). Si no estás en directo, las de las últimas 12 horas.
 
+## Privacidad: gente sin foto
+
+En **Ajustes → Privacidad** hay una lista de gente que no quiere que salga su foto. Quien está en ella sale siempre con una silueta y su nombre (carteles, duelos, castigos, diligencia, cumpleaños, álbum, créditos y rankings). Con **«Fuera de rankings y créditos»** tampoco aparece en ninguna clasificación ni en los créditos.
+
+Desde el chat: `!nofoto` (cada uno para sí mismo), `!sifoto` para deshacerlo, y Lapoblet o sus mods `!nofoto @usuario`. Los comandos se pueden renombrar en Ajustes.
+
 ## Centro de mando (fuera de OBS)
 
 Icono **«Se busca - Centro de mando»** en el escritorio (o `CENTRO-DE-MANDO-WINDOWS.bat` si se instaló con el ZIP). Se abre en el navegador con:

@@ -102,6 +102,8 @@
     // !lurk: diligencia que cruza la pantalla.
     lurk: "si",
     comandoLurk: "!lurk",
+    comandoNoFoto: "!nofoto",
+    comandoSiFoto: "!sifoto",
     textoLurk: "{usuario} se va en la diligencia… ¡vuelve pronto!",
     lurkAltura: "abajo", // abajo | arriba
     lurkEstilo: "lapoblet", // lapoblet (su dibujo) | dibujo (la de serie)

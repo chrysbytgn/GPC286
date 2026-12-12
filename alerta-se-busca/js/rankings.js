@@ -79,8 +79,10 @@
       }
       return personas.get(k);
     };
+    const P = global.SeBusca && global.SeBusca.privacidad;
+    const excluido = (login, nombre) => Boolean(P && P.fuera(login, nombre));
     (registros || []).filter((r) => r.fecha && enPeriodo(r.fecha, periodo, clave)).forEach((r) => {
-      if (r.anonimo) return;
+      if (r.anonimo || excluido(r.login, r.usuario)) return;
       const p = de(r);
       if (!p) return;
       if (["nuevo", "renovacion", "regalado"].includes(r.tipo)) {
@@ -101,6 +103,7 @@
     });
     const chat = leerArchivo()[periodo][clave] || {};
     Object.entries(chat).forEach(([login, [nombre, mensajes, emotes]]) => {
+      if (excluido(login, nombre)) return;
       const p = de({ login, usuario: nombre });
       p.mensajes = mensajes;
       p.emotes = emotes;

@@ -71,6 +71,7 @@
   <footer>© 2026 Cb21.IA</footer>
 
   <script src="js/recompensa.js"></script>
+  <script src="js/privacidad.js"></script>
   <script src="js/historial.js"></script>
   <script src="js/rankings.js"></script>
   <script src="js/sincronizar.js"></script>
@@ -124,7 +125,7 @@
     }
     function avatares() {
       const m = new Map();
-      SeBusca.historial.leer().forEach((r) => { if (r.avatar && r.login) m.set(String(r.login).toLowerCase(), r.avatar); });
+      SeBusca.historial.leer().forEach((r) => { if (r.avatar && r.login && !SeBusca.privacidad.enLista(r.login, r.usuario)) m.set(String(r.login).toLowerCase(), r.avatar); });
       return m;
     }
     function pintar() {
