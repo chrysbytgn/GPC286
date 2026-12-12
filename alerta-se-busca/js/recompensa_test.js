@@ -1,7 +1,12 @@
 import "./recompensa.js";
 
-const { calcularRecompensa, construirCartel, formatearNumero, normalizarTier } =
-  globalThis.SeBusca;
+const {
+  calcularRecompensa,
+  construirCartel,
+  formatearNumero,
+  normalizarTier,
+  puntosPlus,
+} = globalThis.SeBusca;
 
 function igual(actual, esperado) {
   if (actual !== esperado) {
@@ -34,7 +39,7 @@ Deno.test("formatea con punto de miles", () => {
 Deno.test("cartel de renovación", () => {
   const c = construirCartel(
     { tipo: "renovacion", usuario: "Pepe", tier: "3000", meses: 24 },
-    { canal: "Lapoblet" },
+    { canal: "Lapoblet", moneda: "$" },
   );
   igual(c.estilo, "oro");
   igual(c.recompensaTexto, "$120.000");
@@ -47,4 +52,12 @@ Deno.test("regalo anónimo", () => {
   igual(c.nombre, "Forajido anónimo");
   igual(c.estilo, "papel");
   igual(c.recompensa, 5000);
+});
+
+Deno.test("puntos Plus por tier; los regalos no suman", () => {
+  igual(puntosPlus({ tipo: "nuevo", tier: "1000" }), 1);
+  igual(puntosPlus({ tipo: "renovacion", tier: "2000" }), 2);
+  igual(puntosPlus({ tipo: "renovacion", tier: "3000" }), 6);
+  igual(puntosPlus({ tipo: "regalo", tier: "3000", cantidad: 10 }), 0);
+  igual(puntosPlus({ tipo: "regalado", tier: "1000" }), 0);
 });

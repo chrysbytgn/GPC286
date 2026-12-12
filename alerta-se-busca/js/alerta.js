@@ -2,7 +2,15 @@
 (function (global) {
   "use strict";
 
-  const { construirCartel, formatearNumero, crearClienteTwitch } = global.SeBusca;
+  const {
+    construirCartel,
+    formatearNumero,
+    crearClienteTwitch,
+    resolverMoneda,
+    crearCifra,
+    puntosPlus,
+    historial,
+  } = global.SeBusca;
 
   // --- Configuración por URL (?param=… o #param=…) -------------------------
   function leerConfig() {
@@ -15,10 +23,16 @@
       token: obtener("token", "").replace(/^oauth:/, ""),
       duracion: Math.max(4, Number(obtener("duracion", 9))) * 1000,
       base: Number(obtener("base", 1000)),
-      moneda: obtener("moneda", "$"),
+      moneda: obtener("moneda", "propia"), // propia | puntos | bits | texto
+      icono: obtener("icono", ""), // URL de un icono propio (p. ej. tus puntos de canal)
+      nombreMoneda: obtener("nombre_moneda", ""),
       regalos: obtener("regalos", "agrupado"), // agrupado | individual
       sonido: obtener("sonido", ""),
       volumen: Math.min(1, Math.max(0, Number(obtener("volumen", 0.6)))),
+      escala: Math.min(1.5, Math.max(0.2, Number(obtener("escala", 0.6)))),
+      posicion: obtener("posicion", "derecha"),
+      objetivo: Math.max(0, Number(obtener("objetivo", 300))),
+      album: obtener("album", "1") !== "0",
       demo: obtener("demo", "0") === "1",
       depurar: obtener("depurar", "0") === "1",
     };
@@ -28,6 +42,18 @@
   const escenario = document.getElementById("escenario");
   const estadoEl = document.getElementById("estado");
   let nombreCanal = "Lapoblet";
+  let puntosActuales = null;
+  let ultimoEvento = 0;
+
+  // Tamaño y posición del cartel dentro de la fuente de 1920×1080.
+  function aplicarDisposicion() {
+    const pos = String(config.posicion).toLowerCase();
+    const vertical = pos.includes("arriba") ? "start" : pos.includes("abajo") ? "end" : "center";
+    const horizontal = pos.includes("izquierda") ? "start" : pos.includes("derecha") ? "end" : "center";
+    escenario.style.placeItems = `${vertical} ${horizontal}`;
+    escenario.style.setProperty("--escala", config.escala);
+  }
+  aplicarDisposicion();
   const cola = [];
   let mostrando = false;
 
@@ -115,8 +141,11 @@
     }
 
     cuerpo.appendChild(crearElemento("div", "etiqueta-recompensa", "RECOMPENSA"));
-    const cifra = crearElemento("div", "recompensa", `${datos.moneda}0`);
-    cuerpo.appendChild(cifra);
+    const recompensa = crearElemento("div", "recompensa");
+    const { el: elCifra, numero: cifra } = crearCifra(datos.monedaInfo, "0");
+    recompensa.appendChild(elCifra);
+    cuerpo.appendChild(recompensa);
+    if (datos.plus) cuerpo.appendChild(construirPlus(datos.plus));
     cuerpo.appendChild(
       crearElemento("div", "pie", `Oficina del sheriff de ${nombreCanal} · ${datos.nombreTier}`),
     );
@@ -135,16 +164,55 @@
     return { cartel, cifra };
   }
 
-  function animarCifra(el, final, moneda, retraso) {
+  function construirPlus(plus) {
+    const caja = crearElemento("div", "plus");
+    const titulo = plus.suma > 0
+      ? `OBJETIVO PLUS · +${plus.suma} ${plus.suma === 1 ? "PUNTO" : "PUNTOS"}`
+      : "OBJETIVO PLUS · LOS REGALOS NO SUMAN";
+    caja.appendChild(crearElemento("div", "plus-titulo", titulo));
+    const barra = crearElemento("div", "plus-barra");
+    const relleno = crearElemento("span");
+    const pct = (v) => `${Math.min(100, (v / plus.objetivo) * 100).toFixed(1)}%`;
+    relleno.style.width = pct(plus.antes);
+    barra.appendChild(relleno);
+    caja.appendChild(barra);
+    const cifra = crearElemento("div", "plus-cifra", `${plus.antes} / ${plus.objetivo}`);
+    caja.appendChild(cifra);
+    setTimeout(() => {
+      relleno.style.width = pct(plus.despues);
+      cifra.textContent = `${plus.despues} / ${plus.objetivo}`;
+    }, 1900);
+    return caja;
+  }
+
+  // Estrellas que salen disparadas del cartel cuando la sub suma puntos.
+  function lanzarEstrellas(cartel, cantidad, retraso) {
+    setTimeout(() => {
+      for (let i = 0; i < cantidad; i++) {
+        const e = crearElemento("span", "estrella");
+        const angulo = Math.random() * Math.PI * 2;
+        const distancia = 260 + Math.random() * 260;
+        e.style.setProperty("--dx", `${Math.cos(angulo) * distancia}px`);
+        e.style.setProperty("--dy", `${Math.sin(angulo) * distancia}px`);
+        e.style.setProperty("--giro", `${Math.round(Math.random() * 540 - 270)}deg`);
+        e.style.setProperty("--t", `${(1.1 + Math.random() * 0.9).toFixed(2)}s`);
+        e.style.animationDelay = `${(Math.random() * 0.5).toFixed(2)}s`;
+        e.style.top = `${30 + Math.random() * 40}%`;
+        cartel.appendChild(e);
+      }
+    }, retraso);
+  }
+
+  function animarCifra(el, final, retraso) {
     const duracion = 1600;
     setTimeout(() => {
       const inicio = performance.now();
       const paso = (ahora) => {
         const t = Math.min(1, (ahora - inicio) / duracion);
         const suave = 1 - Math.pow(1 - t, 3);
-        el.textContent = `${moneda}${formatearNumero(final * suave)}`;
+        el.textContent = formatearNumero(final * suave);
         if (t < 1) requestAnimationFrame(paso);
-        else el.classList.add("final");
+        else el.closest(".recompensa").classList.add("final");
       };
       requestAnimationFrame(paso);
     }, retraso);
@@ -166,21 +234,60 @@
         base: config.base,
         moneda: config.moneda,
       });
+      const m = resolverMoneda(config.moneda, config.icono, config.nombreMoneda);
+      datos.monedaInfo = m;
+      datos.moneda = m.clave;
+      datos.monedaNombre = m.nombre;
+      datos.monedaIcono = config.icono || null;
+      datos.plus = calcularPlus(evento);
+      if (evento.guardar !== false && config.album && historial) {
+        historial.guardar(evento, datos, {
+          puntosPlus: datos.plus ? datos.plus.suma : puntosPlus(evento),
+          objetivoAlcanzado: Boolean(datos.plus && datos.plus.alcanzado),
+        });
+      }
       const { cartel, cifra } = construirDom(datos, evento.avatar);
-      escenario.replaceChildren(cartel);
+      if (datos.plus && datos.plus.alcanzado) {
+        const cinta = crearElemento("div", "cinta-objetivo", "¡OBJETIVO PLUS CONSEGUIDO!");
+        cartel.appendChild(cinta);
+        cartel.classList.add("objetivo");
+        lanzarEstrellas(cartel, 60, 2000);
+      } else if (datos.plus && datos.plus.suma > 0) {
+        lanzarEstrellas(cartel, 8 + datos.plus.suma * 4, 2000);
+      }
+      const caja = crearElemento("div", "caja-cartel");
+      caja.appendChild(cartel);
+      escenario.replaceChildren(caja);
       reproducirSonido();
       requestAnimationFrame(() => cartel.classList.add("entrando"));
-      animarCifra(cifra, datos.recompensa, datos.moneda, 1100);
+      animarCifra(cifra, datos.recompensa, 1100);
 
       setTimeout(() => {
         cartel.classList.remove("entrando");
         cartel.classList.add("saliendo");
         setTimeout(() => {
-          cartel.remove();
+          caja.remove();
           resolver();
         }, 900);
       }, config.duracion);
     });
+  }
+
+  function calcularPlus(evento) {
+    if (evento.plus) return evento.plus; // datos simulados desde las pruebas
+    if (!config.objetivo || puntosActuales == null) return null;
+    const suma = puntosPlus(evento);
+    const antes = puntosActuales;
+    const despues = antes + suma;
+    puntosActuales = despues;
+    ultimoEvento = Date.now();
+    return {
+      suma,
+      antes,
+      despues,
+      objetivo: config.objetivo,
+      alcanzado: antes < config.objetivo && despues >= config.objetivo,
+    };
   }
 
   async function procesarCola() {
@@ -207,13 +314,18 @@
     if (d.canal) nombreCanal = d.canal;
     if (d.base) config.base = Number(d.base);
     if (d.moneda) config.moneda = d.moneda;
+    if (d.icono !== undefined) config.icono = d.icono;
+    if (d.nombreMoneda !== undefined) config.nombreMoneda = d.nombreMoneda;
     if (d.duracion) config.duracion = Math.max(4, Number(d.duracion)) * 1000;
+    if (d.escala) config.escala = Number(d.escala);
+    if (d.posicion) config.posicion = d.posicion;
+    if (d.escala || d.posicion) aplicarDisposicion();
     if (d.limpiar) {
       cola.length = 0;
       return;
     }
     // En pruebas se muestra siempre lo que se pide, sin filtrar regalos.
-    cola.push(d.evento);
+    cola.push({ ...d.evento, guardar: Boolean(d.guardar) });
     procesarCola();
   });
 
@@ -232,5 +344,15 @@
       onEvento: encolar,
     });
     cliente.iniciar();
+
+    // Puntos actuales para el objetivo Plus (se resincronizan cada 5 min).
+    const sincronizarPuntos = async () => {
+      if (!config.objetivo) return;
+      if (Date.now() - ultimoEvento < 3 * 60 * 1000) return;
+      const puntos = await cliente.obtenerPuntos();
+      if (puntos != null) puntosActuales = puntos;
+    };
+    sincronizarPuntos();
+    setInterval(sincronizarPuntos, 5 * 60 * 1000);
   }
 })(globalThis);

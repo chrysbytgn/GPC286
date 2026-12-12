@@ -43,6 +43,17 @@
     return Number.isFinite(n) && n >= minimo ? n : minimo;
   }
 
+  const PUNTOS_PLUS = { 1: 1, 2: 2, 3: 6 };
+
+  /**
+   * Puntos Plus que suma un evento. Twitch solo cuenta las subs de pago
+   * recurrentes: los regalos no suman. (Prime no se distingue en EventSub.)
+   */
+  function puntosPlus(evento) {
+    if (!evento || evento.tipo === "regalo" || evento.tipo === "regalado") return 0;
+    return PUNTOS_PLUS[normalizarTier(evento.tier)];
+  }
+
   /** Recompensa = base × cantidad (meses o subs regaladas) × multiplicador del tier. */
   function calcularRecompensa(cantidad, tier, base) {
     const b = Number.isFinite(Number(base)) && Number(base) > 0
@@ -76,7 +87,7 @@
     const opc = opciones || {};
     const canal = opc.canal || "Lapoblet";
     const base = opc.base || 1000;
-    const moneda = opc.moneda || "$";
+    const moneda = opc.moneda || "";
     const tier = normalizarTier(evento.tier);
     const tipo = evento.tipo || "nuevo";
 
@@ -127,5 +138,6 @@
     calcularRecompensa,
     formatearNumero,
     construirCartel,
+    puntosPlus,
   });
 })(globalThis);

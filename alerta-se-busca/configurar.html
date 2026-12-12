@@ -75,6 +75,19 @@
     details { margin-top: 18px; }
     summary { cursor: pointer; font-weight: 700; color: #6d4a1c; }
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .monedas { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+    .opcion { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 14px 8px; text-align: center; font-weight: 400; cursor: pointer; background: #fff8e6; border: 3px solid #d9bd85; border-radius: 12px; }
+    .opcion.elegida { border-color: #8a5a1c; background: #fff1c9; box-shadow: 0 0 0 3px rgba(138, 90, 28, 0.25); }
+    .opcion input { display: none; }
+    .opcion small { font-size: 12px; color: #6d4a1c; }
+    .icono-opcion { display: grid; place-items: center; width: 56px; height: 56px; font-size: 38px; }
+    .icono-opcion img { width: 56px; height: 56px; object-fit: contain; }
+    .vista-cifra { margin-top: 18px; padding: 16px; text-align: center; color: #3a2410; border-radius: 10px; background: radial-gradient(ellipse at 50% 50%, #f1dfb4, #e2c68c 60%, #b98b4a); box-shadow: inset 0 0 30px rgba(70, 35, 5, 0.5); }
+    .vista-cifra .etiqueta { font: 22px "Rye", serif; letter-spacing: 3px; }
+    .vista-cifra .cifra-moneda { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; font: 46px "Rye", serif; }
+    .vista-cifra .numero { font: 46px "Rye", serif; color: inherit; letter-spacing: 0; text-transform: none; }
+    .vista-cifra .moneda img { height: 40px; width: auto; display: block; }
+    .vista-cifra .nombre-moneda { flex-basis: 100%; font: 15px ui-monospace, monospace; letter-spacing: 4px; text-transform: uppercase; }
     kbd { padding: 1px 6px; border: 1px solid #8a5a1c; border-bottom-width: 3px; border-radius: 5px; background: #fffaf0; font: 14px ui-monospace, monospace; }
   </style>
 </head>
@@ -88,25 +101,28 @@
 
   <!-- PASO 1 -->
   <section class="paso" data-paso="1">
-    <div class="numero">Paso 1 de 5</div>
+    <div class="numero">Paso 1 de 6</div>
     <h2>Antes de empezar</h2>
-    <p>Este asistente te guía paso a paso. No hay que descargar nada. Solo necesitas:</p>
+    <p>Este asistente te guía paso a paso; no hace falta saber nada técnico. Solo necesitas:</p>
     <ol class="lista">
       <li>Iniciar sesión en Twitch con la <b>cuenta de Lapoblet</b> en este navegador.</li>
       <li>Tener activada la <b>verificación en dos pasos</b> en esa cuenta, porque Twitch la exige para el paso 2. Si no la tienes, actívala en <a href="https://www.twitch.tv/settings/security" target="_blank" rel="noopener">Ajustes → Seguridad y privacidad</a>.</li>
       <li>Tener <b>OBS</b> a mano para el último paso.</li>
     </ol>
     <div id="aviso-archivo" class="error" hidden>
-      Has abierto este archivo desde tu ordenador y, así, Twitch no puede devolverte aquí.
-      Abre el instalador desde esta dirección:<br>
-      <a href="https://gpc286.netlify.app/alerta-se-busca/configurar.html"><b>gpc286.netlify.app/alerta-se-busca/configurar.html</b></a>
+      Has abierto este archivo con doble clic y, así, Twitch no puede devolverte aquí. Elige una opción:<br>
+      • <b>En tu PC:</b> cierra esto y haz doble clic en <b>INSTALAR-WINDOWS.bat</b> (o <b>INSTALAR-MAC.command</b>).<br>
+      • <b>En internet:</b> abre <a href="https://gpc286.netlify.app/alerta-se-busca/configurar.html"><b>gpc286.netlify.app/alerta-se-busca/configurar.html</b></a>
+    </div>
+    <div id="aviso-local" class="ok" hidden>
+      💻 <b>Modo local:</b> la alerta se cargará desde la carpeta de tu PC:<br><code id="carpeta-local"></code>
     </div>
     <div class="navegacion"><span></span><button class="grande" data-ir="2">Empezar →</button></div>
   </section>
 
   <!-- PASO 2 -->
   <section class="paso" data-paso="2">
-    <div class="numero">Paso 2 de 5 · solo la primera vez</div>
+    <div class="numero">Paso 2 de 6 · solo la primera vez</div>
     <h2>Crear la «llave» de Twitch</h2>
     <ol class="lista">
       <li><a class="boton" href="https://dev.twitch.tv/console/apps/create" target="_blank" rel="noopener">Abrir Twitch Developers ↗</a><br>
@@ -122,7 +138,7 @@
         <input id="client-id" placeholder="Por ejemplo: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5" autocomplete="off" spellcheck="false">
       </li>
     </ol>
-    <p class="nota">¿Ya la habías creado? No hace falta crearla otra vez: busca tu aplicación en <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">la lista</a>, pulsa «Administrar» y copia el ID de cliente.</p>
+    <p class="nota">¿Ya la habías creado? No hace falta crearla otra vez: busca tu aplicación en <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">la lista</a> y pulsa «Administrar». Si la URL de redirección de arriba no está, pulsa <b>Añadir</b> y pégala (puede tener varias). Después pulsa <b>Guardar</b> y copia el ID de cliente.</p>
     <div class="navegacion">
       <button class="secundario" data-ir="1">← Atrás</button>
       <button class="grande" id="ir-3" data-ir="3" disabled>Siguiente →</button>
@@ -131,7 +147,7 @@
 
   <!-- PASO 3 -->
   <section class="paso" data-paso="3">
-    <div class="numero">Paso 3 de 5</div>
+    <div class="numero">Paso 3 de 6</div>
     <h2>Conectar con Twitch</h2>
     <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. El permiso solo sirve para <i>ver</i> las suscripciones del canal.</p>
     <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
@@ -144,7 +160,7 @@
 
   <!-- PASO 4 -->
   <section class="paso" data-paso="4">
-    <div class="numero">Paso 4 de 5</div>
+    <div class="numero">Paso 4 de 6</div>
     <h2>Comprobación</h2>
     <div id="resultado-prueba" class="nota">Comprobando la conexión con Twitch…</div>
     <p>Pulsa un botón para ver cómo quedan los carteles:</p>
@@ -162,19 +178,72 @@
   </section>
 
   <!-- PASO 5 -->
+  <!-- PASO 5 -->
   <section class="paso" data-paso="5">
-    <div class="numero">Paso 5 de 5</div>
+    <div class="numero">Paso 5 de 6</div>
+    <h2>Tu moneda</h2>
+    <p>¿Con qué se paga la recompensa de los carteles? Elige una opción o sube tu propia imagen.</p>
+    <div class="monedas" id="opciones-moneda">
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="propia"><span class="icono-opcion" data-icono="propia"></span><b>Poblets</b><small>Moneda propia de Lapoblet</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="puntos"><span class="icono-opcion" data-icono="puntos"></span><b>Puntos del canal</b><small>Icono genérico</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="bits"><span class="icono-opcion" data-icono="bits"></span><b>Bits</b><small>Gema morada</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="texto"><span class="icono-opcion texto">€</span><b>Un símbolo</b><small>€, 🪙, ★, 🤠…</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="imagen"><span class="icono-opcion" id="icono-subido">📤</span><b>Mi propia imagen</b><small>PNG o JPG, cuadrada</small></label>
+    </div>
+    <div id="campo-simbolo" hidden>
+      <label for="simbolo">Escribe el símbolo</label>
+      <input id="simbolo" placeholder="€" maxlength="4">
+    </div>
+    <div id="campo-imagen" hidden>
+      <label for="archivo-icono">Sube la imagen (por ejemplo, el icono de tus puntos del canal)</label>
+      <input id="archivo-icono" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <p class="nota">La imagen se reduce y se guarda dentro de la dirección de OBS: no se sube a ningún sitio. Si la cambias, vuelve a copiar la dirección.</p>
+    </div>
+    <label for="nombre-moneda">Nombre que aparece bajo la cifra</label>
+    <input id="nombre-moneda" placeholder="poblets">
+    <input type="hidden" id="moneda" value="propia">
+    <input type="hidden" id="icono" value="">
+    <div class="vista-cifra" id="vista-moneda"></div>
+    <div class="navegacion">
+      <button class="secundario" data-ir="4">← Atrás</button>
+      <button class="grande" data-ir="6">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 6 -->
+  <section class="paso" data-paso="6">
+    <div class="numero">Paso 6 de 6</div>
     <h2>Ponerla en OBS</h2>
-    <p style="text-align:center;margin:18px 0"><button class="grande" id="copiar-url">📋 Copiar la dirección de la alerta</button></p>
+    <h3>🤠 La alerta</h3>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-url">📋 Copiar la dirección de la alerta</button></p>
     <ol class="lista">
       <li>En OBS, en el cuadro <b>Fuentes</b> (abajo), pulsa el <b>+</b>.</li>
       <li>Elige <b>Navegador</b>, escribe el nombre <b>Se busca</b> y pulsa <b>Aceptar</b>.</li>
       <li>Borra lo que haya en <b>URL</b> y pega la dirección con <kbd>Ctrl</kbd>+<kbd>V</kbd>. La casilla «Archivo local» debe quedar <b>sin marcar</b>.</li>
       <li>Pon <b>Ancho 1920</b> y <b>Alto 1080</b> y pulsa <b>Aceptar</b>.</li>
-      <li>¡Listo! La alerta no se ve hasta que llega una suscripción.</li>
+      <li>¡Listo! La alerta no se ve hasta que llega una suscripción. Añádela en todas las escenas donde quieras verla.</li>
     </ol>
+
+    <h3>🎬 Créditos de final de directo</h3>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-creditos">📋 Copiar la dirección de los créditos</button></p>
+    <ol class="lista">
+      <li>Crea una escena nueva llamada <b>Créditos</b> (o usa tu escena de despedida).</li>
+      <li>Añade una fuente <b>Navegador</b> con esa dirección, <b>1920 × 1080</b>.</li>
+      <li>Marca <b>«Actualizar el navegador cuando la escena se active»</b>: así, cada vez que pases a esa escena, los créditos empiezan desde el principio con las subs de ese directo.</li>
+    </ol>
+
+    <h3>📖 Álbum de forajidos</h3>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-album">📋 Copiar la dirección del álbum</button></p>
+    <ol class="lista">
+      <li>En OBS, menú <b>Ver → Paneles → Paneles de navegador personalizados</b>.</li>
+      <li>Nombre: <b>Álbum</b>. URL: pega la dirección. Pulsa <b>Aplicar</b>.</li>
+      <li>Se abre un panel con todos los carteles guardados, por días. Puedes dejarlo acoplado en OBS.</li>
+    </ol>
+    <p class="nota">El álbum se guarda dentro de OBS, en este ordenador. Desde el propio álbum puedes <b>Exportar copia</b> para guardarla en tu Drive.</p>
+
     <p class="error">🔒 Trata esa dirección como una contraseña: no la enseñes en directo ni se la pases a nadie.</p>
-    <p class="ok">🔄 <b>Actualizaciones automáticas.</b> Cuando haya una versión nueva de la alerta, OBS la cargará solo; no tienes que volver a instalar nada. Si quieres verla al momento, haz clic derecho en la fuente «Se busca» → <b>Propiedades</b> → <b>Actualizar la caché de la página actual</b>.</p>
+    <p class="ok" id="actualizar-web">🔄 <b>Actualizaciones automáticas.</b> Cuando haya una versión nueva, OBS la cargará sola; no tienes que reinstalar nada. Para verla al momento: clic derecho en la fuente → <b>Propiedades</b> → <b>Actualizar la caché de la página actual</b>.</p>
+    <p class="ok" id="actualizar-local" hidden>🔄 <b>Actualizar:</b> cuando haya una versión nueva, haz doble clic en <b>ACTUALIZAR-WINDOWS.bat</b> (o <b>ACTUALIZAR-MAC.command</b>) dentro de la carpeta. No pierdes la configuración ni el álbum. Si el repositorio es privado, la primera vez pon tu token en <code>herramientas/actualizacion.txt</code> (dentro tienes los pasos).</p>
 
     <details>
       <summary>Ajustes opcionales</summary>
@@ -183,14 +252,7 @@
           <label for="duracion">Segundos en pantalla</label>
           <input id="duracion" type="number" min="4" max="60" value="9">
         </div>
-        <div>
-          <label for="moneda">Moneda de la recompensa</label>
-          <select id="moneda">
-            <option value="$">$ (dólares del Oeste)</option>
-            <option value="€">€</option>
-            <option value="🪙">🪙</option>
-          </select>
-        </div>
+
         <div>
           <label for="regalos">Regalos de subs</label>
           <select id="regalos">
@@ -201,6 +263,36 @@
         <div>
           <label for="base">Recompensa por mes</label>
           <input id="base" type="number" min="1" value="1000">
+        </div>
+        <div>
+          <label for="escala">Tamaño del cartel</label>
+          <select id="escala">
+            <option value="0.4">Muy pequeño (40 %)</option>
+            <option value="0.5">Pequeño (50 %)</option>
+            <option value="0.6" selected>Normal (60 %)</option>
+            <option value="0.75">Grande (75 %)</option>
+            <option value="1">Enorme (100 %)</option>
+          </select>
+        </div>
+        <div>
+          <label for="posicion">Posición en pantalla</label>
+          <select id="posicion">
+            <option value="derecha" selected>Derecha</option>
+            <option value="izquierda">Izquierda</option>
+            <option value="centro">Centro</option>
+            <option value="arriba-derecha">Arriba a la derecha</option>
+            <option value="arriba-izquierda">Arriba a la izquierda</option>
+            <option value="abajo-derecha">Abajo a la derecha</option>
+            <option value="abajo-izquierda">Abajo a la izquierda</option>
+          </select>
+        </div>
+        <div>
+          <label for="objetivo">Objetivo Plus (puntos)</label>
+          <select id="objetivo">
+            <option value="300" selected>300 · Plus nivel 2</option>
+            <option value="100">100 · Plus nivel 1</option>
+            <option value="0">No mostrar</option>
+          </select>
         </div>
       </div>
       <p>Si cambias algo, vuelve a copiar la dirección y pégala en OBS (doble clic en la fuente «Se busca»).</p>
@@ -215,18 +307,19 @@
     </details>
 
     <div class="navegacion">
-      <button class="secundario" data-ir="4">← Atrás</button>
+      <button class="secundario" data-ir="5">← Atrás</button>
       <span></span>
     </div>
   </section>
 </main>
 
 <script src="js/recompensa.js"></script>
+<script src="js/moneda.js"></script>
 <script src="js/twitch.js"></script>
 <script>
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const PASOS = 5;
+  const PASOS = 6;
   const ALCANCE = "channel:read:subscriptions";
   const esArchivo = location.protocol === "file:";
   const aqui = location.origin + location.pathname;
@@ -240,7 +333,7 @@
     guardado("paso", n);
     scrollTo(0, 0);
     if (n === 4) { escalar(); comprobarEventSub(); }
-    if (n === 5) generarUrl();
+    if (n === 6) generarUrl();
   }
   document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(Number(b.dataset.ir))));
 
@@ -258,6 +351,17 @@
   }
   document.querySelectorAll("[data-copiar]").forEach((b) =>
     b.addEventListener("click", () => copiar($(b.dataset.copiar).textContent, b)));
+
+  // ---------- Modo local (INSTALAR-WINDOWS.bat / INSTALAR-MAC.command) ----------
+  const paramCarpeta = new URLSearchParams(location.search).get("carpeta");
+  if (paramCarpeta) guardado("carpeta", paramCarpeta);
+  const esLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && guardado("carpeta");
+  if (esLocal) {
+    $("aviso-local").hidden = false;
+    $("carpeta-local").textContent = guardado("carpeta");
+    $("actualizar-web").hidden = true;
+    $("actualizar-local").hidden = false;
+  }
 
   // ---------- Pasos 1 y 2 ----------
   $("aviso-archivo").hidden = !esArchivo;
@@ -396,26 +500,120 @@
   }));
 
   // ---------- Paso 5: URL de OBS ----------
-  ["duracion", "moneda", "regalos", "base"].forEach((id) => {
+  ["duracion", "moneda", "regalos", "base", "escala", "posicion", "objetivo", "nombre-moneda", "simbolo", "icono"].forEach((id) => {
+    if (!$(id)) return;
     if (guardado(id)) $(id).value = guardado(id);
     $(id).addEventListener("change", () => { guardado(id, $(id).value); generarUrl(); });
   });
-  function generarUrl() {
-    const base = esArchivo
-      ? location.href.replace(/configurar\.html.*$/, "index.html")
-      : aqui.replace(/configurar\.html$/, "index.html");
-    const p = new URLSearchParams({
+  // Carpeta base de la alerta: la de tu PC (modo local) o esta misma web.
+  function baseAlerta() {
+    if (esLocal) {
+      const ruta = guardado("carpeta").replace(/\\/g, "/").replace(/\/+$/, "").replace(/^\/+/, "");
+      return `file:///${encodeURI(ruta)}/`;
+    }
+    return esArchivo
+      ? location.href.replace(/configurar\.html.*$/, "")
+      : aqui.replace(/configurar\.html$/, "");
+  }
+
+  function credenciales() {
+    return new URLSearchParams({
       canal: guardado("canal") || "lapoblet",
       client_id: guardado("clientId"),
       token: $("token").value.trim().replace(/^oauth:/, ""),
     });
-    if ($("duracion").value !== "9") p.set("duracion", $("duracion").value);
-    if ($("moneda").value !== "$") p.set("moneda", $("moneda").value);
-    if ($("regalos").value !== "agrupado") p.set("regalos", $("regalos").value);
-    if ($("base").value !== "1000") p.set("base", $("base").value);
-    $("url-obs").value = `${base}#${p}`;
+  }
+
+  const POR_DEFECTO = { duracion: "9", regalos: "agrupado", base: "1000", escala: "0.6", posicion: "derecha", objetivo: "300" };
+  function monedaElegida() {
+    const tipo = $("moneda").value;
+    if (tipo === "texto") return $("simbolo").value.trim() || "€";
+    if (tipo === "imagen") return "propia";
+    return tipo;
+  }
+  function iconoElegido() {
+    return $("moneda").value === "imagen" ? $("icono").value : "";
+  }
+  function vistaMoneda() {
+    const tipo = $("moneda").value;
+    $("campo-simbolo").hidden = tipo !== "texto";
+    $("campo-imagen").hidden = tipo !== "imagen";
+    document.querySelectorAll('[name="tipo-moneda"]').forEach((r) => {
+      r.checked = r.value === tipo;
+      r.closest(".opcion").classList.toggle("elegida", r.checked);
+    });
+    if ($("icono").value) {
+      $("icono-subido").replaceChildren();
+      const im = document.createElement("img");
+      im.src = $("icono").value;
+      $("icono-subido").appendChild(im);
+    }
+    const porDefecto = tipo === "imagen" || tipo === "texto" ? "" : SeBusca.resolverMoneda(tipo).nombre;
+    $("nombre-moneda").placeholder = porDefecto || "(sin nombre)";
+    const m = SeBusca.resolverMoneda(monedaElegida(), iconoElegido(), $("nombre-moneda").value.trim() || (porDefecto ? "" : "-"));
+    const caja = $("vista-moneda");
+    caja.replaceChildren();
+    const r = document.createElement("div");
+    r.className = "etiqueta";
+    r.textContent = "RECOMPENSA";
+    caja.append(r, SeBusca.crearCifra(m, "12.000").el);
+  }
+  document.querySelectorAll(".icono-opcion[data-icono]").forEach((s) => {
+    const im = document.createElement("img");
+    im.src = SeBusca.ICONOS_MONEDA[s.dataset.icono];
+    s.appendChild(im);
+  });
+  document.querySelectorAll('[name="tipo-moneda"]').forEach((r) => r.addEventListener("change", () => {
+    $("moneda").value = r.value;
+    guardado("moneda", r.value);
+    vistaMoneda();
+  }));
+  ["simbolo", "nombre-moneda"].forEach((id) => $(id).addEventListener("input", () => { guardado(id, $(id).value); vistaMoneda(); }));
+
+  // Reduce la imagen subida a 96 px y la guarda como data URL.
+  $("archivo-icono").addEventListener("change", (e) => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const img = new Image();
+    img.onload = () => {
+      const lado = 96;
+      const lienzo = document.createElement("canvas");
+      lienzo.width = lienzo.height = lado;
+      const ctx = lienzo.getContext("2d");
+      const k = Math.min(lado / img.width, lado / img.height);
+      const w = img.width * k, h = img.height * k;
+      ctx.drawImage(img, (lado - w) / 2, (lado - h) / 2, w, h);
+      let datos = lienzo.toDataURL("image/png");
+      if (datos.length > 30000) datos = lienzo.toDataURL("image/webp", 0.85);
+      $("icono").value = datos;
+      guardado("icono", datos);
+      URL.revokeObjectURL(img.src);
+      vistaMoneda();
+    };
+    img.onerror = () => alert("No se pudo leer esa imagen. Prueba con un PNG o JPG.");
+    img.src = URL.createObjectURL(archivo);
+  });
+  if (guardado("moneda") === "texto" || guardado("moneda") === "imagen" || ["propia", "puntos", "bits"].includes(guardado("moneda"))) {
+    $("moneda").value = guardado("moneda");
+  }
+  vistaMoneda();
+
+  function generarUrl() {
+    const p = credenciales();
+    for (const [id, defecto] of Object.entries(POR_DEFECTO)) {
+      if ($(id).value !== defecto) p.set(id, $(id).value);
+    }
+    if (monedaElegida() !== "propia") p.set("moneda", monedaElegida());
+    const nombre = $("nombre-moneda").value.trim();
+    if (nombre) p.set("nombre_moneda", nombre);
+    else if ($("moneda").value === "imagen" || $("moneda").value === "texto") p.set("nombre_moneda", "-");
+    if (iconoElegido()) p.set("icono", iconoElegido());
+    $("url-obs").value = `${baseAlerta()}index.html#${p}`;
   }
   $("copiar-url").addEventListener("click", () => { generarUrl(); copiar($("url-obs").value, $("copiar-url")); });
+  $("copiar-creditos").addEventListener("click", () =>
+    copiar(`${baseAlerta()}creditos.html#${credenciales()}`, $("copiar-creditos")));
+  $("copiar-album").addEventListener("click", () => copiar(`${baseAlerta()}album.html`, $("copiar-album")));
 
   ir(pasoInicial);
   if ($("token").value) verificarToken();

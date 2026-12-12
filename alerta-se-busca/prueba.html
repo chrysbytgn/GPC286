@@ -105,9 +105,58 @@
         </div>
         <div>
           <label for="moneda">Moneda</label>
-          <input id="moneda" value="$">
+          <select id="moneda">
+            <option value="propia">Poblets (propia)</option>
+            <option value="puntos">Puntos del canal</option>
+            <option value="bits">Bits</option>
+            <option value="€">€</option>
+            <option value="$">$</option>
+          </select>
         </div>
       </div>
+      <div class="rejilla">
+        <div>
+          <label for="nombre-moneda">Nombre moneda</label>
+          <input id="nombre-moneda" placeholder="(por defecto)">
+        </div>
+        <div>
+          <label for="icono">Icono (URL)</label>
+          <input id="icono" placeholder="https://…">
+        </div>
+      </div>
+      <div class="rejilla">
+        <div>
+          <label for="escala">Tamaño</label>
+          <select id="escala">
+            <option value="0.4">40 %</option>
+            <option value="0.5">50 %</option>
+            <option value="0.6" selected>60 %</option>
+            <option value="0.75">75 %</option>
+            <option value="1">100 %</option>
+          </select>
+        </div>
+        <div>
+          <label for="posicion">Posición</label>
+          <select id="posicion">
+            <option value="derecha" selected>Derecha</option>
+            <option value="izquierda">Izquierda</option>
+            <option value="centro">Centro</option>
+            <option value="arriba-derecha">Arriba derecha</option>
+            <option value="arriba-izquierda">Arriba izquierda</option>
+            <option value="abajo-derecha">Abajo derecha</option>
+            <option value="abajo-izquierda">Abajo izquierda</option>
+          </select>
+        </div>
+        <div>
+          <label for="puntos">Puntos Plus actuales</label>
+          <input id="puntos" type="number" min="0" value="294">
+        </div>
+        <div>
+          <label for="objetivo">Objetivo Plus</label>
+          <input id="objetivo" type="number" min="0" value="300">
+        </div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center"><input id="guardar" type="checkbox" style="width:auto"> Guardar en el álbum de este navegador</label>
       <label for="duracion">Duración en pantalla (s)</label>
       <input id="duracion" type="number" min="4" max="60" value="9">
       <label for="fondo">Fondo de la vista previa</label>
@@ -158,12 +207,24 @@
       if (!evento.avatar && evento.login && cliente) {
         evento.avatar = await cliente.obtenerAvatar(evento.login);
       }
+      const objetivo = Number($("objetivo").value);
+      if (objetivo > 0) {
+        const antes = Number($("puntos").value) || 0;
+        const suma = SeBusca.puntosPlus(evento);
+        evento.plus = { suma, antes, despues: antes + suma, objetivo, alcanzado: antes < objetivo && antes + suma >= objetivo };
+        $("puntos").value = antes + suma;
+      }
       lienzo.contentWindow.postMessage({
         origen: "se-busca-prueba",
         canal: $("canal").value || "Lapoblet",
         base: $("base").value,
-        moneda: $("moneda").value || "$",
+        moneda: $("moneda").value,
+        nombreMoneda: $("nombre-moneda").value.trim(),
+        icono: $("icono").value.trim(),
         duracion: $("duracion").value,
+        escala: $("escala").value,
+        posicion: $("posicion").value,
+        guardar: $("guardar").checked,
         evento,
       }, "*");
     }
@@ -211,6 +272,9 @@
     $("limpiar").addEventListener("click", () => {
       lienzo.contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
     });
+    ["escala", "posicion"].forEach((id) => $(id).addEventListener("change", () => {
+      lienzo.contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true, escala: $("escala").value, posicion: $("posicion").value }, "*");
+    }));
     $("fondo").addEventListener("change", (e) => {
       vista.className = `vista ${e.target.value}`;
     });

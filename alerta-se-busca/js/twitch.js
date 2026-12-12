@@ -174,7 +174,7 @@
             const evento = traducir(tipo, carga.event || {});
             if (!evento) return;
             evento.avatar = await obtenerAvatar(evento.login);
-            onEvento(evento);
+            if (onEvento) onEvento(evento);
             break;
           }
           case "revocation":
@@ -210,25 +210,56 @@
       }, espera);
     }
 
-    async function iniciar() {
+    async function identificar() {
+      if (emisor) return emisor;
       if (!clientId || !token) {
-        estado(
+        throw new Error(
           "Falta client_id o token: usa configurar.html para generar la URL.",
+        );
+      }
+      const propio = await obtenerUsuario(null);
+      const encontrado = canal ? await obtenerUsuario(canal) : propio;
+      if (!encontrado) throw new Error(`No existe el canal «${canal}».`);
+      if (propio && encontrado.id !== propio.id) {
+        estado(
+          `El token es de ${propio.login}, pero el canal es ${encontrado.login}. ` +
+            "Twitch solo envía subs al propio canal del token.",
           true,
         );
-        return;
       }
+      emisor = encontrado;
+      return emisor;
+    }
+
+    /** Puntos de sub actuales del canal (1/2/6 por tier), o null. */
+    async function obtenerPuntos() {
       try {
-        const propio = await obtenerUsuario(null);
-        emisor = canal ? await obtenerUsuario(canal) : propio;
-        if (!emisor) throw new Error(`No existe el canal «${canal}».`);
-        if (propio && emisor.id !== propio.id) {
-          estado(
-            `El token es de ${propio.login}, pero el canal es ${emisor.login}. ` +
-              "Twitch solo envía subs al propio canal del token.",
-            true,
-          );
-        }
+        await identificar();
+        const datos = await helix(
+          `/subscriptions?broadcaster_id=${emisor.id}&first=1`,
+        );
+        return typeof datos.points === "number" ? datos.points : null;
+      } catch (e) {
+        console.warn("[Se busca] No se pudieron leer los puntos:", e);
+        return null;
+      }
+    }
+
+    /** Fecha de inicio del directo en curso, o null si no está en directo. */
+    async function obtenerInicioDirecto() {
+      try {
+        await identificar();
+        const datos = await helix(`/streams?user_id=${emisor.id}`);
+        return datos.data && datos.data[0] ? datos.data[0].started_at : null;
+      } catch (e) {
+        console.warn("[Se busca] No se pudo leer el directo:", e);
+        return null;
+      }
+    }
+
+    async function iniciar() {
+      try {
+        await identificar();
         abrir(EVENTSUB_WS, false);
       } catch (e) {
         estado(e.message, true);
@@ -237,7 +268,10 @@
 
     return {
       iniciar,
+      identificar,
       obtenerAvatar,
+      obtenerPuntos,
+      obtenerInicioDirecto,
       detener() {
         detenido = true;
         clearTimeout(temporizadorVida);
