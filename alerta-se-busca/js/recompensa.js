@@ -30,6 +30,86 @@
     { desde: 1, texto: "Benefactor de la banda" },
   ];
 
+  const RANGOS_BITS = [
+    { desde: 10000, texto: "Magnate del ferrocarril" },
+    { desde: 5000, texto: "Barón de la plata" },
+    { desde: 1000, texto: "Minero afortunado" },
+    { desde: 100, texto: "Buscador de oro" },
+    { desde: 1, texto: "Tirador de calderilla" },
+  ];
+
+  // Textos del cartel. Se pueden cambiar desde ajustes.html.
+  // Marcadores: {canal}, {meses}, {cantidad}, {subs} (suscripción/suscripciones), {cartel}.
+  const TEXTOS_POR_DEFECTO = {
+    titulo: "SE BUSCA",
+    subtitulo: "VIVO O EN DIRECTO",
+    etiquetaRecompensa: "RECOMPENSA",
+    delitoNuevo: "Por unirse a la banda de {canal}",
+    delitoRenovacion: "Por {meses} meses cabalgando con {canal}",
+    delitoRegalo: "Por regalar {cantidad} {subs} a la banda de {canal}",
+    delitoRegalado: "Capturado con una suscripción de regalo",
+    anonimo: "Forajido anónimo",
+    pie: "Oficina del sheriff de {canal} · {cartel}",
+    cinta: "¡OBJETIVO PLUS CONSEGUIDO!",
+    creditosTitulo: "LOS MÁS BUSCADOS",
+    creditosGracias: "¡Gracias, forajidos!",
+    rangos: RANGOS_MESES.map((r) => r.texto).reverse(),
+    rangosRegalo: RANGOS_REGALO.map((r) => r.texto).reverse(),
+    delitoPrime: "Por unirse a la banda de {canal} con Prime",
+    tituloFollow: "FORASTERO",
+    subtituloFollow: "VISTO EN EL PUEBLO",
+    delitoFollow: "Acaba de seguir a {canal}",
+    delitoBits: "Por disparar {bits} bits en el saloon de {canal}",
+    etiquetaBits: "{bits} BITS",
+    rangosBits: RANGOS_BITS.map((r) => r.texto).reverse(),
+    etiquetaPrime: "PRIME",
+    fuenteTitulo: "Rye",
+    fuenteTexto: "Special Elite",
+    // Ajustes (no son textos visibles):
+    cartelPrime: "propio", // propio | tier1
+    follows: "si", // si | no
+    bits: "si", // si | no
+    bitsMinimo: "1",
+    // Sonido por tipo de cartel: campana | monedas | disparo | silbido |
+    // espuelas | propio (archivo subido) | ninguno. Volumen de 0 a 100.
+    sonido1: "campana",
+    sonido2: "monedas",
+    sonido3: "disparo",
+    sonidoPrime: "silbido",
+    sonidoFollow: "espuelas",
+    sonidoBits: "monedas",
+    volumen1: "60",
+    volumen2: "60",
+    volumen3: "60",
+    volumenPrime: "60",
+    volumenFollow: "40",
+    volumenBits: "60",
+  };
+
+  /** Mezcla textos guardados con los de por defecto (ignora vacíos). */
+  function mezclarTextos(guardados) {
+    const t = { ...TEXTOS_POR_DEFECTO };
+    for (const [k, v] of Object.entries(guardados || {})) {
+      if (!(k in t)) continue;
+      if (Array.isArray(t[k])) {
+        t[k] = t[k].map((d, i) =>
+          Array.isArray(v) && typeof v[i] === "string" && v[i].trim() ? v[i] : d
+        );
+      } else if (typeof v === "string" && v.trim()) {
+        t[k] = v;
+      }
+    }
+    return t;
+  }
+
+  /** Sustituye {marcadores} en una plantilla. */
+  function plantilla(texto, valores) {
+    return String(texto).replace(
+      /\{(\w+)\}/g,
+      (m, clave) => (clave in valores ? String(valores[clave]) : m),
+    );
+  }
+
   /** Convierte "1000" | "2000" | "3000" | 1 | 2 | 3 en 1, 2 o 3. */
   function normalizarTier(tier) {
     const n = Number(tier);
@@ -47,10 +127,12 @@
 
   /**
    * Puntos Plus que suma un evento. Twitch solo cuenta las subs de pago
-   * recurrentes: los regalos no suman. (Prime no se distingue en EventSub.)
+   * recurrentes: ni los regalos ni Prime suman.
    */
   function puntosPlus(evento) {
     if (!evento || evento.tipo === "regalo" || evento.tipo === "regalado") return 0;
+    if (evento.tipo === "follow" || evento.tipo === "bits") return 0;
+    if (evento.prime) return 0;
     return PUNTOS_PLUS[normalizarTier(evento.tier)];
   }
 
@@ -64,9 +146,10 @@
     );
   }
 
-  function rango(lista, cantidad) {
+  /** Índice del rango (0 = el más bajo) para una cantidad. */
+  function indiceRango(lista, cantidad) {
     const n = entero(cantidad, 1);
-    return lista.find((r) => n >= r.desde).texto;
+    return lista.length - 1 - lista.findIndex((r) => n >= r.desde);
   }
 
   /** 12000 -> "12.000" (es-ES no agrupa números de 4 cifras con Intl). */
@@ -90,6 +173,10 @@
     const moneda = opc.moneda || "";
     const tier = normalizarTier(evento.tier);
     const tipo = evento.tipo || "nuevo";
+    const textos = mezclarTextos(opc.textos);
+
+    if (tipo === "follow") return cartelFollow(evento, textos, canal);
+    if (tipo === "bits") return cartelBits(evento, textos, canal, base, moneda);
 
     let cantidad;
     let delito;
@@ -97,30 +184,41 @@
 
     if (tipo === "regalo") {
       cantidad = entero(evento.cantidad, 1);
-      delito = `Por regalar ${cantidad} ${
-        plural(cantidad, "suscripción", "suscripciones")
-      } a la banda de ${canal}`;
-      rangoTexto = rango(RANGOS_REGALO, cantidad);
+      delito = plantilla(textos.delitoRegalo, {
+        canal,
+        cantidad,
+        subs: plural(cantidad, "suscripción", "suscripciones"),
+      });
+      rangoTexto = textos.rangosRegalo[indiceRango(RANGOS_REGALO, cantidad)];
     } else {
       cantidad = tipo === "renovacion" ? entero(evento.meses, 1) : 1;
       if (tipo === "renovacion" && cantidad > 1) {
-        delito = `Por ${cantidad} meses cabalgando con ${canal}`;
+        delito = plantilla(textos.delitoRenovacion, { canal, meses: cantidad });
       } else if (tipo === "regalado") {
-        delito = `Capturado con una suscripción de regalo`;
+        delito = plantilla(textos.delitoRegalado, { canal });
+      } else if (evento.prime && textos.cartelPrime !== "tier1") {
+        delito = plantilla(textos.delitoPrime, { canal });
       } else {
-        delito = `Por unirse a la banda de ${canal}`;
+        delito = plantilla(textos.delitoNuevo, { canal });
       }
-      rangoTexto = rango(RANGOS_MESES, cantidad);
+      rangoTexto = textos.rangos[indiceRango(RANGOS_MESES, cantidad)];
     }
 
     const anonimo = Boolean(evento.anonimo) || !evento.usuario;
     const recompensa = calcularRecompensa(cantidad, tier, base);
 
+    const prime = Boolean(evento.prime) && tier === 1 && tipo !== "regalo" &&
+      tipo !== "regalado";
+    const cartelPrime = prime && textos.cartelPrime !== "tier1";
+    const nombreTier = cartelPrime ? "Cartel Prime" : NOMBRE_TIER[tier];
+
     return {
       tier,
-      estilo: ESTILO[tier],
-      nombreTier: NOMBRE_TIER[tier],
-      nombre: anonimo ? "Forajido anónimo" : String(evento.usuario),
+      prime,
+      estilo: cartelPrime ? "papel prime" : ESTILO[tier],
+      nombreTier,
+      etiquetaPrime: cartelPrime ? textos.etiquetaPrime : "",
+      nombre: anonimo ? textos.anonimo : String(evento.usuario),
       login: anonimo ? null : (evento.login || null),
       anonimo,
       delito,
@@ -130,6 +228,68 @@
       recompensaTexto: `${moneda}${formatearNumero(recompensa)}`,
       moneda,
       mensaje: evento.mensaje ? String(evento.mensaje).slice(0, 140) : "",
+      titulo: textos.titulo,
+      subtitulo: textos.subtitulo,
+      etiquetaRecompensa: textos.etiquetaRecompensa,
+      cinta: textos.cinta,
+      pie: plantilla(textos.pie, { canal, cartel: nombreTier }),
+    };
+  }
+
+  /** Cartel pequeño y sencillo para un nuevo seguidor (sin recompensa). */
+  function cartelFollow(evento, textos, canal) {
+    return {
+      tier: 0,
+      tipo: "follow",
+      estilo: "papel follow",
+      nombreTier: "Aviso de follow",
+      nombre: String(evento.usuario || ""),
+      login: evento.login || null,
+      anonimo: false,
+      delito: plantilla(textos.delitoFollow, { canal }),
+      rango: "",
+      cantidad: 1,
+      recompensa: 0,
+      sinRecompensa: true,
+      mensaje: "",
+      titulo: textos.tituloFollow,
+      subtitulo: textos.subtituloFollow,
+      etiquetaRecompensa: "",
+      etiquetaPrime: "",
+      cinta: "",
+      pie: "",
+    };
+  }
+
+  /** Cartel de bits: papel, plata u oro según la cantidad. */
+  function cartelBits(evento, textos, canal, base, moneda) {
+    const bits = entero(evento.bits, 1);
+    const tier = bits >= 5000 ? 3 : bits >= 1000 ? 2 : 1;
+    const anonimo = Boolean(evento.anonimo) || !evento.usuario;
+    const recompensa = Math.max(1, Math.round((bits * (Number(base) > 0 ? Number(base) : 1000)) / 100));
+    const cifra = formatearNumero(bits);
+    return {
+      tier,
+      tipo: "bits",
+      estilo: `${ESTILO[tier]} bits`,
+      nombreTier: "Cartel de bits",
+      nombre: anonimo ? textos.anonimo : String(evento.usuario),
+      login: anonimo ? null : (evento.login || null),
+      anonimo,
+      delito: plantilla(textos.delitoBits, { canal, bits: cifra }),
+      rango: textos.rangosBits[indiceRango(RANGOS_BITS, bits)],
+      cantidad: bits,
+      recompensa,
+      recompensaTexto: `${moneda}${formatearNumero(recompensa)}`,
+      moneda,
+      mensaje: evento.mensaje ? String(evento.mensaje).replace(/\b[A-Za-z]+\d+\b/g, "").trim().slice(0, 140) : "",
+      titulo: textos.titulo,
+      subtitulo: textos.subtitulo,
+      etiquetaRecompensa: textos.etiquetaRecompensa,
+      etiquetaPrime: "",
+      etiquetaBits: plantilla(textos.etiquetaBits, { bits: cifra }),
+      cinta: textos.cinta,
+      pie: plantilla(textos.pie, { canal, cartel: "Cartel de bits" }),
     };
   }
 
@@ -139,5 +299,8 @@
     formatearNumero,
     construirCartel,
     puntosPlus,
+    plantilla,
+    mezclarTextos,
+    TEXTOS_POR_DEFECTO,
   });
 })(globalThis);

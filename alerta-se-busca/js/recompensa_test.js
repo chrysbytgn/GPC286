@@ -6,6 +6,7 @@ const {
   formatearNumero,
   normalizarTier,
   puntosPlus,
+  mezclarTextos,
 } = globalThis.SeBusca;
 
 function igual(actual, esperado) {
@@ -60,4 +61,61 @@ Deno.test("puntos Plus por tier; los regalos no suman", () => {
   igual(puntosPlus({ tipo: "renovacion", tier: "3000" }), 6);
   igual(puntosPlus({ tipo: "regalo", tier: "3000", cantidad: 10 }), 0);
   igual(puntosPlus({ tipo: "regalado", tier: "1000" }), 0);
+});
+
+Deno.test("textos personalizados en el cartel", () => {
+  const c = construirCartel(
+    { tipo: "renovacion", usuario: "Pepe", tier: "1000", meses: 12 },
+    {
+      canal: "Lapoblet",
+      textos: {
+        titulo: "WANTED",
+        delitoRenovacion: "{meses} lunas con {canal}",
+        rangos: ["", "", "", "Pistolero"],
+      },
+    },
+  );
+  igual(c.titulo, "WANTED");
+  igual(c.delito, "12 lunas con Lapoblet");
+  igual(c.rango, "Pistolero");
+  igual(c.subtitulo, "VIVO O EN DIRECTO");
+  igual(c.pie, "Oficina del sheriff de Lapoblet · Cartel de papel");
+});
+
+Deno.test("los textos vacíos vuelven al original", () => {
+  const t = mezclarTextos({ titulo: "  ", rangos: [""], desconocido: "x" });
+  igual(t.titulo, "SE BUSCA");
+  igual(t.rangos[0], "Forastero");
+  igual("desconocido" in t, false);
+});
+
+Deno.test("cartel Prime propio o como Tier 1", () => {
+  const ev = { tipo: "nuevo", usuario: "Pepe", tier: "1000", prime: true };
+  const propio = construirCartel(ev, { canal: "Lapoblet" });
+  igual(propio.estilo, "papel prime");
+  igual(propio.etiquetaPrime, "PRIME");
+  igual(propio.delito, "Por unirse a la banda de Lapoblet con Prime");
+  igual(propio.pie, "Oficina del sheriff de Lapoblet · Cartel Prime");
+  igual(propio.recompensa, 1000);
+  const t1 = construirCartel(ev, { canal: "Lapoblet", textos: { cartelPrime: "tier1" } });
+  igual(t1.estilo, "papel");
+  igual(t1.etiquetaPrime, "");
+  igual(t1.delito, "Por unirse a la banda de Lapoblet");
+  igual(puntosPlus(ev), 0);
+});
+
+Deno.test("carteles de follow y de bits", () => {
+  const f = construirCartel({ tipo: "follow", usuario: "Nuevo" }, { canal: "Lapoblet" });
+  igual(f.estilo, "papel follow");
+  igual(f.sinRecompensa, true);
+  igual(f.delito, "Acaba de seguir a Lapoblet");
+  const b = construirCartel({ tipo: "bits", usuario: "Pepe", bits: 1500, mensaje: "Cheer1500 ¡yeehaw!" }, { canal: "Lapoblet" });
+  igual(b.estilo, "plata bits");
+  igual(b.recompensa, 15000);
+  igual(b.etiquetaBits, "1.500 BITS");
+  igual(b.rango, "Minero afortunado");
+  igual(b.mensaje, "¡yeehaw!");
+  igual(construirCartel({ tipo: "bits", bits: 100, anonimo: true }, {}).nombre, "Forajido anónimo");
+  igual(construirCartel({ tipo: "bits", usuario: "x", bits: 5000 }, {}).estilo, "oro bits");
+  igual(puntosPlus({ tipo: "bits", bits: 5000 }), 0);
 });

@@ -19,6 +19,7 @@
     let temporizadorVida = null;
     let reintentos = 0;
     let detenido = false;
+    let detectaPrime = false;
 
     const estado = (texto, error) => {
       if (onEstado) onEstado(texto, Boolean(error));
@@ -80,6 +81,56 @@
           }),
         });
       }
+      // Extras opcionales: si falta un permiso, el resto sigue funcionando.
+      // (Twitch pide volver a conectar con el instalador para añadirlos.)
+      const extras = [
+        // Avisos del chat: la única vía para saber si una sub es de Prime.
+        ["channel.chat.notification", "1", { broadcaster_user_id: emisor.id, user_id: emisor.id }],
+        ["channel.follow", "2", { broadcaster_user_id: emisor.id, moderator_user_id: emisor.id }],
+        ["channel.cheer", "1", { broadcaster_user_id: emisor.id }],
+      ];
+      for (const [tipo, version, condition] of extras) {
+        try {
+          await helix("/eventsub/subscriptions", {
+            method: "POST",
+            body: JSON.stringify({
+              type: tipo,
+              version,
+              condition,
+              transport: { method: "websocket", session_id: sessionId },
+            }),
+          });
+          if (tipo === "channel.chat.notification") detectaPrime = true;
+        } catch (e) {
+          console.warn(`[Se busca] Sin ${tipo} (vuelve a conectar con el instalador):`, e.message);
+        }
+      }
+    }
+
+    // --- Prime: el aviso del chat puede llegar antes o después del evento ---
+    const primes = new Map(); // login -> instante del aviso
+    const esperas = new Map(); // login -> resolver
+    function marcarPrime(login) {
+      if (!login) return;
+      const clave = login.toLowerCase();
+      primes.set(clave, Date.now());
+      const r = esperas.get(clave);
+      if (r) r(true);
+    }
+    function esPrime(login, ms) {
+      const clave = (login || "").toLowerCase();
+      const visto = primes.get(clave);
+      if (visto && Date.now() - visto < 60000) return Promise.resolve(true);
+      if (!detectaPrime || !clave) return Promise.resolve(false);
+      return new Promise((resolver) => {
+        const fin = (v) => {
+          esperas.delete(clave);
+          clearTimeout(t);
+          resolver(v);
+        };
+        const t = setTimeout(() => fin(false), ms);
+        esperas.set(clave, fin);
+      });
     }
 
     function vigilarConexion(segundos) {
@@ -108,6 +159,19 @@
           tier: ev.tier,
           meses: ev.cumulative_months || 1,
           mensaje: ev.message && ev.message.text,
+        };
+      }
+      if (tipo === "channel.follow") {
+        return { tipo: "follow", usuario: ev.user_name, login: ev.user_login };
+      }
+      if (tipo === "channel.cheer") {
+        return {
+          tipo: "bits",
+          usuario: ev.is_anonymous ? null : ev.user_name,
+          login: ev.is_anonymous ? null : ev.user_login,
+          anonimo: Boolean(ev.is_anonymous),
+          bits: ev.bits || 1,
+          mensaje: ev.message,
         };
       }
       if (tipo === "channel.subscription.gift") {
@@ -171,8 +235,17 @@
           case "notification": {
             vigilarConexion(30);
             const tipo = carga.subscription && carga.subscription.type;
-            const evento = traducir(tipo, carga.event || {});
+            const ev = carga.event || {};
+            if (tipo === "channel.chat.notification") {
+              const datosSub = ev.notice_type === "sub" ? ev.sub : ev.notice_type === "resub" ? ev.resub : null;
+              if (datosSub && datosSub.is_prime) marcarPrime(ev.chatter_user_login);
+              return;
+            }
+            const evento = traducir(tipo, ev);
             if (!evento) return;
+            if (evento.tier === "1000" && (evento.tipo === "nuevo" || evento.tipo === "renovacion")) {
+              evento.prime = await esPrime(evento.login, 2500);
+            }
             evento.avatar = await obtenerAvatar(evento.login);
             if (onEvento) onEvento(evento);
             break;

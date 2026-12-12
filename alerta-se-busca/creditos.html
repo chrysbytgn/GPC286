@@ -9,7 +9,7 @@
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
     body {
       color: #f1dfb4;
-      font-family: "Special Elite", monospace;
+      font-family: var(--fuente-texto, "Special Elite"), monospace;
       background: #140c05 radial-gradient(ellipse at center, #3d2a17 0%, #1c1209 65%, #0b0703 100%);
     }
     body.transparente { background: transparent; }
@@ -25,31 +25,33 @@
     #rodillo { position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; align-items: center; will-change: transform; }
     .portada { text-align: center; margin-bottom: 120px; }
     .portada .pre { font-size: 30px; letter-spacing: 10px; }
-    .portada h1 { margin: 10px 0; font: 120px/1 "Rye", Georgia, serif; color: #f6dfa4; text-shadow: 0 6px 0 #5a3410, 0 12px 30px rgba(0, 0, 0, 0.6); }
+    .portada h1 { margin: 10px 0; font: 120px/1 var(--fuente-titulo, "Rye"), Georgia, serif; color: #f6dfa4; text-shadow: 0 6px 0 #5a3410, 0 12px 30px rgba(0, 0, 0, 0.6); }
     .portada .fecha { font-size: 28px; opacity: 0.85; }
 
-    .seccion { margin: 40px 0 30px; font: 46px "Rye", serif; color: #e6b65c; letter-spacing: 3px; }
+    .seccion { margin: 40px 0 30px; font: 46px var(--fuente-titulo, "Rye"), serif; color: #e6b65c; letter-spacing: 3px; }
     .ficha { display: grid; grid-template-columns: 170px 620px; gap: 34px; align-items: center; margin: 22px 0; }
     .foto { width: 170px; height: 170px; padding: 8px; box-sizing: border-box; }
     .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .t1 .foto { background: #e2c68c; box-shadow: 0 0 0 4px #3a2410; }
     .t1 .foto img { filter: sepia(0.9) contrast(1.15); }
+    .prime .foto { background: #c9a7ff; box-shadow: 0 0 0 4px #4b1f8a; }
+    .prime .foto img { filter: sepia(0.5) hue-rotate(215deg) saturate(1.2); }
     .t2 .foto { background: linear-gradient(135deg, #7d848b, #f8fafb, #959ca3); box-shadow: 0 0 0 3px #22282e; }
     .t2 .foto img { filter: grayscale(1) contrast(1.2); }
     .t3 .foto { background: linear-gradient(135deg, #8a5d10, #fff3bf, #b9861f); box-shadow: 0 0 0 3px #3d2603, 0 0 30px rgba(255, 210, 80, 0.7); }
     .t3 .foto img { filter: sepia(0.5) saturate(1.5); }
-    .nombre { font: 54px/1.05 "Rye", serif; color: #fff1cf; overflow-wrap: anywhere; }
+    .nombre { font: 54px/1.05 var(--fuente-titulo, "Rye"), serif; color: #fff1cf; overflow-wrap: anywhere; }
     .t2 .nombre { color: #e9edf0; }
     .t3 .nombre { color: #ffd95a; }
     .delito { font-size: 26px; margin-top: 6px; }
-    .premio { font: 34px "Rye", serif; color: #e6b65c; margin-top: 6px; }
+    .premio { font: 34px var(--fuente-titulo, "Rye"), serif; color: #e6b65c; margin-top: 6px; }
     .premio .estrellas { color: #ffd54a; font-size: 28px; margin-left: 10px; white-space: nowrap; }
 
     .final { text-align: center; margin-top: 120px; }
-    .final .total { font: 40px "Rye", serif; color: #e6b65c; }
-    .final .cifra { font: 110px/1.1 "Rye", serif; color: #f6dfa4; text-shadow: 0 6px 0 #5a3410; }
+    .final .total { font: 40px var(--fuente-titulo, "Rye"), serif; color: #e6b65c; }
+    .final .cifra { font: 110px/1.1 var(--fuente-titulo, "Rye"), serif; color: #f6dfa4; text-shadow: 0 6px 0 #5a3410; }
     .final .plus { font-size: 30px; margin-top: 10px; }
-    .final .gracias { font: 64px "Rye", serif; margin-top: 90px; }
+    .final .gracias { font: 64px var(--fuente-titulo, "Rye"), serif; margin-top: 90px; }
     .final .firma { font-size: 28px; margin-top: 10px; letter-spacing: 6px; }
     .cifra-moneda { display: inline-flex; align-items: center; gap: 0.2em; vertical-align: middle; }
     .moneda img { height: 0.9em; width: auto; display: block; }
@@ -62,6 +64,7 @@
 
   <script src="js/recompensa.js"></script>
   <script src="js/moneda.js"></script>
+  <script src="js/textos.js"></script>
   <script src="js/historial.js"></script>
   <script src="js/twitch.js"></script>
   <script>
@@ -98,6 +101,8 @@
         { tipo: "nuevo", usuario: "Polvo_del_Camino", tier: 1, meses: 1, recompensa: 1000, puntosPlus: 1 },
         { tipo: "renovacion", usuario: "ElForastero", tier: 1, meses: 8, recompensa: 8000, puntosPlus: 1 },
         { tipo: "regalo", usuario: "Generoso_Joe", tier: 1, cantidad: 5, recompensa: 5000, puntosPlus: 0 },
+        { tipo: "nuevo", usuario: "Corona_Morada", tier: 1, prime: true, meses: 1, recompensa: 1000, puntosPlus: 0 },
+        { tipo: "bits", usuario: "Pistolero_Bits", tier: 2, cantidad: 1500, recompensa: 15000, puntosPlus: 0 },
       ].map((r, i) => ({ ...r, id: "d" + i, moneda: "propia", fecha: new Date().toISOString() }));
     }
 
@@ -116,23 +121,28 @@
     }
 
     function ficha(r, padre) {
-      const f = el("div", `ficha t${r.tier}`, null, padre);
+      const f = el("div", `ficha t${r.tier}${r.prime ? " prime" : ""}`, null, padre);
       const foto = el("div", "foto", null, f);
       const img = el("img", null, null, foto);
       img.src = r.avatar || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
       const txt = el("div", null, null, f);
       el("div", "nombre", r.usuario, txt);
-      const delito = r.tipo === "regalo"
+      const delito = r.tipo === "bits"
+        ? `Disparó ${SeBusca.formatearNumero(r.cantidad)} bits en el saloon`
+        : r.tipo === "regalo"
         ? `Por regalar ${r.cantidad} ${r.cantidad === 1 ? "suscripción" : "suscripciones"}`
         : r.tipo === "regalado" ? "Capturado con una sub de regalo"
-        : r.meses > 1 ? `Tier ${r.tier} · ${r.meses} meses en la banda` : `Tier ${r.tier} · se une a la banda`;
+        : r.meses > 1 ? `${r.prime ? "Prime" : `Tier ${r.tier}`} · ${r.meses} meses en la banda` : `${r.prime ? "Prime" : `Tier ${r.tier}`} · se une a la banda`;
       el("div", "delito", delito, txt);
       const premio = el("div", "premio", "Recompensa: ", txt);
       premio.appendChild(cifraDe(r, r.recompensa || 0));
       if (r.objetivoAlcanzado) el("span", "estrellas", "🏆", premio);
       else if (r.puntosPlus > 0) el("span", "estrellas", "★".repeat(Math.min(6, r.puntosPlus)), premio);
     }
+
+    const textos = SeBusca.textos.leer();
+    SeBusca.textos.aplicarFuentes(textos);
 
     async function montar() {
       const desde = config.demo ? new Date(0) : await inicioDelDirecto();
@@ -143,15 +153,17 @@
 
       const portada = el("div", "portada", null, rodillo);
       el("div", "pre", "OFICINA DEL SHERIFF DE LAPOBLET", portada);
-      el("h1", null, "LOS MÁS BUSCADOS", portada);
+      el("h1", null, textos.creditosTitulo, portada);
       el("div", "fecha", new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), portada);
 
       if (!registros.length) {
         el("div", "vacio", "Hoy no se ha capturado a ningún forajido… pero el sheriff seguirá vigilando.", rodillo);
       }
       const titulos = { 3: "CARTELES DE ORO", 2: "CARTELES DE PLATA", 1: "CARTELES DE PAPEL" };
-      const subs = registros.filter((r) => r.tipo !== "regalo");
+      const subs = registros.filter((r) => r.tipo !== "regalo" && r.tipo !== "bits");
       const regalos = registros.filter((r) => r.tipo === "regalo");
+      const bits = registros.filter((r) => r.tipo === "bits")
+        .sort((a, b) => (b.cantidad || 0) - (a.cantidad || 0));
       for (const t of [3, 2, 1]) {
         const grupo = subs.filter((r) => Number(r.tier) === t);
         if (!grupo.length) continue;
@@ -162,16 +174,22 @@
         el("div", "seccion", "BENEFACTORES DE LA BANDA", rodillo);
         regalos.forEach((r) => ficha(r, rodillo));
       }
+      if (bits.length) {
+        el("div", "seccion", "PISTOLEROS DEL SALOON", rodillo);
+        bits.forEach((r) => ficha(r, rodillo));
+      }
 
       if (registros.length) {
         const total = registros.reduce((s, r) => s + (r.recompensa || 0), 0);
         const puntos = registros.reduce((s, r) => s + (r.puntosPlus || 0), 0);
-        const nSubs = registros.reduce((s, r) => s + (r.tipo === "regalo" ? r.cantidad : 1), 0);
+        const nSubs = registros.reduce((s, r) => s + (r.tipo === "regalo" ? r.cantidad : r.tipo === "bits" ? 0 : 1), 0);
+        const nBits = bits.reduce((s, r) => s + (r.cantidad || 0), 0);
         const fin = el("div", "final", null, rodillo);
         el("div", "total", "RECOMPENSA TOTAL DEL DÍA", fin);
         el("div", "cifra", null, fin).appendChild(cifraDe(registros[0], total));
-        el("div", "plus", `${nSubs} ${nSubs === 1 ? "suscripción" : "suscripciones"} · +${puntos} puntos Plus`, fin);
-        el("div", "gracias", "¡Gracias, forajidos!", fin);
+        el("div", "plus", `${nSubs} ${nSubs === 1 ? "suscripción" : "suscripciones"} · +${puntos} puntos Plus` +
+          (nBits ? ` · ${SeBusca.formatearNumero(nBits)} bits` : ""), fin);
+        el("div", "gracias", textos.creditosGracias, fin);
         el("div", "firma", "LAPOBLET", fin);
       } else {
         const fin = el("div", "final", null, rodillo);

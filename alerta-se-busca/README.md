@@ -6,15 +6,20 @@ Alerta para OBS que convierte cada suscripción de Twitch en un cartel del Oeste
 
 | Tier | Cartel | Avatar |
 | --- | --- | --- |
-| Tier 1 (y Prime) | Papel antiguo con bordes rasgados | Sepia |
+| Tier 1 | Papel antiguo con bordes rasgados | Sepia |
+| Prime | Papel antiguo con tinta morada, corona y banda «PRIME» (o el de Tier 1, a elegir) | Sepia morado |
 | Tier 2 | Placa de plata con remaches y brillo | Blanco y negro |
 | Tier 3 | Placa de oro con brillo y destellos | Dorado |
+| Bits | Papel, plata u oro según la cantidad (1.000+ plata, 5.000+ oro), con banda morada de bits | Según el metal |
+| Follow | Aviso pequeño de papel, «FORASTERO», sin recompensa (se puede desactivar) | Sepia |
 
 - **Recompensa** = `base × meses × multiplicador del tier` (×1, ×2, ×5). Con la base por defecto (1.000): 12 meses de Tier 2 = 24.000.
 - **Moneda:** por defecto, los **poblets**, la moneda propia de Lapoblet (una moneda de oro con estrella de sheriff). También puede ser «puntos del canal», «bits» o cualquier símbolo, con tu propio icono y nombre.
 - **Rango** según la antigüedad: Forastero (1), Cuatrero (2+), Forajido (6+), Bandido peligroso (12+), Leyenda del Oeste (24+), Mito de la frontera (36+).
 - **Objetivo Plus:** cada cartel muestra cuántos puntos Plus suma la sub (Tier 1 = 1, Tier 2 = 2, Tier 3 = 6) y una barra hacia la meta (300 o 100). Si la sub suma, salen estrellas; si completa la meta, aparece la cinta «¡OBJETIVO PLUS CONSEGUIDO!» con lluvia de estrellas.
 - **Tamaño:** por defecto el cartel ocupa el 60 % y aparece a la derecha. Se puede cambiar en el instalador.
+- **Sonidos:** uno distinto por tipo de cartel (campana, monedas, disparo, silbido, espuelas o tu propio MP3), cada uno con su volumen.
+- **Panel de ajustes:** cambia títulos, frases, rangos, tipografías y sonidos, y activa o desactiva Prime, follows y bits. Tiene vista previa y un botón para probar el cartel en OBS.
 - **Álbum:** todos los carteles quedan guardados y se pueden consultar por días en un panel de OBS.
 - **Créditos:** al final del directo, una escena con los «más buscados del día», con fotos, tiers y la recompensa total.
 
@@ -47,13 +52,16 @@ Elige **una** de las dos opciones. Las dos usan el mismo asistente de 5 pasos, q
 
 ## Qué te da el asistente
 
-Al final del asistente tienes tres botones de copiar:
+Al final del asistente tienes cuatro botones de copiar:
 
 | Qué | Dónde se pone en OBS |
 | --- | --- |
 | **La alerta** | Fuente «Navegador», 1920 × 1080, en todas las escenas donde la quieras ver. |
 | **Los créditos** | Fuente «Navegador» en una escena «Créditos», con «Actualizar el navegador cuando la escena se active» marcado. |
-| **El álbum** | Menú **Ver → Paneles → Paneles de navegador personalizados**. |
+| **El álbum** | Menú **Paneles → Paneles de navegador personalizados** (en OBS antiguos: **Ver → Paneles**). |
+| **Los ajustes** | Igual que el álbum, en otra fila del mismo menú. Ábrelo siempre desde OBS: en Chrome los cambios no llegan a la alerta. |
+
+> **¿Ya la tenías instalada?** Prime, follows y bits necesitan permisos nuevos de Twitch. Abre el instalador, repite el **paso 3 (Conectar)** y vuelve a pegar las direcciones de la alerta y de los créditos en OBS. Sin eso, la alerta sigue funcionando con las subs, pero sin esos extras.
 
 La dirección de la alerta y la de los créditos llevan el permiso de Twitch: **trátalas como una contraseña** y no las enseñes en directo.
 
@@ -63,8 +71,34 @@ La dirección de la alerta y la de los créditos llevan el permiso de Twitch: **
 - En el álbum: **Exportar copia** descarga un archivo con todo y lo puedes guardar en tu Drive; **Importar copia** lo recupera en otro PC.
 - Los créditos muestran las subs del directo en curso (desde que empezó el stream). Si no estás en directo, las de las últimas 12 horas.
 
+## Cambiar textos, letras y sonidos
+
+1. Abre el panel **Ajustes** en OBS.
+2. Cambia lo que quieras: se guarda solo. Un campo vacío vuelve al texto original.
+3. Pulsa un ejemplo (Sub nueva, Prime, Bits, Follow…) para verlo en la vista previa.
+4. Pulsa **📺 Probar este cartel en OBS** para verlo en tu escena real. Las pruebas no se guardan en el álbum.
+5. ¿Te has liado? **Restaurar textos originales** (pulsa dos veces) lo deja todo como al principio.
+
+En las frases puedes usar `{canal}`, `{meses}`, `{cantidad}`, `{subs}` y `{bits}`; se cambian solos por el dato real.
+
+## Prueba en directo real (lista para Lapoblet)
+
+Antes del primer directo con la alerta, haz esta prueba de 10 minutos. Marca cada punto:
+
+1. ☐ En OBS, añade `&depurar=1` al final de la dirección de la alerta. Abajo a la izquierda debe poner **«Escuchando suscripciones de Lapoblet»**. Si sale un error en rojo, mira «Problemas frecuentes».
+2. ☐ En el panel **Ajustes**, pulsa **📺 Probar este cartel en OBS** con cada ejemplo. Deben salir en la escena y sonar (si no suena, mira el punto 8).
+3. ☐ Empieza un directo (puede ser en privado o con poco aviso).
+4. ☐ **Follow:** pide a alguien de confianza que te siga. Debe salir el cartel pequeño «FORASTERO».
+5. ☐ **Bits:** que alguien mande unos pocos bits (o pon «Bits mínimos» en 1). Debe salir el cartel de bits.
+6. ☐ **Sub o regalo:** regala tú una sub a un amigo desde otra cuenta, o espera la primera sub. Debe salir el cartel con su foto. Si es de Prime, el cartel morado.
+7. ☐ **Renovación:** cuando alguien comparta su renovación en el chat, debe salir con sus meses y su mensaje.
+8. ☐ **Sonido:** en las propiedades de la fuente, marca **«Controlar audio mediante OBS»** y ajusta su volumen en el mezclador.
+9. ☐ **Álbum y créditos:** abre el panel Álbum (deben estar los carteles de la prueba) y pasa a la escena Créditos.
+10. ☐ Quita `&depurar=1` de la dirección. ¡Lista para el directo!
+
 ## Probar sin directo
 
+- `ajustes.html`: vista previa de todos los carteles con tus textos, letras y sonidos.
 - `prueba.html`: lanza carteles de cualquier tier, meses, regalo o meta Plus, y prueba el tamaño, la posición y la moneda.
 - `album.html?demo=1` y `creditos.html?demo=1`: el álbum y los créditos con datos de ejemplo.
 
@@ -84,8 +118,8 @@ El asistente las rellena; aquí están por si quieres retocarlas a mano. Van tra
 | `objetivo` | `300` | Meta de puntos Plus. `0` oculta la barra. |
 | `regalos` | `agrupado` | `agrupado`: un cartel para quien regala. `individual`: uno por cada sub regalada. |
 | `album` | `1` | `0` para no guardar carteles en el álbum. |
-| `sonido` | — | Dirección de un audio que suena al aparecer el cartel. |
-| `volumen` | `0.6` | Volumen del sonido, de 0 a 1. |
+| `sonido` | — | Dirección de un audio para **todos** los carteles. Sustituye a los sonidos del panel de ajustes. |
+| `volumen` | `0.6` | Volumen de ese audio, de 0 a 1. |
 | `depurar` | `0` | `1` muestra el estado de la conexión en una esquina. |
 
 Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` para que se repitan y `fondo=transparente`.
@@ -96,6 +130,9 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 - **«Token no válido o caducado»:** abre el instalador, repite el paso 3 y pega la nueva dirección en OBS.
 - **«El token es de X, pero el canal es Y»:** repite el paso 3 iniciando sesión como Lapoblet.
 - **Las renovaciones no salen todas:** Twitch solo avisa de una renovación cuando el suscriptor la comparte en el chat.
+- **No salen Prime, follows o bits:** repite el paso 3 del instalador para dar los permisos nuevos y vuelve a pegar la dirección en OBS. Mira también que estén activados en el panel de ajustes.
+- **No suena:** marca «Controlar audio mediante OBS» en la fuente de la alerta y sube su volumen en el mezclador. Mira que el sonido no esté en «Sin sonido» en los ajustes.
+- **Cambio algo en Ajustes y la alerta no se entera:** abre el panel desde OBS, no desde Chrome.
 - **Letras distintas:** la alerta usa Google Fonts (Rye y Special Elite), así que OBS necesita internet.
 
 ## Archivos
@@ -106,6 +143,7 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `index.html` | La alerta (fuente de OBS). |
 | `creditos.html` | Créditos de final de directo (fuente de OBS). |
 | `album.html` | Álbum de carteles (panel de OBS). |
+| `ajustes.html` | Panel de ajustes: textos, letras, sonidos y tipos de cartel (panel de OBS). |
 | `prueba.html` | Panel de pruebas. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
-| `js/` | Lógica: recompensa, moneda, Twitch (EventSub y Helix), historial y dibujo del cartel. |
+| `js/` | Lógica: recompensa, moneda, textos, sonidos, Twitch (EventSub y Helix), historial y dibujo del cartel. |

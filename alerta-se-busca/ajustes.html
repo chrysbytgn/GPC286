@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ajustes de los carteles · Se busca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #2b1d0e; background: #2a1c10 radial-gradient(ellipse at top, #4d3520, #1d130a 70%) fixed; }
+    header { padding: 14px 18px 4px; color: #f3e2bd; text-align: center; }
+    header h1 { margin: 0; font: 30px/1.1 "Rye", Georgia, serif; }
+    header p { margin: 4px 0 0; opacity: 0.8; font-size: 13px; }
+    .marco { display: grid; grid-template-columns: minmax(320px, 460px) 1fr; gap: 16px; padding: 14px; }
+    @media (max-width: 820px) { .marco { grid-template-columns: 1fr; } .vista { order: -1; } }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    fieldset { margin: 0; padding: 12px 14px 14px; border: 0; border-radius: 12px; background: #f4e6c4 linear-gradient(180deg, #f8edd2, #ead39f); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+    legend { float: left; width: 100%; margin-bottom: 6px; font: 19px "Rye", Georgia, serif; }
+    label { display: block; margin: 8px 0 3px; font-weight: 700; font-size: 13px; }
+    small { display: block; color: #6d4a1c; font-size: 12px; }
+    input, select { width: 100%; padding: 8px 10px; font: inherit; color: #2b1d0e; background: #fffaf0; border: 2px solid #c9a46a; border-radius: 8px; }
+    input::placeholder { color: #a8875a; }
+    .doble { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .vista { position: sticky; top: 10px; align-self: start; }
+    .lienzo-caja { position: relative; height: 560px; overflow: hidden; border-radius: 12px; background: linear-gradient(160deg, #304a5e, #8a6a44 60%, #3b2a1a); }
+    .lienzo-caja iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    .botones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; }
+    button { padding: 8px 12px; font: inherit; font-weight: 700; color: #fff; background: #8a5a1c; border: 0; border-radius: 8px; cursor: pointer; }
+    button.secundario { color: #f3e2bd; background: transparent; border: 2px solid #c9a46a; }
+    .sonido { display: grid; grid-template-columns: 74px 1fr 92px 34px; gap: 6px; align-items: center; margin-top: 8px; }
+    .sonido b { font-size: 13px; }
+    .sonido input[type=range] { padding: 0; }
+    .sonido button { padding: 6px 0; }
+    .sonido .archivo { grid-column: 2 / -1; font-size: 12px; }
+    #probar-obs { background: #6b2fc4; }
+    .ayuda { margin-top: 12px; padding: 12px 16px; border-radius: 12px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); font-size: 13px; }
+    .ayuda ol, .ayuda ul { margin: 4px 0 10px; padding-left: 20px; }
+    .estado { margin-top: 8px; text-align: center; color: #9be39b; font-size: 13px; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ajustes de los carteles</h1>
+    <p>Cambia textos, tipografías, sonidos y qué carteles salen. Se guarda solo y la alerta lo usa al momento. Deja un campo vacío para usar el texto original.</p>
+  </header>
+
+  <div class="marco">
+    <form id="formulario" autocomplete="off">
+      <fieldset>
+        <legend>Cabecera</legend>
+        <small>Lo que se lee arriba del cartel, en letras grandes.</small>
+        <label for="titulo">Título</label><input id="titulo" data-campo="titulo">
+        <label for="subtitulo">Subtítulo</label><input id="subtitulo" data-campo="subtitulo">
+        <label for="etiquetaRecompensa">Texto sobre la recompensa</label><input id="etiquetaRecompensa" data-campo="etiquetaRecompensa">
+      </fieldset>
+
+      <fieldset>
+        <legend>Qué carteles salen</legend>
+        <small>Elige qué avisos quieres ver en el directo. Los cambios se aplican al momento, sin tocar OBS.</small>
+        <label for="cartelPrime">Subs con Prime</label>
+        <select id="cartelPrime" data-campo="cartelPrime">
+          <option value="propio">Cartel propio de Prime (tinta morada y corona)</option>
+          <option value="tier1">Usar el cartel de Tier 1</option>
+        </select>
+        <div class="doble">
+          <div><label for="follows">Follows</label>
+            <select id="follows" data-campo="follows"><option value="si">Sí, cartel pequeño</option><option value="no">No mostrar</option></select></div>
+          <div><label for="bits">Bits</label>
+            <select id="bits" data-campo="bits"><option value="si">Sí</option><option value="no">No mostrar</option></select></div>
+        </div>
+        <label for="bitsMinimo">Bits mínimos para que salga el cartel</label>
+        <input id="bitsMinimo" data-campo="bitsMinimo" type="number" min="1" step="1">
+      </fieldset>
+
+      <fieldset>
+        <legend>Sonidos</legend>
+        <small>Un sonido distinto para cada cartel. Pulsa ▶ para escucharlo. «Mi propio sonido» te deja subir un MP3 corto (máx. 1,5 MB).</small>
+        <div id="sonidos"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tipografías</legend>
+        <small>Cambia el tipo de letra. Mira la vista previa para ver cómo queda.</small>
+        <div class="doble">
+          <div><label for="fuenteTitulo">Títulos y nombres</label><select id="fuenteTitulo" data-campo="fuenteTitulo"></select></div>
+          <div><label for="fuenteTexto">Textos pequeños</label><select id="fuenteTexto" data-campo="fuenteTexto"></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Frases del delito</legend>
+        <small>Puedes usar {canal}, {meses}, {cantidad} y {subs}; se cambian solos por el dato real.</small>
+        <label for="delitoNuevo">Sub nueva</label><input id="delitoNuevo" data-campo="delitoNuevo">
+        <label for="delitoRenovacion">Renovación</label><input id="delitoRenovacion" data-campo="delitoRenovacion">
+        <label for="delitoRegalo">Quien regala subs</label><input id="delitoRegalo" data-campo="delitoRegalo">
+        <label for="delitoRegalado">Quien recibe una sub regalada</label><input id="delitoRegalado" data-campo="delitoRegalado">
+      </fieldset>
+
+      <fieldset>
+        <legend>Prime, follows y bits</legend>
+        <small>{bits} = cantidad de bits.</small>
+        <div class="doble">
+          <div><label for="etiquetaPrime">Banda de Prime</label><input id="etiquetaPrime" data-campo="etiquetaPrime"></div>
+          <div><label for="etiquetaBits">Banda de bits</label><input id="etiquetaBits" data-campo="etiquetaBits"></div>
+        </div>
+        <label for="delitoPrime">Frase de una sub con Prime</label><input id="delitoPrime" data-campo="delitoPrime">
+        <label for="delitoBits">Frase de los bits</label><input id="delitoBits" data-campo="delitoBits">
+        <div class="doble">
+          <div><label for="tituloFollow">Título del follow</label><input id="tituloFollow" data-campo="tituloFollow"></div>
+          <div><label for="subtituloFollow">Subtítulo del follow</label><input id="subtituloFollow" data-campo="subtituloFollow"></div>
+        </div>
+        <label for="delitoFollow">Frase del follow</label><input id="delitoFollow" data-campo="delitoFollow">
+      </fieldset>
+
+      <fieldset>
+        <legend>Rangos por antigüedad</legend>
+        <small>El «título de forajido» que recibe cada sub según los meses que lleva.</small>
+        <div class="doble" id="rangos"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Rangos de quien regala</legend>
+        <small>El título de quien regala subs, según cuántas regala de golpe.</small>
+        <div class="doble" id="rangosRegalo"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Rangos por bits</legend>
+        <small>El título de quien manda bits, según la cantidad.</small>
+        <div class="doble" id="rangosBits"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Otros textos</legend>
+        <label for="anonimo">Nombre para regalos anónimos</label><input id="anonimo" data-campo="anonimo">
+        <label for="pie">Pie del cartel</label><small>{canal} = tu canal · {cartel} = «Cartel de oro», etc.</small><input id="pie" data-campo="pie">
+        <label for="cinta">Cinta al completar el objetivo Plus</label><input id="cinta" data-campo="cinta">
+        <label for="creditosTitulo">Título de los créditos</label><input id="creditosTitulo" data-campo="creditosTitulo">
+        <label for="creditosGracias">Despedida de los créditos</label><input id="creditosGracias" data-campo="creditosGracias">
+      </fieldset>
+    </form>
+
+    <div class="vista">
+      <div class="lienzo-caja" id="caja"><iframe id="lienzo" src="index.html?demo=1" title="Vista previa"></iframe></div>
+      <div class="botones">
+        <button data-ejemplo="nuevo">Sub nueva</button>
+        <button data-ejemplo="plata">Tier 2 · 14 meses</button>
+        <button data-ejemplo="oro">Tier 3 · objetivo</button>
+        <button data-ejemplo="regalo">Regalo anónimo</button>
+        <button data-ejemplo="prime">Prime</button>
+        <button data-ejemplo="bits">Bits</button>
+        <button data-ejemplo="follow">Follow</button>
+      </div>
+      <div class="botones">
+        <button id="probar-obs" title="Lanza el cartel de la vista previa en la alerta de OBS (no se guarda en el álbum)">📺 Probar este cartel en OBS</button>
+      </div>
+      <div class="botones">
+        <button class="secundario" id="restaurar">Restaurar textos originales</button>
+      </div>
+      <div class="estado" id="estado"></div>
+      <div class="ayuda">
+        <b>¿Cómo se usa?</b>
+        <ol>
+          <li>Cambia lo que quieras a la izquierda. Se guarda solo.</li>
+          <li>Pulsa un ejemplo para verlo en la vista previa.</li>
+          <li>Pulsa <b>📺 Probar este cartel en OBS</b> para verlo en tu escena de verdad.</li>
+        </ol>
+        <b>¿Algo no va?</b>
+        <ul>
+          <li><b>No llega a OBS:</b> abre este panel <i>dentro</i> de OBS (menú Paneles → Paneles de navegador personalizados) con la dirección que te dio el instalador. Abierto en Chrome no comparte los ajustes con OBS.</li>
+          <li><b>No suena:</b> en la fuente de la alerta, marca «Controlar audio mediante OBS» y sube su volumen en el mezclador.</li>
+          <li><b>La he liado:</b> pulsa «Restaurar textos originales» y todo vuelve a como estaba.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/moneda.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/sonidos.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const { textos: T, TEXTOS_POR_DEFECTO: D } = SeBusca;
+
+    const ETIQUETAS_RANGOS = ["1 mes", "2 a 5 meses", "6 a 11 meses", "12 a 23 meses", "24 a 35 meses", "36 meses o más"];
+    const ETIQUETAS_REGALO = ["1 a 4 subs", "5 a 9 subs", "10 a 49 subs", "50 subs o más"];
+    function crearLista(id, etiquetas) {
+      etiquetas.forEach((et, i) => {
+        const d = document.createElement("div");
+        const l = document.createElement("label");
+        l.textContent = et;
+        const inp = document.createElement("input");
+        inp.dataset.lista = id;
+        inp.dataset.indice = i;
+        d.append(l, inp);
+        $(id).appendChild(d);
+      });
+    }
+    crearLista("rangos", ETIQUETAS_RANGOS);
+    crearLista("rangosRegalo", ETIQUETAS_REGALO);
+    crearLista("rangosBits", ["1 a 99 bits", "100 a 999 bits", "1.000 a 4.999 bits", "5.000 a 9.999 bits", "10.000 bits o más"]);
+
+    // ----- Sonidos -----
+    const S = SeBusca.sonidos;
+    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits" };
+    S.CLAVES.forEach((k) => {
+      const fila = document.createElement("div");
+      fila.className = "sonido";
+      const et = document.createElement("b");
+      et.textContent = NOMBRES_SONIDO[k];
+      const sel = document.createElement("select");
+      sel.dataset.campo = "sonido" + k;
+      sel.setAttribute("aria-label", `Sonido ${NOMBRES_SONIDO[k]}`);
+      Object.entries(S.SONIDOS).forEach(([v, t]) => sel.appendChild(new Option(t, v)));
+      const vol = document.createElement("input");
+      vol.type = "range"; vol.min = 0; vol.max = 100; vol.step = 5;
+      vol.dataset.campo = "volumen" + k;
+      vol.setAttribute("aria-label", `Volumen ${NOMBRES_SONIDO[k]}`);
+      const play = document.createElement("button");
+      play.type = "button"; play.textContent = "▶"; play.title = "Escuchar";
+      play.onclick = () => S.reproducir(sel.value, vol.value / 100, k);
+      const archivo = document.createElement("input");
+      archivo.type = "file"; archivo.accept = "audio/*"; archivo.className = "archivo";
+      archivo.hidden = sel.value !== "propio";
+      sel.addEventListener("change", () => { archivo.hidden = sel.value !== "propio"; });
+      archivo.addEventListener("change", () => {
+        const f = archivo.files[0];
+        if (!f) return;
+        if (f.size > 1.5 * 1024 * 1024) { $("estado").textContent = "✘ El sonido pesa demasiado (máx. 1,5 MB)."; return; }
+        const lector = new FileReader();
+        lector.onload = () => {
+          try {
+            S.guardarArchivo(k, lector.result);
+            $("estado").textContent = `✔ Sonido propio guardado para ${NOMBRES_SONIDO[k]}.`;
+            S.reproducir("propio", vol.value / 100, k);
+          } catch (_e) {
+            $("estado").textContent = "✘ No cabe: prueba con un sonido más corto.";
+          }
+        };
+        lector.readAsDataURL(f);
+      });
+      fila.append(et, sel, vol, play, archivo);
+      $("sonidos").appendChild(fila);
+    });
+
+    function opciones(sel, lista) {
+      lista.forEach((f) => { const o = new Option(f, f); o.style.fontFamily = f; sel.appendChild(o); });
+    }
+    opciones($("fuenteTitulo"), T.FUENTES_TITULO);
+    opciones($("fuenteTexto"), T.FUENTES_TEXTO);
+    [...T.FUENTES_TITULO, ...T.FUENTES_TEXTO].forEach((f) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(f).replace(/%20/g, "+") + "&display=swap";
+      document.head.appendChild(l);
+    });
+
+    function rellenar() {
+      const g = T.leerGuardados();
+      document.querySelectorAll("[data-campo]").forEach((el) => {
+        const k = el.dataset.campo;
+        if (el.tagName === "SELECT" || el.type === "range" || el.type === "number") el.value = g[k] || D[k];
+        else { el.value = g[k] || ""; el.placeholder = D[k]; }
+        if (el.classList && el.parentElement.classList.contains("sonido")) {
+          const archivo = el.parentElement.querySelector(".archivo");
+          if (archivo && el.tagName === "SELECT") archivo.hidden = el.value !== "propio";
+        }
+      });
+      document.querySelectorAll("[data-lista]").forEach((el) => {
+        const lista = g[el.dataset.lista] || [];
+        el.value = lista[el.dataset.indice] || "";
+        el.placeholder = D[el.dataset.lista][el.dataset.indice];
+      });
+    }
+
+    function recoger() {
+      const t = {};
+      document.querySelectorAll("[data-campo]").forEach((el) => {
+        const v = el.value.trim();
+        if (v && v !== D[el.dataset.campo]) t[el.dataset.campo] = v;
+      });
+      for (const lista of ["rangos", "rangosRegalo", "rangosBits"]) {
+        const vals = [...document.querySelectorAll(`[data-lista="${lista}"]`)].map((el) => el.value.trim());
+        if (vals.some(Boolean)) t[lista] = vals;
+      }
+      return t;
+    }
+
+    // ----- Vista previa -----
+    function escalar() {
+      const c = $("caja");
+      const e = Math.min(c.clientWidth / 1920, c.clientHeight / 1080) * 1.6;
+      $("lienzo").style.transform = `scale(${e})`;
+      $("lienzo").style.left = `${(c.clientWidth - 1920 * e) / 2}px`;
+      $("lienzo").style.top = `${(c.clientHeight - 1080 * e) / 2}px`;
+    }
+    addEventListener("resize", escalar);
+    escalar();
+
+    const EJEMPLOS = {
+      nuevo: { tipo: "nuevo", tier: "1000", usuario: "Polvo_del_Camino", plus: { suma: 1, antes: 120, despues: 121, objetivo: 300 } },
+      plata: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Sheriff_Plateado", plus: { suma: 2, antes: 240, despues: 242, objetivo: 300 } },
+      oro: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "BandidoDeOro", plus: { suma: 6, antes: 296, despues: 302, objetivo: 300, alcanzado: true } },
+      regalo: { tipo: "regalo", tier: "1000", cantidad: 20, anonimo: true, plus: { suma: 0, antes: 302, despues: 302, objetivo: 300 } },
+      prime: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
+      bits: { tipo: "bits", bits: 1500, usuario: "Pistolero_Bits", mensaje: "¡Yeehaw, sheriff!" },
+      follow: { tipo: "follow", usuario: "Recien_Llegado" },
+    };
+    let ultimo = "plata";
+    function mostrar(nombre) {
+      ultimo = nombre || ultimo;
+      const w = $("lienzo").contentWindow;
+      w.postMessage({ origen: "se-busca-prueba", limpiar: true, escala: 1, posicion: "centro", textos: recoger() }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 60, escala: 1, posicion: "centro", textos: recoger(), evento: { ...EJEMPLOS[ultimo] } }, "*");
+    }
+    $("lienzo").addEventListener("load", () => mostrar());
+
+    // ----- Probar en OBS: la alerta escucha este aviso en el mismo equipo -----
+    $("probar-obs").addEventListener("click", () => {
+      const evento = { ...EJEMPLOS[ultimo] };
+      delete evento.plus;
+      localStorage.setItem("seBusca.prueba", JSON.stringify({ evento, t: Date.now() }));
+      $("estado").textContent = "✔ Enviado a OBS. Si no aparece, abre este panel desde OBS (Paneles → Paneles de navegador personalizados).";
+    });
+    document.querySelectorAll("[data-ejemplo]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.ejemplo)));
+
+    // ----- Guardado automático -----
+    let temporizador = null;
+    $("formulario").addEventListener("input", () => {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        T.guardar(recoger());
+        $("estado").textContent = "✔ Guardado. La alerta ya usa los textos nuevos.";
+        mostrar();
+      }, 400);
+    });
+    // Doble pulsación en vez de confirm(): los docks de OBS no muestran diálogos.
+    let confirmando = null;
+    $("restaurar").addEventListener("click", () => {
+      if (!confirmando) {
+        $("restaurar").textContent = "¿Seguro? Pulsa otra vez para restaurar";
+        confirmando = setTimeout(() => { confirmando = null; $("restaurar").textContent = "Restaurar textos originales"; }, 4000);
+        return;
+      }
+      clearTimeout(confirmando); confirmando = null;
+      $("restaurar").textContent = "Restaurar textos originales";
+      T.restaurar();
+      rellenar();
+      $("estado").textContent = "✔ Textos originales restaurados.";
+      mostrar();
+    });
+    rellenar();
+  </script>
+</body>
+</html>

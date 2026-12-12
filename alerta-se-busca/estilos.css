@@ -83,6 +83,8 @@ html, body {
   letter-spacing: 2px;
 }
 
+.titulo.largo { font-size: 56px; }
+
 .subtitulo {
   margin-top: 6px;
   font-family: var(--fuente-texto);
@@ -210,6 +212,58 @@ html, body {
 .papel .marco img { filter: sepia(0.9) contrast(1.15) brightness(0.95); }
 .papel .recompensa { color: #5a1a0a; }
 .papel.entrando .cuerpo { animation: balanceo 4.5s ease-in-out 1.2s infinite; }
+
+/* --- Prime: papel antiguo con tinta morada -------------------------------- */
+
+.prime .cuerpo {
+  color: #3b1a66;
+  box-shadow: inset 0 0 60px rgba(60, 20, 90, 0.6), inset 0 0 14px rgba(40, 10, 60, 0.8);
+}
+.prime .titulo, .prime .nombre { color: #4b1f8a; }
+.prime .marco { background: #4b1f8a; box-shadow: 0 0 0 3px #e9d3a1, 0 0 0 6px #4b1f8a; }
+.prime .marco img { filter: sepia(0.6) hue-rotate(215deg) saturate(1.2) contrast(1.1); }
+.prime .recompensa { color: #5a1d9c; }
+.prime .plus-barra span { background: linear-gradient(90deg, #4b1f8a, #9146ff); }
+.corona {
+  width: 64px;
+  height: 40px;
+  margin: 0 auto -6px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'><path d='M4 34 L8 10 L20 22 L32 4 L44 22 L56 10 L60 34 Z' fill='%239146ff' stroke='%233b1a66' stroke-width='2.5' stroke-linejoin='round'/><rect x='4' y='33' width='56' height='6' rx='2' fill='%233b1a66'/><circle cx='32' cy='4' r='3.5' fill='%23e9d3a1' stroke='%233b1a66' stroke-width='1.5'/><circle cx='8' cy='10' r='3' fill='%23e9d3a1' stroke='%233b1a66' stroke-width='1.5'/><circle cx='56' cy='10' r='3' fill='%23e9d3a1' stroke='%233b1a66' stroke-width='1.5'/></svg>") center / contain no-repeat;
+}
+.banda-prime {
+  align-self: center;
+  margin: 6px auto 2px;
+  padding: 3px 26px;
+  font: 22px/1.1 var(--fuente-titulo, "Rye", Georgia, serif);
+  letter-spacing: 6px;
+  color: #f6ecff;
+  background: #6b2fc4;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  width: fit-content;
+}
+
+/* --- Follow: aviso pequeño y discreto ------------------------------------- */
+
+.follow { zoom: 0.62; }
+.follow .titulo { font-size: 58px; }
+.follow .delito { margin-bottom: 6px; }
+
+/* --- Bits: banda con la cantidad ------------------------------------------ */
+
+.banda-bits {
+  align-self: center;
+  margin: 2px auto 4px;
+  padding: 3px 22px 3px 44px;
+  width: fit-content;
+  font: 24px/1.1 var(--fuente-titulo, "Rye", Georgia, serif);
+  letter-spacing: 3px;
+  color: #fff;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 L20 9 L12 22 L4 9 Z' fill='%23c9a7ff' stroke='white' stroke-width='1.5'/><path d='M4 9 H20 M12 2 L9 9 L12 22 L15 9 Z' fill='none' stroke='white' stroke-width='1'/></svg>") 12px center / 24px no-repeat,
+    linear-gradient(90deg, #5c16c5, #9146ff);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
 
 /* --- Metal común (plata y oro) ------------------------------------------- */
 

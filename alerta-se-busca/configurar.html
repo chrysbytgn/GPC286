@@ -149,7 +149,7 @@
   <section class="paso" data-paso="3">
     <div class="numero">Paso 3 de 6</div>
     <h2>Conectar con Twitch</h2>
-    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. El permiso solo sirve para <i>ver</i> las suscripciones del canal.</p>
+    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i> suscripciones, follows, bits y los avisos del chat (así sabemos si una sub es de Prime). No puede escribir ni cambiar nada.</p>
     <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
     <div id="resultado-conexion"></div>
     <div class="navegacion">
@@ -166,6 +166,7 @@
     <p>Pulsa un botón para ver cómo quedan los carteles:</p>
     <p>
       <button class="pequeno" data-demo="1">Tier 1 · papel</button>
+      <button class="pequeno" data-demo="5">Prime</button>
       <button class="pequeno" data-demo="2">Tier 2 · plata</button>
       <button class="pequeno" data-demo="3">Tier 3 · oro</button>
       <button class="pequeno" data-demo="4">Regalo de subs</button>
@@ -235,11 +236,21 @@
     <h3>📖 Álbum de forajidos</h3>
     <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-album">📋 Copiar la dirección del álbum</button></p>
     <ol class="lista">
-      <li>En OBS, menú <b>Ver → Paneles → Paneles de navegador personalizados</b>.</li>
+      <li>En OBS, menú <b>Paneles → Paneles de navegador personalizados</b> (en versiones antiguas: <b>Ver → Paneles</b>).</li>
       <li>Nombre: <b>Álbum</b>. URL: pega la dirección. Pulsa <b>Aplicar</b>.</li>
       <li>Se abre un panel con todos los carteles guardados, por días. Puedes dejarlo acoplado en OBS.</li>
     </ol>
     <p class="nota">El álbum se guarda dentro de OBS, en este ordenador. Desde el propio álbum puedes <b>Exportar copia</b> para guardarla en tu Drive.</p>
+
+    <h3>⚙️ Ajustes de los carteles</h3>
+    <p>Un panel sencillo para cambiar <b>títulos, frases, letras, sonidos</b> y elegir si salen los carteles de <b>Prime, follows y bits</b>. Tiene vista previa y un botón para <b>probar el cartel en OBS</b>.</p>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-ajustes">📋 Copiar la dirección de los ajustes</button></p>
+    <ol class="lista">
+      <li>Igual que el álbum: menú <b>Paneles → Paneles de navegador personalizados</b>.</li>
+      <li>Añade otra fila. Nombre: <b>Ajustes</b>. URL: pega la dirección. Pulsa <b>Aplicar</b>.</li>
+      <li>Cambia lo que quieras: se guarda solo y la alerta lo usa al momento.</li>
+    </ol>
+    <p class="nota">💡 Ábrelo siempre <b>desde OBS</b>: si lo abres en Chrome, los cambios se quedan en Chrome y la alerta no los ve.</p>
 
     <p class="error">🔒 Trata esa dirección como una contraseña: no la enseñes en directo ni se la pases a nadie.</p>
     <p class="ok" id="actualizar-web">🔄 <b>Actualizaciones automáticas.</b> Cuando haya una versión nueva, OBS la cargará sola; no tienes que reinstalar nada. Para verla al momento: clic derecho en la fuente → <b>Propiedades</b> → <b>Actualizar la caché de la página actual</b>.</p>
@@ -320,7 +331,8 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const PASOS = 6;
-  const ALCANCE = "channel:read:subscriptions";
+  // Ver subs, avisos del chat (para distinguir Prime), follows y bits. Solo lectura.
+  const ALCANCE = "channel:read:subscriptions user:read:chat moderator:read:followers bits:read";
   const esArchivo = location.protocol === "file:";
   const aqui = location.origin + location.pathname;
   const guardado = (k, v) => (v === undefined ? localStorage.getItem("seBusca." + k) || "" : localStorage.setItem("seBusca." + k, v));
@@ -491,6 +503,7 @@
     2: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Sheriff_Plateado" },
     3: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "BandidoDeOro" },
     4: { tipo: "regalo", tier: "1000", cantidad: 5, usuario: "Generoso_Joe" },
+    5: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
   };
   document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", async () => {
     const ev = { ...DEMOS[b.dataset.demo] };
@@ -614,6 +627,7 @@
   $("copiar-creditos").addEventListener("click", () =>
     copiar(`${baseAlerta()}creditos.html#${credenciales()}`, $("copiar-creditos")));
   $("copiar-album").addEventListener("click", () => copiar(`${baseAlerta()}album.html`, $("copiar-album")));
+  $("copiar-ajustes").addEventListener("click", () => copiar(`${baseAlerta()}ajustes.html`, $("copiar-ajustes")));
 
   ir(pasoInicial);
   if ($("token").value) verificarToken();

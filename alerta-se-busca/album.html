@@ -41,6 +41,8 @@
     .mini .se { font: 18px "Rye", serif; }
     .mini img { width: 96px; height: 96px; object-fit: cover; margin: 6px auto; display: block; border: 4px solid rgba(0, 0, 0, 0.6); background: #d9c49a; }
     .mini.t1 img { filter: sepia(0.9) contrast(1.1); }
+    .mini.prime { color: #3b1a66; box-shadow: inset 0 0 22px rgba(60, 20, 90, 0.55), 0 8px 16px rgba(0, 0, 0, 0.5); }
+    .mini.prime .se, .mini.prime .nombre { color: #4b1f8a; }
     .mini.t2 img { filter: grayscale(1) contrast(1.2); }
     .mini.t3 img { filter: sepia(0.5) saturate(1.5); }
     .mini .nombre { font: 16px "Rye", serif; overflow-wrap: anywhere; }
@@ -69,6 +71,8 @@
     <select id="filtro-tier">
       <option value="">Todos los tiers</option>
       <option value="1">Tier 1 · papel</option>
+      <option value="prime">Prime</option>
+      <option value="bits">Bits</option>
       <option value="2">Tier 2 · plata</option>
       <option value="3">Tier 3 · oro</option>
     </select>
@@ -76,6 +80,7 @@
   </div>
 
   <div class="resumen" id="resumen"></div>
+  <div class="resumen" id="aviso-album" role="status"></div>
   <div id="contenido"></div>
 
   <div class="barra" style="margin-top:24px">
@@ -108,6 +113,8 @@
           tipo: regalo ? "regalo" : meses > 1 ? "renovacion" : "nuevo", usuario: n, tier, meses,
           cantidad: regalo ? 5 : 1, recompensa: 1000 * (regalo ? 5 : meses) * [1, 1, 2, 5][tier],
           puntosPlus: regalo ? 0 : [0, 1, 2, 6][tier], objetivoAlcanzado: i === 2,
+          ...(n === "LaDiligencia" ? { tipo: "bits", tier: 2, cantidad: 1500, recompensa: 15000, puntosPlus: 0 } : {}),
+          ...(n === "Cuatrero77" ? { prime: true, puntosPlus: 0, recompensa: 5000 } : {}),
         };
       });
     }
@@ -132,7 +139,7 @@
 
     function tarjeta(r) {
       const el = document.createElement("div");
-      el.className = `mini t${r.tier}`;
+      el.className = `mini t${r.tier}${r.prime ? " prime" : ""}`;
       const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; el.appendChild(e); return e; };
       if (!demo) {
         const q = add("button", "quitar", "✕");
@@ -146,10 +153,12 @@
       img.src = r.avatar || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
       add("div", "nombre", r.usuario);
-      const detalle = r.tipo === "regalo"
+      const detalle = r.tipo === "bits"
+        ? `${SeBusca.formatearNumero(r.cantidad)} bits`
+        : r.tipo === "regalo"
         ? `Regaló ${r.cantidad} ${r.cantidad === 1 ? "sub" : "subs"} · Tier ${r.tier}`
         : r.tipo === "regalado" ? `Sub regalada · Tier ${r.tier}`
-        : `Tier ${r.tier} · ${r.meses} ${r.meses === 1 ? "mes" : "meses"}`;
+        : `${r.prime ? "Prime" : `Tier ${r.tier}`} · ${r.meses} ${r.meses === 1 ? "mes" : "meses"}`;
       add("div", "detalle", detalle);
       add("div", "premio").appendChild(cifraDe(r, r.recompensa || 0));
       add("div", "hora", new Date(r.fecha).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }));
@@ -163,7 +172,7 @@
       const texto = $("buscar").value.trim().toLowerCase();
       const filtrados = lista()
         .filter((r) => !dia || claveDia(r.fecha) === dia)
-        .filter((r) => !tier || String(r.tier) === tier)
+        .filter((r) => !tier || (tier === "prime" ? r.prime : tier === "bits" ? r.tipo === "bits" : String(r.tier) === tier && r.tipo !== "bits" && !(tier === "1" && r.prime)))
         .filter((r) => !texto || String(r.usuario).toLowerCase().includes(texto))
         .sort((a, b) => b.fecha.localeCompare(a.fecha));
 
@@ -217,15 +226,25 @@
       if (!archivo) return;
       try {
         const n = historial.importar(JSON.parse(await archivo.text()));
-        alert(`Importados ${n} carteles nuevos.`);
+        $("aviso-album").textContent = `✔ Importados ${n} carteles nuevos.`;
       } catch (_e) {
-        alert("Ese archivo no es una copia válida del álbum.");
+        $("aviso-album").textContent = "✘ Ese archivo no es una copia válida del álbum.";
       }
       pintar();
     };
+    // Doble pulsación en vez de confirm(): los docks de OBS no muestran diálogos.
+    let confirmarBorrado = null;
+    const textoBorrar = $("borrar").textContent;
     $("borrar").onclick = () => {
       if (demo) return;
-      if (confirm("¿Vaciar todo el álbum? Exporta una copia antes si la quieres guardar.")) { historial.borrar(); pintar(); }
+      if (!confirmarBorrado) {
+        $("borrar").textContent = "¿Seguro? Pulsa otra vez (exporta antes una copia)";
+        confirmarBorrado = setTimeout(() => { confirmarBorrado = null; $("borrar").textContent = textoBorrar; }, 4000);
+        return;
+      }
+      clearTimeout(confirmarBorrado); confirmarBorrado = null;
+      $("borrar").textContent = textoBorrar;
+      historial.borrar(); pintar();
     };
     pintar();
   </script>

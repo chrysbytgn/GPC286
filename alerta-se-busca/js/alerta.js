@@ -42,6 +42,13 @@
   const escenario = document.getElementById("escenario");
   const estadoEl = document.getElementById("estado");
   let nombreCanal = "Lapoblet";
+  // Textos y tipografías del panel de ajustes (se actualizan en caliente).
+  let textos = global.SeBusca.textos.leerGuardados();
+  global.SeBusca.textos.aplicarFuentes();
+  global.SeBusca.textos.alCambiar(() => {
+    textos = global.SeBusca.textos.leerGuardados();
+    global.SeBusca.textos.aplicarFuentes();
+  });
   let puntosActuales = null;
   let ultimoEvento = 0;
 
@@ -56,6 +63,7 @@
   aplicarDisposicion();
   const cola = [];
   let mostrando = false;
+  let cartelActual = null; // permite quitar el cartel en pantalla (pruebas)
 
   function mostrarEstado(texto, error) {
     if (!estadoEl) return;
@@ -108,15 +116,21 @@
     cartel.appendChild(crearElemento("div", "clavo"));
 
     const cuerpo = crearElemento("div", "cuerpo");
-    if (datos.estilo === "papel") cuerpo.style.clipPath = bordeRasgado();
+    if (datos.estilo.startsWith("papel")) cuerpo.style.clipPath = bordeRasgado();
     else {
       for (const pos of ["si", "sd", "ii", "id"]) {
         cuerpo.appendChild(crearElemento("span", `remache ${pos}`));
       }
     }
 
-    cuerpo.appendChild(crearElemento("div", "titulo", "SE BUSCA"));
-    cuerpo.appendChild(crearElemento("div", "subtitulo", "VIVO O EN DIRECTO"));
+    if (datos.etiquetaPrime) cuerpo.appendChild(crearElemento("div", "corona"));
+    const titulo = crearElemento("div", "titulo", datos.titulo);
+    if (datos.titulo.length > 9) titulo.classList.add("largo");
+    cuerpo.appendChild(titulo);
+    cuerpo.appendChild(crearElemento("div", "subtitulo", datos.subtitulo));
+    if (datos.etiquetaPrime) {
+      cuerpo.appendChild(crearElemento("div", "banda-prime", datos.etiquetaPrime));
+    }
 
     const marco = crearElemento("div", "marco");
     const img = document.createElement("img");
@@ -134,23 +148,28 @@
     if (datos.nombre.length > 14) nombre.classList.add("largo");
     if (datos.nombre.length > 20) nombre.classList.add("muy-largo");
     cuerpo.appendChild(nombre);
-    cuerpo.appendChild(crearElemento("div", "rango", `— ${datos.rango} —`));
+    if (datos.etiquetaBits) {
+      cuerpo.appendChild(crearElemento("div", "banda-bits", datos.etiquetaBits));
+    }
+    if (datos.rango) cuerpo.appendChild(crearElemento("div", "rango", `— ${datos.rango} —`));
     cuerpo.appendChild(crearElemento("div", "delito", datos.delito));
     if (datos.mensaje) {
       cuerpo.appendChild(crearElemento("div", "mensaje", `«${datos.mensaje}»`));
     }
 
-    cuerpo.appendChild(crearElemento("div", "etiqueta-recompensa", "RECOMPENSA"));
-    const recompensa = crearElemento("div", "recompensa");
-    const { el: elCifra, numero: cifra } = crearCifra(datos.monedaInfo, "0");
-    recompensa.appendChild(elCifra);
-    cuerpo.appendChild(recompensa);
+    let cifra = null;
+    if (!datos.sinRecompensa) {
+      cuerpo.appendChild(crearElemento("div", "etiqueta-recompensa", datos.etiquetaRecompensa));
+      const recompensa = crearElemento("div", "recompensa");
+      const c = crearCifra(datos.monedaInfo, "0");
+      cifra = c.numero;
+      recompensa.appendChild(c.el);
+      cuerpo.appendChild(recompensa);
+    }
     if (datos.plus) cuerpo.appendChild(construirPlus(datos.plus));
-    cuerpo.appendChild(
-      crearElemento("div", "pie", `Oficina del sheriff de ${nombreCanal} · ${datos.nombreTier}`),
-    );
+    if (datos.pie) cuerpo.appendChild(crearElemento("div", "pie", datos.pie));
 
-    if (datos.estilo === "oro") {
+    if (datos.estilo.startsWith("oro")) {
       for (let i = 0; i < 10; i++) {
         const chispa = crearElemento("span", "chispa");
         chispa.style.left = `${5 + Math.random() * 90}%`;
@@ -218,18 +237,19 @@
     }, retraso);
   }
 
-  function reproducirSonido() {
-    if (!config.sonido) return;
-    try {
-      const audio = new Audio(config.sonido);
-      audio.volume = config.volumen;
-      audio.play().catch(() => {});
-    } catch (_e) { /* sin sonido */ }
+  function reproducirSonido(datos) {
+    // Un sonido=... en la URL sustituye a los sonidos por tier del panel.
+    if (config.sonido) {
+      global.SeBusca.sonidos.reproducir(config.sonido, config.volumen);
+      return;
+    }
+    global.SeBusca.sonidos.sonarCartel(datos, textos);
   }
 
   function mostrar(evento) {
     return new Promise((resolver) => {
       const datos = construirCartel(evento, {
+        textos,
         canal: nombreCanal,
         base: config.base,
         moneda: config.moneda,
@@ -240,7 +260,8 @@
       datos.monedaNombre = m.nombre;
       datos.monedaIcono = config.icono || null;
       datos.plus = calcularPlus(evento);
-      if (evento.guardar !== false && config.album && historial) {
+      // Los follows no se guardan en el álbum: es el álbum de la banda.
+      if (evento.guardar !== false && config.album && historial && datos.tipo !== "follow") {
         historial.guardar(evento, datos, {
           puntosPlus: datos.plus ? datos.plus.suma : puntosPlus(evento),
           objetivoAlcanzado: Boolean(datos.plus && datos.plus.alcanzado),
@@ -248,7 +269,7 @@
       }
       const { cartel, cifra } = construirDom(datos, evento.avatar);
       if (datos.plus && datos.plus.alcanzado) {
-        const cinta = crearElemento("div", "cinta-objetivo", "¡OBJETIVO PLUS CONSEGUIDO!");
+        const cinta = crearElemento("div", "cinta-objetivo", datos.cinta);
         cartel.appendChild(cinta);
         cartel.classList.add("objetivo");
         lanzarEstrellas(cartel, 60, 2000);
@@ -258,23 +279,31 @@
       const caja = crearElemento("div", "caja-cartel");
       caja.appendChild(cartel);
       escenario.replaceChildren(caja);
-      reproducirSonido();
+      reproducirSonido(datos);
       requestAnimationFrame(() => cartel.classList.add("entrando"));
-      animarCifra(cifra, datos.recompensa, 1100);
+      if (cifra) animarCifra(cifra, datos.recompensa, 1100);
 
-      setTimeout(() => {
+      const t1 = setTimeout(() => {
         cartel.classList.remove("entrando");
         cartel.classList.add("saliendo");
-        setTimeout(() => {
-          caja.remove();
-          resolver();
-        }, 900);
-      }, config.duracion);
+        actual.t2 = setTimeout(terminar, 900);
+      }, datos.tipo === "follow" ? Math.min(config.duracion, 5000) : config.duracion);
+      const actual = { t1, t2: null };
+      function terminar() {
+        clearTimeout(actual.t1);
+        clearTimeout(actual.t2);
+        caja.remove();
+        cartelActual = null;
+        resolver();
+      }
+      actual.terminar = terminar;
+      cartelActual = actual;
     });
   }
 
   function calcularPlus(evento) {
     if (evento.plus) return evento.plus; // datos simulados desde las pruebas
+    if (evento.tipo === "follow" || evento.tipo === "bits") return null;
     if (!config.objetivo || puntosActuales == null) return null;
     const suma = puntosPlus(evento);
     const antes = puntosActuales;
@@ -300,7 +329,20 @@
     mostrando = false;
   }
 
+  const seguidoresVistos = new Set();
   function encolar(evento) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    if (evento.tipo === "follow") {
+      if (t.follows === "no") return;
+      // Quien deja de seguir y vuelve a seguir no repite cartel en el directo.
+      const clave = (evento.login || evento.usuario || "").toLowerCase();
+      if (seguidoresVistos.has(clave)) return;
+      seguidoresVistos.add(clave);
+    }
+    if (evento.tipo === "bits") {
+      if (t.bits === "no") return;
+      if (Number(evento.bits) < Number(t.bitsMinimo || 1)) return;
+    }
     if (evento.tipo === "regalado" && config.regalos !== "individual") return;
     if (evento.tipo === "regalo" && config.regalos === "individual") return;
     cola.push(evento);
@@ -320,13 +362,29 @@
     if (d.escala) config.escala = Number(d.escala);
     if (d.posicion) config.posicion = d.posicion;
     if (d.escala || d.posicion) aplicarDisposicion();
+    if (d.textos) {
+      textos = d.textos;
+      global.SeBusca.textos.aplicarFuentes(global.SeBusca.mezclarTextos(d.textos));
+    }
     if (d.limpiar) {
       cola.length = 0;
+      if (cartelActual) cartelActual.terminar();
       return;
     }
     // En pruebas se muestra siempre lo que se pide, sin filtrar regalos.
     cola.push({ ...d.evento, guardar: Boolean(d.guardar) });
     procesarCola();
+  });
+
+  // --- «Probar en OBS» desde el panel de ajustes (mismo equipo) -------------
+  globalThis.addEventListener("storage", (e) => {
+    if (e.key !== "seBusca.prueba" || !e.newValue) return;
+    try {
+      const { evento, t } = JSON.parse(e.newValue);
+      if (!evento || Date.now() - t > 15000) return;
+      cola.push({ ...evento, guardar: false });
+      procesarCola();
+    } catch (_e) { /* aviso no válido */ }
   });
 
   // --- Arranque -------------------------------------------------------------
