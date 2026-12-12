@@ -7,21 +7,6 @@
   const $ = (id) => document.getElementById(id);
   const enOBS = Boolean(global.obsstudio);
 
-  // --- Instalación: direcciones para OBS --------------------------------------
-  const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
-  $("url-alerta").value = base + "index.html";
-  $("url-panel").value = base + "panel.html";
-  if (enOBS) $("instalar").classList.add("oculto");
-  document.querySelectorAll("[data-copiar]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      const campo = $(b.dataset.copiar);
-      campo.select();
-      try { await navigator.clipboard.writeText(campo.value); } catch (_e) { document.execCommand("copy"); }
-      b.textContent = "¡Copiado!";
-      setTimeout(() => { b.textContent = "Copiar"; }, 1500);
-    });
-  });
-
   // --- Ajustes: cada campo se guarda al cambiarlo ---------------------------------
   function pintarAjustes() {
     const a = almacen.ajustes();
@@ -242,33 +227,10 @@
       : enOBS ? "La alerta no está activa. ¿Está la fuente «Cumpleaños» en la escena actual?" : "Abre el panel dentro de OBS para ver si la alerta está funcionando."}</p>`;
   }
 
-  // --- Foto oficial (acceso de la alerta «Se busca») ---------------------------------------
-  function pintarSeBusca() {
-    const a = almacen.ajustes();
-    $("estado-se-busca").innerHTML = a.clientId && a.token
-      ? `<div class="aviso ok">✅ Usando el acceso oficial de Twitch.</div>`
-      : `<p class="ayuda">Ahora mismo la foto se busca con servicios públicos gratuitos.</p>`;
-  }
-  $("usar-se-busca").addEventListener("click", () => {
-    const texto = $("url-se-busca").value;
-    const p = new URLSearchParams((texto.split("#")[1] || "") + "&" + ((texto.split("?")[1] || "").split("#")[0]));
-    const clientId = p.get("client_id");
-    const token = (p.get("token") || "").replace(/^oauth:/, "");
-    if (!clientId || !token) {
-      $("estado-se-busca").innerHTML = `<div class="aviso mal">Esa dirección no tiene el acceso de Twitch. Cópiala del paso final del instalador de «Se busca».</div>`;
-      return;
-    }
-    almacen.guardarAjustes({ clientId, token });
-    $("url-se-busca").value = "";
-    pintarSeBusca();
-  });
-  $("quitar-se-busca").addEventListener("click", () => { almacen.guardarAjustes({ clientId: "", token: "" }); pintarSeBusca(); });
-
   // --- Arranque ------------------------------------------------------------------------------
   pintarAjustes();
   pintarLista();
   pintarFelicitados();
-  pintarSeBusca();
   pintarLatido();
   setInterval(() => { pintarLatido(); pintarFelicitados(); }, 4000);
   global.addEventListener("storage", (e) => {

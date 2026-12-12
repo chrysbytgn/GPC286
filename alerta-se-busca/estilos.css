@@ -248,6 +248,58 @@ html, body {
 .follow .titulo { font-size: 58px; }
 .follow .delito { margin-bottom: 6px; }
 
+/* --- CASTIGADO: rejas sobre la foto -------------------------------------- */
+
+.castigo .titulo { color: #7a1010; }
+.castigo .marco::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background:
+    linear-gradient(180deg, #2b2b2b 0 7px, transparent 7px calc(100% - 7px), #2b2b2b calc(100% - 7px)),
+    repeating-linear-gradient(90deg, transparent 0 22px, #3a3a3a 22px 30px, #8a8a8a 30px 31px, transparent 31px 44px);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5);
+  transform: translateY(-110%);
+  animation: rejas 0.45s cubic-bezier(0.5, 0, 0.75, 1.3) 0.9s forwards;
+}
+@keyframes rejas { to { transform: translateY(0); } }
+
+/* --- NO VAS: cadena en cruz y candado ------------------------------------ */
+
+.novas .titulo { color: #7a1010; }
+.novas .marco { overflow: visible; }
+.cadena {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  top: 50%;
+  height: 26px;
+  margin-top: -13px;
+  z-index: 2;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='26' viewBox='0 0 44 26'><rect x='2' y='5' width='26' height='16' rx='8' fill='none' stroke='%23555' stroke-width='5'/><rect x='2' y='5' width='26' height='16' rx='8' fill='none' stroke='%23c9c9c9' stroke-width='2'/><rect x='24' y='10' width='18' height='6' rx='3' fill='%23777'/><rect x='24' y='11' width='18' height='2' rx='1' fill='%23ddd'/></svg>") left center / 44px 26px repeat-x;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6));
+  transform: rotate(var(--giro)) scaleX(0);
+  animation: cadena 0.4s ease-out forwards;
+}
+.cadena.a { --giro: 38deg; animation-delay: 0.9s; }
+.cadena.b { --giro: -38deg; animation-delay: 1.15s; }
+@keyframes cadena { to { transform: rotate(var(--giro)) scaleX(1); } }
+.candado {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 86px;
+  height: 104px;
+  margin: -40px 0 0 -43px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 104'><path d='M20 46 V30 a23 23 0 0 1 46 0 V46' fill='none' stroke='%23686868' stroke-width='11'/><path d='M20 46 V30 a23 23 0 0 1 46 0 V46' fill='none' stroke='%23bdbdbd' stroke-width='4'/><rect x='6' y='44' width='74' height='56' rx='9' fill='%23b8860b' stroke='%235a3a05' stroke-width='4'/><rect x='12' y='50' width='62' height='8' rx='4' fill='%23e8c35a'/><circle cx='43' cy='70' r='8' fill='%233a2405'/><rect x='39' y='72' width='8' height='16' rx='3' fill='%233a2405'/></svg>") center / contain no-repeat;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.6));
+  transform: translateY(-160px) scale(1.4);
+  opacity: 0;
+  animation: candado 0.5s cubic-bezier(0.3, 0, 0.6, 1.4) 1.5s forwards;
+}
+@keyframes candado { to { transform: none; opacity: 1; } }
+
 /* --- Bits: banda con la cantidad ------------------------------------------ */
 
 .banda-bits {

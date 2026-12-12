@@ -11,6 +11,8 @@
     plata: { nombre: "Tier 2 · plata", selector: ".cartel.plata", metal: true },
     oro: { nombre: "Tier 3 · oro", selector: ".cartel.oro", metal: true },
     follow: { nombre: "Follow", selector: ".cartel.follow", metal: false },
+    castigo: { nombre: "Castigado", selector: ".cartel.castigo", metal: false },
+    novas: { nombre: "No vas", selector: ".cartel.novas", metal: false },
   };
   // Colores originales (para rellenar el selector de color del panel).
   const ORIGINALES = {
@@ -19,6 +21,8 @@
     plata: { tinta: "#22282e", fondo: "#c9ced3", marco: "#5d646b" },
     oro: { tinta: "#3d2603", fondo: "#e7c25a", marco: "#8a5a0c" },
     follow: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
+    castigo: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
+    novas: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
   };
   const PREFIJO_TEXTURA = "seBusca.textura.";
   const RUIDO = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.08 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";

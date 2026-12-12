@@ -56,6 +56,13 @@
     rangos: RANGOS_MESES.map((r) => r.texto).reverse(),
     rangosRegalo: RANGOS_REGALO.map((r) => r.texto).reverse(),
     delitoPrime: "Por unirse a la banda de {canal} con Prime",
+    tituloCastigo: "CASTIGADO",
+    subtituloCastigo: "SIN SALIR DEL SALOON",
+    delitoCastigo: "Castigado por orden de la sheriff {canal}",
+    tituloNoVas: "NO VAS",
+    subtituloNoVas: "PROHIBIDO EL PASO",
+    delitoNoVas: "{canal} ha dicho que no vas",
+    creditosCastigos: "CASTIGADOS DEL DÍA",
     tituloFollow: "FORASTERO",
     subtituloFollow: "VISTO EN EL PUEBLO",
     delitoFollow: "Acaba de seguir a {canal}",
@@ -70,6 +77,14 @@
     follows: "si", // si | no
     bits: "si", // si | no
     bitsMinimo: "1",
+    castigos: "si", // si | no: carteles CASTIGADO / NO VAS
+    castigosMods: "si", // si: también los mods pueden usarlos
+    comandoCastigo: "!castigo",
+    comandoNoVas: "!novas",
+    castigosEnCreditos: "no", // si: sección propia en los créditos
+    creditosCumple: "si", // cumpleaños del día en los créditos
+    creditosFollows: "si", // seguidores nuevos en los créditos
+    creditosAgrupar: "6", // a partir de cuántas personas se agrupan en cuadrícula
     // Sonido por tipo de cartel: campana | monedas | disparo | silbido |
     // espuelas | propio (archivo subido) | ninguno. Volumen de 0 a 100.
     sonido1: "campana",
@@ -78,16 +93,20 @@
     sonidoPrime: "silbido",
     sonidoFollow: "espuelas",
     sonidoBits: "monedas",
+    sonidoCastigo: "cerrojo",
+    sonidoNoVas: "cadenas",
     volumen1: "60",
     volumen2: "60",
     volumen3: "60",
     volumenPrime: "60",
     volumenFollow: "40",
     volumenBits: "60",
+    volumenCastigo: "60",
+    volumenNoVas: "60",
     // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
     ...Object.fromEntries(
-      ["papel", "prime", "plata", "oro", "follow"].flatMap((k) =>
+      ["papel", "prime", "plata", "oro", "follow", "castigo", "novas"].flatMap((k) =>
         ["tinta_", "fondo_", "marco_", "textura_"].map((c) => [c + k, ""])
       ),
     ),
@@ -140,7 +159,7 @@
    */
   function puntosPlus(evento) {
     if (!evento || evento.tipo === "regalo" || evento.tipo === "regalado") return 0;
-    if (evento.tipo === "follow" || evento.tipo === "bits") return 0;
+    if (["follow", "bits", "castigo", "novas"].includes(evento.tipo)) return 0;
     if (evento.prime) return 0;
     return PUNTOS_PLUS[normalizarTier(evento.tier)];
   }
@@ -185,6 +204,7 @@
     const textos = mezclarTextos(opc.textos);
 
     if (tipo === "follow") return cartelFollow(evento, textos, canal);
+    if (tipo === "castigo" || tipo === "novas") return cartelCastigo(evento, textos, canal);
     if (tipo === "bits") return cartelBits(evento, textos, canal, base, moneda);
 
     let cantidad;
@@ -270,6 +290,56 @@
     };
   }
 
+  /** Carteles de broma: CASTIGADO (rejas) y NO VAS (cadena y candado). */
+  function cartelCastigo(evento, textos, canal) {
+    const novas = evento.tipo === "novas";
+    return {
+      tier: 0,
+      tipo: evento.tipo,
+      estilo: novas ? "papel novas" : "papel castigo",
+      nombreTier: novas ? "Cartel de no vas" : "Cartel de castigo",
+      nombre: String(evento.usuario || ""),
+      login: evento.login || null,
+      anonimo: false,
+      delito: plantilla(novas ? textos.delitoNoVas : textos.delitoCastigo, { canal }),
+      rango: "",
+      cantidad: 1,
+      recompensa: 0,
+      sinRecompensa: true,
+      mensaje: evento.mensaje ? String(evento.mensaje).slice(0, 100) : "",
+      titulo: novas ? textos.tituloNoVas : textos.tituloCastigo,
+      subtitulo: novas ? textos.subtituloNoVas : textos.subtituloCastigo,
+      etiquetaRecompensa: "",
+      etiquetaPrime: "",
+      cinta: "",
+      pie: plantilla(textos.pie, { canal, cartel: novas ? "Cartel de no vas" : "Cartel de castigo" }),
+    };
+  }
+
+  /**
+   * Lee un comando de castigo del chat: «!castigo @pepe por spoilear».
+   * Sin usuario, se castiga a `ultimo` (quien escribió antes en el chat).
+   * Devuelve { tipo, login, motivo } o null.
+   */
+  function interpretarComando(texto, textos, ultimo) {
+    const t = mezclarTextos(textos);
+    const partes = String(texto || "").trim().split(/\s+/);
+    const cmd = (partes.shift() || "").toLowerCase();
+    let tipo = null;
+    if (cmd === t.comandoCastigo.trim().toLowerCase()) tipo = "castigo";
+    else if (cmd === t.comandoNoVas.trim().toLowerCase()) tipo = "novas";
+    if (!tipo) return null;
+    let login = null;
+    if (partes.length && /^@?[a-z0-9_]{3,25}$/i.test(partes[0]) &&
+      (partes[0].startsWith("@") || partes.length === 1 || !/^(por|porque|que)$/i.test(partes[0]))) {
+      login = partes.shift().replace(/^@/, "").toLowerCase();
+    }
+    if (!login) login = ultimo ? String(ultimo).toLowerCase() : null;
+    if (!login) return null;
+    const motivo = partes.join(" ").trim();
+    return { tipo, login, motivo };
+  }
+
   /** Cartel de bits: papel, plata u oro según la cantidad. */
   function cartelBits(evento, textos, canal, base, moneda) {
     const bits = entero(evento.bits, 1);
@@ -307,6 +377,7 @@
     calcularRecompensa,
     formatearNumero,
     construirCartel,
+    interpretarComando,
     puntosPlus,
     plantilla,
     mezclarTextos,

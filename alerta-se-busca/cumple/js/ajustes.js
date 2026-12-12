@@ -11,6 +11,7 @@
   };
 
   const POR_DEFECTO = {
+    activo: true, // se puede apagar desde el panel
     canal: "lapoblet",
     modo: "mensaje", // mensaje | saludo
     entrada: false, // también al entrar en el chat (Twitch lo avisa con retraso)

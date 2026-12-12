@@ -78,28 +78,17 @@
     input[type=file] { display: none; }
     .zona { padding: 16px; border: 3px dashed var(--borde); border-radius: 10px; text-align: center; background: #fff7e2; }
     .zona.encima { background: #ffeeb8; }
+    .pestanas { display: flex; gap: 6px; justify-content: center; margin: 0 0 10px; flex-wrap: wrap; }
+    .pestanas a { padding: 7px 14px; border-radius: 999px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); text-decoration: none; font-weight: 700; font-family: system-ui, sans-serif; font-size: 14px; }
+    .pestanas a.activa { color: #2b1d0e; background: #e9c46a; }
   </style>
 </head>
 <body>
   <h1>🎂 Cumpleaños en el chat</h1>
   <div class="lema">Panel de ajustes · Oficina del sheriff de Lapoblet</div>
 
-  <!-- Se ve solo cuando el panel NO está dentro de OBS -->
-  <section class="tarjeta" id="instalar">
-    <h2>👋 Instalación en OBS (solo la primera vez)</h2>
-    <p>Este panel funciona <b>dentro de OBS</b>, porque allí es donde la alerta guarda la lista. Haz estos dos pasos y luego sigue desde OBS:</p>
-    <ol class="pasos">
-      <li><b>La alerta:</b> en OBS, en la escena donde quieras verla, pulsa <b>+</b> → <b>Navegador</b> → ponle de nombre «Cumpleaños» → Aceptar.
-        Desmarca «Archivo local», pega esta dirección en <b>URL</b> y pon <b>Ancho 1920</b> y <b>Alto 1080</b>:
-        <div class="copiar"><input type="text" id="url-alerta" readonly><button class="mini" data-copiar="url-alerta">Copiar</button></div>
-      </li>
-      <li><b>Este panel:</b> en OBS, menú <b>Docks</b> (o <b>Ver → Paneles</b>) → <b>Paneles de navegador personalizados…</b>. En «Nombre» escribe «Cumpleaños» y en «URL» pega:
-        <div class="copiar"><input type="text" id="url-panel" readonly><button class="mini" data-copiar="url-panel">Copiar</button></div>
-        Pulsa <b>Aplicar</b>. Aparecerá este mismo panel dentro de OBS: arrástralo donde te guste.</li>
-      <li>En el panel de OBS, carga el Excel (paso 1) y pulsa <b>Probar en OBS</b>.</li>
-    </ol>
-    <p class="ayuda">Si mueves la carpeta a otro sitio, repite estos dos pasos con las direcciones nuevas.</p>
-  </section>
+  <nav class="pestanas"><a href="../ajustes.html">🤠 Carteles</a><a class="activa" href="panel.html">🎂 Cumpleaños</a><a href="../castigos.html">🔒 Castigos</a></nav>
+  <p class="ayuda" style="text-align:center">Los cumpleaños ya vienen <b>dentro de la alerta «Se busca»</b>: no hace falta añadir nada más en OBS. Aquí cargas el Excel y cambias los textos.</p>
 
   <div class="rejilla">
     <div>
@@ -136,6 +125,7 @@
 
       <section class="tarjeta">
         <h2><span class="num">2</span>¿Cuándo sale la felicitación?</h2>
+        <label class="linea"><input type="checkbox" id="activo" data-ajuste="activo"> <span><b>Felicitaciones activadas.</b> Desmárcalo si un día no quieres que salgan.</span></label>
         <label for="canal">Canal de Twitch</label>
         <input type="text" id="canal" data-ajuste="canal">
         <label class="linea"><input type="radio" name="modo" value="mensaje" data-ajuste="modo"> <span><b>Con su primer mensaje del día</b> en el chat (recomendado).</span></label>
@@ -191,15 +181,6 @@
         <button class="claro mini" id="reiniciar-hoy">↺ Permitir de nuevo a todos hoy</button>
       </section>
 
-      <section class="tarjeta">
-        <details>
-          <summary>⚙ Opcional: foto de perfil oficial de Twitch</summary>
-          <p class="ayuda">La foto se busca sola sin configurar nada. Si ya tienes instalada la alerta <b>«Se busca»</b>, pega aquí su dirección de OBS para usar el acceso oficial de Twitch (más fiable).</p>
-          <input type="text" id="url-se-busca" placeholder="Pega la dirección de la alerta «Se busca»">
-          <button id="usar-se-busca">Usar</button> <button class="claro" id="quitar-se-busca">Quitar</button>
-          <div id="estado-se-busca"></div>
-        </details>
-      </section>
     </div>
 
     <div class="lateral">

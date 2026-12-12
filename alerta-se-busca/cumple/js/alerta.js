@@ -38,7 +38,7 @@
   );
   const cacheAvatar = new Map();
 
-  async function conTiempo(promesa, ms) {
+  function conTiempo(promesa, ms) {
     return Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(new Error("tiempo")), ms))]);
   }
 
@@ -46,10 +46,13 @@
   async function buscarAvatar(usuario) {
     if (cacheAvatar.has(usuario)) return cacheAvatar.get(usuario);
     let url = null;
-    if (ajustes.clientId && ajustes.token) {
+    // Acceso oficial: el que le pasa la alerta «Se busca» en la dirección.
+    const clientId = parametros.get("client_id") || ajustes.clientId;
+    const token = (parametros.get("token") || ajustes.token || "").replace(/^oauth:/, "");
+    if (clientId && token) {
       try {
         const r = await conTiempo(fetch(`https://api.twitch.tv/helix/users?login=${encodeURIComponent(usuario)}`, {
-          headers: { "Client-Id": ajustes.clientId, Authorization: `Bearer ${ajustes.token}` },
+          headers: { "Client-Id": clientId, Authorization: `Bearer ${token}` },
         }), 5000);
         if (r.ok) url = ((await r.json()).data[0] || {}).profile_image_url || null;
       } catch (_e) { /* seguimos con el plan B */ }
@@ -244,6 +247,7 @@
 
   const enEspera = new Set(); // evita dobles si llegan dos mensajes seguidos
   function felicitar(usuario, nombre) {
+    if (ajustes.activo === false) return;
     if (C.claveDia() !== diaCalculado) recalcular();
     const entrada = cumplenHoy.get(usuario);
     if (!entrada || enEspera.has(usuario) || almacen.yaMostrado(usuario)) return;

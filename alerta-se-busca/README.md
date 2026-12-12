@@ -20,8 +20,11 @@ Alerta para OBS que convierte cada suscripción de Twitch en un cartel del Oeste
 - **Tamaño:** por defecto el cartel ocupa el 60 % y aparece a la derecha. Se puede cambiar en el instalador.
 - **Sonidos:** uno distinto por tipo de cartel (campana, monedas, disparo, silbido, espuelas o tu propio MP3), cada uno con su volumen.
 - **Panel de ajustes:** cambia títulos, frases, rangos, tipografías y sonidos, y activa o desactiva Prime, follows y bits. Tiene vista previa y un botón para probar el cartel en OBS.
+- **Diseño editable:** colores de letras, papel o metal y marco de cada cartel, una textura propia, tamaño y posición, desde el panel.
+- **Castigos:** carteles de broma CASTIGADO (rejas) y NO VAS (cadena y candado) con la foto de quien elijas, por comando de chat (`!castigo @usuario`, `!novas @usuario`), desde el panel 🔒 Castigos o desde el Stream Deck.
+- **Cumpleaños:** viene incluido (carpeta `cumple/`). Cargas un Excel con usuarios y fechas en la pestaña 🎂 Cumpleaños y, cuando alguien que cumple años escribe en el chat, sale su cartel una vez al día.
 - **Álbum:** todos los carteles quedan guardados y se pueden consultar por días en un panel de OBS.
-- **Créditos:** al final del directo, una escena con los «más buscados del día», con fotos, tiers y la recompensa total.
+- **Créditos:** al final del directo, los «más buscados del día» por secciones (oro, plata, papel, Prime, regalos, bits, cumpleaños, seguidores nuevos y, si quieres, castigados). Cuando hay muchas personas del mismo tipo, se juntan en una cuadrícula de fotos pequeñas (el número se elige en el panel).
 
 > **Puntos Plus:** Twitch no publica los puntos Plus por API. La barra parte de los puntos de sub del canal y suma 1/2/6 por cada sub de pago que llega; los regalos no suman. Es una guía aproximada, no la cifra oficial del panel de creador.
 
@@ -80,6 +83,15 @@ La dirección de la alerta y la de los créditos llevan el permiso de Twitch: **
 5. ¿Te has liado? **Restaurar textos originales** (pulsa dos veces) lo deja todo como al principio.
 
 En las frases puedes usar `{canal}`, `{meses}`, `{cantidad}`, `{subs}` y `{bits}`; se cambian solos por el dato real.
+
+## Castigos desde el Stream Deck
+
+1. Instala en el Stream Deck el plugin oficial **Twitch** de Elgato (gratis, en el Marketplace).
+2. Arrastra la acción **«Chat Message»** a un botón e inicia sesión con la cuenta de Lapoblet.
+3. Escribe `!castigo` en el texto del botón: castiga al **último que escribió** en el chat.
+4. Otro botón con `!novas` para el cartel NO VAS. Para alguien concreto: `!castigo @usuario`.
+
+Los mismos pasos están en la pestaña 🔒 Castigos del panel.
 
 ## Prueba en directo real (lista para Lapoblet)
 
@@ -143,7 +155,9 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `index.html` | La alerta (fuente de OBS). |
 | `creditos.html` | Créditos de final de directo (fuente de OBS). |
 | `album.html` | Álbum de carteles (panel de OBS). |
-| `ajustes.html` | Panel de ajustes: textos, letras, sonidos y tipos de cartel (panel de OBS). |
+| `ajustes.html` | Panel de ajustes: textos, letras, diseño, sonidos y tipos de cartel (panel de OBS). |
+| `castigos.html` | Panel de castigos y guía del Stream Deck. |
+| `cumple/` | Cumpleaños del chat (va dentro de la alerta; su panel es la pestaña 🎂). |
 | `prueba.html` | Panel de pruebas. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
 | `js/` | Lógica: recompensa, moneda, textos, sonidos, Twitch (EventSub y Helix), historial y dibujo del cartel. |

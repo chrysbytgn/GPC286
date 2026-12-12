@@ -119,3 +119,20 @@ Deno.test("carteles de follow y de bits", () => {
   igual(construirCartel({ tipo: "bits", usuario: "x", bits: 5000 }, {}).estilo, "oro bits");
   igual(puntosPlus({ tipo: "bits", bits: 5000 }), 0);
 });
+
+Deno.test("comandos de castigo del chat", () => {
+  const { interpretarComando: ic } = globalThis.SeBusca;
+  const interpretarComando = (...a) => JSON.stringify(ic(...a));
+  const j = (o) => JSON.stringify(o);
+  igual(interpretarComando("!castigo @Pepe por spoilear", {}, "otro"), j({ tipo: "castigo", login: "pepe", motivo: "por spoilear" }));
+  igual(interpretarComando("!NOVAS pepe", {}, null), j({ tipo: "novas", login: "pepe", motivo: "" }));
+  igual(interpretarComando("!castigo", {}, "Ultimo_Chat"), j({ tipo: "castigo", login: "ultimo_chat", motivo: "" }));
+  igual(interpretarComando("!castigo por pesado", {}, "juan"), j({ tipo: "castigo", login: "juan", motivo: "por pesado" }));
+  igual(interpretarComando("!castigo", {}, null), "null");
+  igual(interpretarComando("hola !castigo", {}, "x"), "null");
+  igual(ic("!encierro @ana", { comandoCastigo: "!encierro" }, null).login, "ana");
+  const c = construirCartel({ tipo: "novas", usuario: "Pepe", mensaje: "a la fiesta" }, { canal: "Lapoblet" });
+  igual(c.estilo, "papel novas");
+  igual(c.titulo, "NO VAS");
+  igual(c.sinRecompensa, true);
+});

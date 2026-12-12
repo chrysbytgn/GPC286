@@ -116,7 +116,30 @@
     return nuevos.length;
   }
 
+  // Seguidores nuevos: lista aparte (solo para los créditos, no van al álbum).
+  const CLAVE_FOLLOWS = "seBusca.follows";
+  function guardarFollow(evento) {
+    let lista = [];
+    try {
+      lista = JSON.parse(localStorage.getItem(CLAVE_FOLLOWS) || "[]");
+    } catch (_e) { /* lista dañada: se empieza de cero */ }
+    const limite = Date.now() - 48 * 3600 * 1000;
+    lista = lista.filter((f) => new Date(f.fecha).getTime() > limite && f.login !== evento.login);
+    lista.push({ login: evento.login, usuario: evento.usuario, avatar: evento.avatar || null, fecha: new Date().toISOString() });
+    try {
+      localStorage.setItem(CLAVE_FOLLOWS, JSON.stringify(lista.slice(-500)));
+    } catch (_e) { /* sin sitio */ }
+  }
+  function followsDesde(fecha) {
+    const t = new Date(fecha).getTime();
+    try {
+      return JSON.parse(localStorage.getItem(CLAVE_FOLLOWS) || "[]").filter((f) => new Date(f.fecha).getTime() >= t);
+    } catch (_e) {
+      return [];
+    }
+  }
+
   global.SeBusca = Object.assign(global.SeBusca || {}, {
-    historial: { leer, guardar, desde, borrar, importar, exportar, icono, CLAVE },
+    historial: { leer, guardar, desde, borrar, importar, exportar, icono, guardarFollow, followsDesde, CLAVE },
   });
 })(globalThis);

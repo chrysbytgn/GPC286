@@ -149,7 +149,7 @@
 
     if (datos.etiquetaPrime) cuerpo.appendChild(crearElemento("div", "corona"));
     const titulo = crearElemento("div", "titulo", datos.titulo);
-    if (datos.titulo.length > 9) titulo.classList.add("largo");
+    if (datos.titulo.length > 8) titulo.classList.add("largo");
     cuerpo.appendChild(titulo);
     cuerpo.appendChild(crearElemento("div", "subtitulo", datos.subtitulo));
     if (datos.etiquetaPrime) {
@@ -166,6 +166,11 @@
       img.src = SILUETA;
     };
     marco.appendChild(img);
+    if (datos.tipo === "novas") {
+      marco.appendChild(crearElemento("span", "cadena a"));
+      marco.appendChild(crearElemento("span", "cadena b"));
+      marco.appendChild(crearElemento("span", "candado"));
+    }
     cuerpo.appendChild(marco);
 
     const nombre = crearElemento("div", "nombre", datos.nombre);
@@ -285,7 +290,8 @@
       datos.monedaNombre = m.nombre;
       datos.monedaIcono = config.icono || null;
       datos.plus = calcularPlus(evento);
-      // Los follows no se guardan en el álbum: es el álbum de la banda.
+      // Los follows no van al álbum (es el álbum de la banda), pero sí a los créditos.
+      if (evento.guardar !== false && historial && datos.tipo === "follow") historial.guardarFollow(evento);
       if (evento.guardar !== false && config.album && historial && datos.tipo !== "follow") {
         historial.guardar(evento, datos, {
           puntosPlus: datos.plus ? datos.plus.suma : puntosPlus(evento),
@@ -364,6 +370,7 @@
       if (seguidoresVistos.has(clave)) return;
       seguidoresVistos.add(clave);
     }
+    if ((evento.tipo === "castigo" || evento.tipo === "novas") && t.castigos === "no") return;
     if (evento.tipo === "bits") {
       if (t.bits === "no") return;
       if (Number(evento.bits) < Number(t.bitsMinimo || 1)) return;
@@ -405,6 +412,71 @@
     procesarCola();
   });
 
+  // --- Castigos: «!castigo @usuario» y «!novas @usuario» -------------------
+  let cliente = null;
+  const BOTS = ["nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "soundalerts", "sery_bot", "botrixoficial"];
+  const recientes = []; // últimos que han escrito en el chat (para el panel de castigos)
+  function anotarChat(login, nombre) {
+    const clave = String(login || "").toLowerCase();
+    if (!clave || BOTS.includes(clave)) return;
+    const i = recientes.findIndex((r) => r.login === clave);
+    if (i >= 0) recientes.splice(i, 1);
+    recientes.unshift({ login: clave, nombre: nombre || login, t: Date.now() });
+    recientes.length = Math.min(recientes.length, 15);
+    try {
+      localStorage.setItem("seBusca.chat.recientes", JSON.stringify(recientes));
+    } catch (_e) { /* sin almacenamiento */ }
+  }
+
+  async function lanzarCastigo(tipo, login, motivo, nombre) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    if (t.castigos === "no" || !login) return;
+    let usuario = { login, nombre: nombre || login, avatar: null };
+    if (cliente) {
+      const encontrado = await cliente.buscarUsuario(login);
+      if (!encontrado) {
+        mostrarEstado(`No existe el usuario «${login}» en Twitch.`, true);
+        return;
+      }
+      usuario = encontrado;
+    } else {
+      const r = recientes.find((x) => x.login === String(login).toLowerCase());
+      if (r) usuario.nombre = r.nombre;
+    }
+    cola.push({
+      tipo,
+      usuario: usuario.nombre,
+      login: usuario.login,
+      avatar: usuario.avatar,
+      mensaje: motivo || "",
+    });
+    procesarCola();
+  }
+
+  function alChat(m) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    const permitido = m.esEmisor || (m.esMod && t.castigosMods !== "no");
+    if (permitido && m.texto.trim().startsWith("!")) {
+      const ultimo = recientes.find((r) => r.login !== String(m.login).toLowerCase());
+      const orden = global.SeBusca.interpretarComando(m.texto, textos, ultimo && ultimo.login);
+      if (orden) {
+        lanzarCastigo(orden.tipo, orden.login, orden.motivo);
+        return;
+      }
+    }
+    if (!m.esEmisor && !m.texto.trim().startsWith("!")) anotarChat(m.login, m.nombre);
+  }
+
+  // Órdenes desde el panel de castigos (castigos.html, mismo equipo).
+  globalThis.addEventListener("storage", (e) => {
+    if (e.key !== "seBusca.orden" || !e.newValue) return;
+    try {
+      const o = JSON.parse(e.newValue);
+      if (!o || Date.now() - o.t > 15000) return;
+      lanzarCastigo(o.tipo === "novas" ? "novas" : "castigo", String(o.login || "").replace(/^@/, "").toLowerCase(), o.motivo, o.nombre);
+    } catch (_e) { /* orden no válida */ }
+  });
+
   // --- «Probar en OBS» desde el panel de ajustes (mismo equipo) -------------
   globalThis.addEventListener("storage", (e) => {
     if (e.key !== "seBusca.prueba" || !e.newValue) return;
@@ -420,7 +492,18 @@
   if (config.demo) {
     mostrarEstado("Modo prueba: usa los controles de prueba.html");
   } else {
-    const cliente = crearClienteTwitch({
+    // Cumpleaños del chat: viene incluido (carpeta cumple/), en la misma fuente.
+    // Se enciende o apaga y se edita en Ajustes → 🎂 Cumpleaños.
+    const cumple = document.createElement("iframe");
+    const datos = new URLSearchParams({ client_id: config.clientId, token: config.token });
+    if (config.depurar) datos.set("depurar", "1");
+    cumple.src = `cumple/index.html#${datos}`;
+    cumple.title = "Cumpleaños";
+    cumple.setAttribute("allowtransparency", "true");
+    cumple.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;z-index:5";
+    document.body.appendChild(cumple);
+
+    cliente = crearClienteTwitch({
       clientId: config.clientId,
       token: config.token,
       canal: config.canal,
@@ -429,6 +512,7 @@
         mostrarEstado(texto, error);
       },
       onEvento: encolar,
+      onChat: alChat,
     });
     cliente.iniciar();
 

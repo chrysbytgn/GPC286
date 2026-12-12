@@ -44,6 +44,9 @@
     button.oscuro { color: #6d4a1c; border-color: #6d4a1c; }
     .real { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; color: #f3e2bd; font-weight: 400; }
     .real input { width: auto; }
+    .pestanas { display: flex; gap: 6px; justify-content: center; margin: 4px 0 0; flex-wrap: wrap; }
+    .pestanas a { padding: 7px 14px; border-radius: 999px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); text-decoration: none; font-weight: 700; font-size: 14px; }
+    .pestanas a.activa { color: #2b1d0e; background: #e9c46a; }
     .ayuda { margin-top: 12px; padding: 12px 16px; border-radius: 12px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); font-size: 13px; }
     .ayuda ol, .ayuda ul { margin: 4px 0 10px; padding-left: 20px; }
     .estado { margin-top: 8px; text-align: center; color: #9be39b; font-size: 13px; min-height: 1.2em; }
@@ -54,6 +57,8 @@
     <h1>Ajustes de los carteles</h1>
     <p>Cambia textos, tipografías, sonidos y qué carteles salen. Se guarda solo y la alerta lo usa al momento. Deja un campo vacío para usar el texto original.</p>
   </header>
+
+  <nav class="pestanas"><a class="activa" href="ajustes.html">🤠 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a href="castigos.html">🔒 Castigos</a></nav>
 
   <div class="marco">
     <form id="formulario" autocomplete="off">
@@ -81,6 +86,52 @@
         </div>
         <label for="bitsMinimo">Bits mínimos para que salga el cartel</label>
         <input id="bitsMinimo" data-campo="bitsMinimo" type="number" min="1" step="1">
+        <label for="cumple-activo">Cumpleaños del chat</label>
+        <select id="cumple-activo"><option value="si">Sí, felicitar a quien cumple años</option><option value="no">No mostrar</option></select>
+        <small>La lista (Excel) y sus textos se cambian en la pestaña 🎂 Cumpleaños.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>Castigos</legend>
+        <small>Carteles de broma con la foto de quien elijas: CASTIGADO (con rejas) y NO VAS (con cadena y candado). Se lanzan desde el chat, el Stream Deck o la pestaña 🔒 Castigos.</small>
+        <div class="doble">
+          <div><label for="castigos">Castigos</label>
+            <select id="castigos" data-campo="castigos"><option value="si">Activados</option><option value="no">Desactivados</option></select></div>
+          <div><label for="castigosMods">¿Quién puede usarlos?</label>
+            <select id="castigosMods" data-campo="castigosMods"><option value="si">Yo y mis mods</option><option value="no">Solo yo</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="comandoCastigo">Comando de castigo</label><input id="comandoCastigo" data-campo="comandoCastigo"></div>
+          <div><label for="comandoNoVas">Comando de no vas</label><input id="comandoNoVas" data-campo="comandoNoVas"></div>
+        </div>
+        <div class="doble">
+          <div><label for="tituloCastigo">Título CASTIGADO</label><input id="tituloCastigo" data-campo="tituloCastigo"></div>
+          <div><label for="subtituloCastigo">Subtítulo</label><input id="subtituloCastigo" data-campo="subtituloCastigo"></div>
+        </div>
+        <label for="delitoCastigo">Frase del castigo</label><input id="delitoCastigo" data-campo="delitoCastigo">
+        <div class="doble">
+          <div><label for="tituloNoVas">Título NO VAS</label><input id="tituloNoVas" data-campo="tituloNoVas"></div>
+          <div><label for="subtituloNoVas">Subtítulo</label><input id="subtituloNoVas" data-campo="subtituloNoVas"></div>
+        </div>
+        <label for="delitoNoVas">Frase del no vas</label><input id="delitoNoVas" data-campo="delitoNoVas">
+      </fieldset>
+
+      <fieldset>
+        <legend>Créditos del final</legend>
+        <small>Qué sale en los créditos y cuándo se juntan en una cuadrícula de fotos pequeñas para que no se hagan largos.</small>
+        <label for="creditosAgrupar">Juntar en cuadrícula a partir de… personas del mismo tipo</label>
+        <input id="creditosAgrupar" data-campo="creditosAgrupar" type="number" min="1" max="50" step="1">
+        <div class="doble">
+          <div><label for="creditosCumple">Cumpleaños del día</label>
+            <select id="creditosCumple" data-campo="creditosCumple"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosFollows">Seguidores nuevos</label>
+            <select id="creditosFollows" data-campo="creditosFollows"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="castigosEnCreditos">Castigados del día</label>
+            <select id="castigosEnCreditos" data-campo="castigosEnCreditos"><option value="no">No</option><option value="si">Sí, en su propia sección</option></select></div>
+          <div><label for="creditosCastigos">Título de esa sección</label><input id="creditosCastigos" data-campo="creditosCastigos"></div>
+        </div>
       </fieldset>
 
       <fieldset>
@@ -185,6 +236,8 @@
         <button data-ejemplo="prime">Prime</button>
         <button data-ejemplo="bits">Bits</button>
         <button data-ejemplo="follow">Follow</button>
+        <button data-ejemplo="castigo">Castigado</button>
+        <button data-ejemplo="novas">No vas</button>
       </div>
       <label class="real"><input type="checkbox" id="ver-real"> Ver con el tamaño y la posición reales</label>
       <div class="botones">
@@ -242,7 +295,7 @@
 
     // ----- Sonidos -----
     const S = SeBusca.sonidos;
-    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits" };
+    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas" };
     S.CLAVES.forEach((k) => {
       const fila = document.createElement("div");
       fila.className = "sonido";
@@ -355,7 +408,7 @@
     $("tipo-diseno").addEventListener("change", () => {
       verGrupo();
       // Muestra en la vista previa el cartel que se está pintando.
-      mostrar({ papel: "nuevo", prime: "prime", plata: "plata", oro: "oro", follow: "follow" }[$("tipo-diseno").value]);
+      mostrar({ papel: "nuevo", prime: "prime", plata: "plata", oro: "oro", follow: "follow", castigo: "castigo", novas: "novas" }[$("tipo-diseno").value]);
     });
     verGrupo();
     function restablecerDiseno(tipos) {
@@ -459,6 +512,8 @@
       prime: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
       bits: { tipo: "bits", bits: 1500, usuario: "Pistolero_Bits", mensaje: "¡Yeehaw, sheriff!" },
       follow: { tipo: "follow", usuario: "Recien_Llegado" },
+      castigo: { tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" },
+      novas: { tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" },
     };
     let ultimo = "plata";
     function mostrar(nombre) {
@@ -514,6 +569,18 @@
       mostrar();
     });
     rellenar();
+
+    // ----- Cumpleaños (se guarda en los ajustes de la carpeta cumple/) -----
+    function ajustesCumple() {
+      try { return JSON.parse(localStorage.getItem("cumple.ajustes") || "{}") || {}; } catch (_e) { return {}; }
+    }
+    $("cumple-activo").value = ajustesCumple().activo === false ? "no" : "si";
+    $("cumple-activo").addEventListener("change", () => {
+      const a = ajustesCumple();
+      a.activo = $("cumple-activo").value === "si";
+      localStorage.setItem("cumple.ajustes", JSON.stringify(a));
+      $("estado").textContent = a.activo ? "✔ Cumpleaños activados." : "✔ Cumpleaños desactivados.";
+    });
   </script>
 </body>
 </html>

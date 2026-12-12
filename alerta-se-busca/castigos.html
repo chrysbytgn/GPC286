@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Castigos · Se busca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font: 15px/1.45 system-ui, sans-serif; color: #2b1d0e; background: #2a1c10 radial-gradient(ellipse at top, #4d3520, #1d130a 70%) fixed; }
+    h1 { margin: 4px 0 2px; text-align: center; color: #f3e2bd; font: 28px/1.1 "Rye", Georgia, serif; }
+    .lema { text-align: center; color: #f3e2bd; opacity: 0.8; font-size: 13px; margin-bottom: 10px; }
+    .pestanas { display: flex; gap: 6px; justify-content: center; margin: 0 0 12px; flex-wrap: wrap; }
+    .pestanas a { padding: 7px 14px; border-radius: 999px; color: #f3e2bd; background: rgba(0, 0, 0, 0.35); text-decoration: none; font-weight: 700; font-size: 14px; }
+    .pestanas a.activa { color: #2b1d0e; background: #e9c46a; }
+    .tarjeta { max-width: 640px; margin: 0 auto 12px; padding: 12px 14px 14px; border-radius: 12px; background: #f4e6c4 linear-gradient(180deg, #f8edd2, #ead39f); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+    h2 { margin: 0 0 6px; font: 19px "Rye", Georgia, serif; }
+    small, .ayuda { display: block; color: #6d4a1c; font-size: 12.5px; }
+    input { width: 100%; padding: 8px 10px; font: inherit; color: #2b1d0e; background: #fffaf0; border: 2px solid #c9a46a; border-radius: 8px; }
+    label { display: block; margin: 8px 0 3px; font-weight: 700; font-size: 13px; }
+    .fila { display: flex; gap: 6px; margin-top: 8px; }
+    button { padding: 9px 12px; font: inherit; font-weight: 700; color: #fff; background: #8a5a1c; border: 0; border-radius: 8px; cursor: pointer; }
+    button.castigo { background: #7a1010; }
+    button.novas { background: #3a3a3a; }
+    .lista { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .persona { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.55); }
+    .persona b { overflow-wrap: anywhere; }
+    .persona span { font-size: 12px; color: #6d4a1c; }
+    .persona button { padding: 6px 10px; font-size: 13px; }
+    .vacio { color: #6d4a1c; font-style: italic; }
+    .estado { min-height: 1.3em; margin-top: 8px; font-weight: 700; color: #2e6b2e; }
+    ol { margin: 6px 0 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    code { padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.08); }
+  </style>
+</head>
+<body>
+  <h1>🔒 Castigos</h1>
+  <div class="lema">CASTIGADO y NO VAS, con la foto de quien tú elijas</div>
+  <nav class="pestanas"><a href="ajustes.html">🤠 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a class="activa" href="castigos.html">🔒 Castigos</a></nav>
+
+  <section class="tarjeta">
+    <h2>Castigar a alguien</h2>
+    <small>Escribe su nombre de Twitch (o pulsa uno de la lista de abajo) y elige el cartel.</small>
+    <label for="usuario">Usuario de Twitch</label>
+    <input id="usuario" placeholder="por ejemplo: pepito_99" autocomplete="off">
+    <label for="motivo">Motivo (opcional, sale en el cartel)</label>
+    <input id="motivo" placeholder="por ejemplo: por spoilear el final" autocomplete="off">
+    <div class="fila">
+      <button class="castigo" data-tipo="castigo">🔒 CASTIGADO</button>
+      <button class="novas" data-tipo="novas">⛓️ NO VAS</button>
+    </div>
+    <div class="estado" id="estado" role="status"></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Los últimos que han escrito</h2>
+    <small>Se actualiza sola mientras la alerta está en OBS y estás en directo.</small>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Desde el chat</h2>
+    <p>Tú y tus moderadores podéis escribir en el chat:</p>
+    <ul>
+      <li><code id="cmd1">!castigo @usuario</code> → cartel <b>CASTIGADO</b>.</li>
+      <li><code id="cmd2">!novas @usuario</code> → cartel <b>NO VAS</b> con cadena y candado.</li>
+      <li>Puedes añadir un motivo: <code>!castigo @pepito por spoilear</code>.</li>
+      <li>Sin usuario (<code>!castigo</code>), se castiga al <b>último que escribió</b> en el chat.</li>
+    </ul>
+    <small>Los comandos, quién puede usarlos y los textos se cambian en 🤠 Carteles → «Castigos».</small>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Desde el Stream Deck (paso a paso)</h2>
+    <p>Necesitas el plugin oficial <b>Twitch</b> de Elgato (gratis, en la tienda del Stream Deck: Marketplace).</p>
+    <ol>
+      <li>Abre la aplicación <b>Stream Deck</b> en el ordenador.</li>
+      <li>En la lista de la derecha, busca <b>Twitch</b> y arrastra la acción <b>«Chat Message»</b> (Mensaje de chat) a un botón vacío.</li>
+      <li>La primera vez te pedirá <b>iniciar sesión con la cuenta de Lapoblet</b>. Acepta.</li>
+      <li>En el cuadro de texto del botón escribe <code>!castigo</code>. Así castiga al <b>último que escribió</b>.</li>
+      <li>Ponle de título «CASTIGO» y, si quieres, un icono.</li>
+      <li>Repite con otro botón y el texto <code>!novas</code> para el cartel <b>NO VAS</b>.</li>
+      <li>¿Siempre al mismo? Escribe su nombre: <code>!castigo @pepito</code>.</li>
+    </ol>
+    <small>¿No usas el plugin de Twitch? Abre este panel en OBS (menú Paneles → Paneles de navegador personalizados) y pulsa los botones de arriba: funciona igual.</small>
+  </section>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const t = SeBusca.textos.leer();
+    $("cmd1").textContent = `${t.comandoCastigo} @usuario`;
+    $("cmd2").textContent = `${t.comandoNoVas} @usuario`;
+
+    function ordenar(tipo, login, motivo, nombre) {
+      login = String(login || "").trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?twitch\.tv\//i, "").toLowerCase();
+      if (!/^[a-z0-9_]{3,25}$/.test(login)) {
+        $("estado").style.color = "#7a1010";
+        $("estado").textContent = "✘ Escribe un nombre de Twitch válido (letras, números y _).";
+        return;
+      }
+      if (SeBusca.textos.leer().castigos === "no") {
+        $("estado").style.color = "#7a1010";
+        $("estado").textContent = "✘ Los castigos están desactivados en 🤠 Carteles → «Castigos».";
+        return;
+      }
+      localStorage.setItem("seBusca.orden", JSON.stringify({ tipo, login, nombre: nombre || "", motivo: motivo || "", t: Date.now() }));
+      $("estado").style.color = "#2e6b2e";
+      $("estado").textContent = `✔ ${tipo === "novas" ? "NO VAS" : "CASTIGADO"} enviado a OBS para ${login}.`;
+    }
+
+    document.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => {
+      ordenar(b.dataset.tipo, $("usuario").value, $("motivo").value.trim());
+    }));
+
+    function pintarLista() {
+      let lista = [];
+      try { lista = JSON.parse(localStorage.getItem("seBusca.chat.recientes") || "[]"); } catch (_e) { /* vacía */ }
+      const caja = $("lista");
+      caja.replaceChildren();
+      if (!lista.length) {
+        const p = document.createElement("div");
+        p.className = "vacio";
+        p.textContent = "Aún no ha escrito nadie (o la alerta no está abierta en OBS).";
+        caja.appendChild(p);
+        return;
+      }
+      lista.forEach((r) => {
+        const fila = document.createElement("div");
+        fila.className = "persona";
+        const nombre = document.createElement("div");
+        const b = document.createElement("b");
+        b.textContent = r.nombre;
+        const hace = document.createElement("span");
+        const min = Math.round((Date.now() - r.t) / 60000);
+        hace.textContent = min < 1 ? " · ahora" : ` · hace ${min} min`;
+        nombre.append(b, hace);
+        const c = document.createElement("button");
+        c.className = "castigo"; c.textContent = "🔒 Castigado";
+        c.onclick = () => ordenar("castigo", r.login, $("motivo").value.trim(), r.nombre);
+        const n = document.createElement("button");
+        n.className = "novas"; n.textContent = "⛓️ No vas";
+        n.onclick = () => ordenar("novas", r.login, $("motivo").value.trim(), r.nombre);
+        fila.append(nombre, c, n);
+        caja.appendChild(fila);
+      });
+    }
+    pintarLista();
+    addEventListener("storage", (e) => { if (e.key === "seBusca.chat.recientes") pintarLista(); });
+    setInterval(pintarLista, 30000);
+  </script>
+</body>
+</html>

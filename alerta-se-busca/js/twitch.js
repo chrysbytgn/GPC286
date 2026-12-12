@@ -11,7 +11,7 @@
   ];
 
   function crearClienteTwitch(config) {
-    const { clientId, token, canal, onEvento, onEstado } = config;
+    const { clientId, token, canal, onEvento, onEstado, onChat } = config;
     const cacheAvatares = new Map();
     const vistos = new Set();
     let emisor = null;
@@ -88,6 +88,8 @@
         ["channel.chat.notification", "1", { broadcaster_user_id: emisor.id, user_id: emisor.id }],
         ["channel.follow", "2", { broadcaster_user_id: emisor.id, moderator_user_id: emisor.id }],
         ["channel.cheer", "1", { broadcaster_user_id: emisor.id }],
+        // Mensajes del chat: comandos de castigo y lista de quién escribe.
+        ["channel.chat.message", "1", { broadcaster_user_id: emisor.id, user_id: emisor.id }],
       ];
       for (const [tipo, version, condition] of extras) {
         try {
@@ -236,6 +238,19 @@
             vigilarConexion(30);
             const tipo = carga.subscription && carga.subscription.type;
             const ev = carga.event || {};
+            if (tipo === "channel.chat.message") {
+              if (onChat) {
+                const insignias = (ev.badges || []).map((b) => b.set_id);
+                onChat({
+                  login: ev.chatter_user_login,
+                  nombre: ev.chatter_user_name,
+                  texto: (ev.message && ev.message.text) || "",
+                  esEmisor: ev.chatter_user_id === emisor.id || insignias.includes("broadcaster"),
+                  esMod: insignias.includes("moderator") || insignias.includes("lead_moderator"),
+                });
+              }
+              return;
+            }
             if (tipo === "channel.chat.notification") {
               const datosSub = ev.notice_type === "sub" ? ev.sub : ev.notice_type === "resub" ? ev.resub : null;
               if (datosSub && datosSub.is_prime) marcarPrime(ev.chatter_user_login);
@@ -304,6 +319,17 @@
       return emisor;
     }
 
+    /** Nombre visible y avatar de un usuario por su login, o null. */
+    async function buscarUsuario(login) {
+      try {
+        const u = await obtenerUsuario(String(login).replace(/^@/, "").toLowerCase());
+        return u ? { login: u.login, nombre: u.display_name, avatar: u.profile_image_url } : null;
+      } catch (e) {
+        console.warn("[Se busca] No se pudo buscar el usuario:", e);
+        return null;
+      }
+    }
+
     /** Puntos de sub actuales del canal (1/2/6 por tier), o null. */
     async function obtenerPuntos() {
       try {
@@ -343,6 +369,7 @@
       iniciar,
       identificar,
       obtenerAvatar,
+      buscarUsuario,
       obtenerPuntos,
       obtenerInicioDirecto,
       detener() {

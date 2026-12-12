@@ -56,6 +56,18 @@
     .cifra-moneda { display: inline-flex; align-items: center; gap: 0.2em; vertical-align: middle; }
     .moneda img { height: 0.9em; width: auto; display: block; }
     .nombre-moneda { font-size: 0.5em; margin-left: 0.2em; letter-spacing: 2px; }
+    .cuadricula { display: grid; grid-template-columns: repeat(5, 200px); gap: 26px 30px; justify-content: center; margin: 10px 0 20px; max-width: 1300px; }
+    .mini { text-align: center; }
+    .mini .foto { width: 120px; height: 120px; padding: 6px; margin: 0 auto 8px; }
+    .mini .nombre { font-size: 24px; line-height: 1.1; }
+    .mini .dato { font-size: 18px; opacity: 0.85; margin-top: 2px; }
+    .cumple .foto { background: linear-gradient(135deg, #ff7aa8, #ffd36e, #7ad3ff); box-shadow: 0 0 0 4px #3a2410; }
+    .seguidor .foto { background: #e2c68c; box-shadow: 0 0 0 3px #3a2410; opacity: 0.95; }
+    .seguidor .foto img { filter: sepia(0.7); }
+    .castigo .foto { position: relative; background: #e2c68c; box-shadow: 0 0 0 4px #7a1010; }
+    .castigo .foto::after { content: ""; position: absolute; inset: 6px; background: repeating-linear-gradient(90deg, transparent 0 14%, rgba(40, 40, 40, 0.9) 14% 19%); }
+    .castigo .foto img { filter: grayscale(0.8); }
+    .castigo .nombre { color: #ff9b8a; }
     .vacio { font-size: 34px; text-align: center; max-width: 900px; margin: 60px 0; }
   </style>
 </head>
@@ -120,34 +132,109 @@
       return SeBusca.crearCifra(m, formatearNumero(valor)).el;
     }
 
-    function ficha(r, padre) {
-      const f = el("div", `ficha t${r.tier}${r.prime ? " prime" : ""}`, null, padre);
-      const foto = el("div", "foto", null, f);
-      const img = el("img", null, null, foto);
+    function foto(r, padre) {
+      const f = el("div", "foto", null, padre);
+      const img = el("img", null, null, f);
       img.src = r.avatar || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
+      return f;
+    }
+
+    function claseDe(r) {
+      if (r.tipo === "cumple") return "cumple";
+      if (r.tipo === "follow") return "seguidor";
+      if (r.tipo === "castigo" || r.tipo === "novas") return "castigo";
+      return `t${r.tier}${r.prime ? " prime" : ""}`;
+    }
+
+    function delitoDe(r) {
+      if (r.tipo === "bits") return `Disparó ${formatearNumero(r.cantidad)} bits en el saloon`;
+      if (r.tipo === "regalo") return `Por regalar ${r.cantidad} ${r.cantidad === 1 ? "suscripción" : "suscripciones"}`;
+      if (r.tipo === "regalado") return "Capturado con una sub de regalo";
+      if (r.tipo === "cumple") return "¡Cumplió años en pleno directo!";
+      if (r.tipo === "follow") return "Llegó al pueblo";
+      if (r.tipo === "castigo") return r.mensaje ? `Castigado: ${r.mensaje}` : "Castigado sin salir del saloon";
+      if (r.tipo === "novas") return r.mensaje ? `No va: ${r.mensaje}` : "Encadenado: no va";
+      const quien = r.prime ? "Prime" : `Tier ${r.tier}`;
+      return r.meses > 1 ? `${quien} · ${r.meses} meses en la banda` : `${quien} · se une a la banda`;
+    }
+
+    /** Ficha grande: una persona por línea, con foto, frase y recompensa. */
+    function ficha(r, padre) {
+      const f = el("div", `ficha ${claseDe(r)}`, null, padre);
+      foto(r, f);
       const txt = el("div", null, null, f);
       el("div", "nombre", r.usuario, txt);
-      const delito = r.tipo === "bits"
-        ? `Disparó ${SeBusca.formatearNumero(r.cantidad)} bits en el saloon`
-        : r.tipo === "regalo"
-        ? `Por regalar ${r.cantidad} ${r.cantidad === 1 ? "suscripción" : "suscripciones"}`
-        : r.tipo === "regalado" ? "Capturado con una sub de regalo"
-        : r.meses > 1 ? `${r.prime ? "Prime" : `Tier ${r.tier}`} · ${r.meses} meses en la banda` : `${r.prime ? "Prime" : `Tier ${r.tier}`} · se une a la banda`;
-      el("div", "delito", delito, txt);
+      el("div", "delito", delitoDe(r), txt);
+      if (!r.recompensa) return;
       const premio = el("div", "premio", "Recompensa: ", txt);
       premio.appendChild(cifraDe(r, r.recompensa || 0));
       if (r.objetivoAlcanzado) el("span", "estrellas", "🏆", premio);
       else if (r.puntosPlus > 0) el("span", "estrellas", "★".repeat(Math.min(6, r.puntosPlus)), premio);
     }
 
+    /** Muchas personas: cuadrícula compacta de fotos pequeñas con su nombre. */
+    function cuadricula(lista, padre) {
+      const g = el("div", "cuadricula", null, padre);
+      lista.forEach((r) => {
+        const c = el("div", `mini ${claseDe(r)}`, null, g);
+        foto(r, c);
+        el("div", "nombre", r.usuario, c);
+        if (r.tipo === "bits") el("div", "dato", `${formatearNumero(r.cantidad)} bits`, c);
+        else if (r.tipo === "regalo") el("div", "dato", `${r.cantidad} regaladas`, c);
+        else if (r.tipo === "novas") el("div", "dato", "no va", c);
+        else if (r.meses > 1) el("div", "dato", `${r.meses} meses`, c);
+      });
+    }
+
+    function seccion(titulo, lista, padre) {
+      if (!lista.length) return;
+      el("div", "seccion", `${titulo}${lista.length > 1 ? ` · ${lista.length}` : ""}`, padre);
+      if (lista.length >= agruparDesde) cuadricula(lista, padre);
+      else lista.forEach((r) => ficha(r, padre));
+    }
+
     const textos = SeBusca.textos.leer();
     SeBusca.textos.aplicarFuentes(textos);
+    const agruparDesde = Math.max(1, Number(obtener("agrupar", textos.creditosAgrupar)) || 6);
+
+    /** Quién cumplió años hoy (de la alerta de cumpleaños, carpeta cumple/). */
+    async function cumpleanosDeHoy() {
+      if (config.demo) return ["Vaquera_Feliz", "Tarta_Express"].map((u) => ({ tipo: "cumple", usuario: u }));
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem("cumple.mostrados") || "{}"); } catch (_e) { /* nada */ }
+      const hoy = new Date();
+      const clave = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+      if (d.dia !== clave) return [];
+      const lista = (d.usuarios || []).map((u) => ({ tipo: "cumple", usuario: u.nombre || u.usuario, login: u.usuario }));
+      if (config.clientId && config.token) {
+        const cliente = SeBusca.crearClienteTwitch({ clientId: config.clientId, token: config.token, canal: config.canal });
+        await Promise.all(lista.map(async (r) => { r.avatar = await cliente.obtenerAvatar(r.login); }));
+      }
+      return lista;
+    }
+
+    function demoMas() {
+      const extra = [];
+      ["Cuatrero77", "LaDiligencia", "Tumbleweed", "Polvorilla", "Rio_Grande", "Coyote_Fiel", "Bala_Perdida", "SaloonGirl"].forEach((u, i) =>
+        extra.push({ tipo: i % 3 ? "nuevo" : "renovacion", usuario: u, tier: 1, meses: i % 3 ? 1 : 3 + i, recompensa: 1000 * (i % 3 ? 1 : 3 + i), puntosPlus: 1 }));
+      ["Recien_Llegado", "Forastera_22", "Mirón_del_Pueblo", "Vaquerito"].forEach((u) => extra.push({ tipo: "follow", usuario: u }));
+      extra.push({ tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" });
+      extra.push({ tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" });
+      return extra.map((r, i) => ({ ...r, id: "x" + i, moneda: "propia", fecha: new Date().toISOString() }));
+    }
 
     async function montar() {
       const desde = config.demo ? new Date(0) : await inicioDelDirecto();
-      const registros = (config.demo ? demoDatos() : historial.desde(desde))
+      const todos = config.demo ? [...demoDatos(), ...demoMas()] : historial.desde(desde);
+      const registros = todos.filter((r) => !["follow", "castigo", "novas"].includes(r.tipo))
         .sort((a, b) => (b.tier - a.tier) || ((b.recompensa || 0) - (a.recompensa || 0)));
+      const castigados = textos.castigosEnCreditos === "si" || config.demo
+        ? todos.filter((r) => r.tipo === "castigo" || r.tipo === "novas") : [];
+      const seguidores = textos.creditosFollows !== "no"
+        ? (config.demo ? todos.filter((r) => r.tipo === "follow") : historial.followsDesde(desde).map((f) => ({ ...f, tipo: "follow" })))
+        : [];
+      const cumples = textos.creditosCumple !== "no" ? await cumpleanosDeHoy() : [];
       const rodillo = document.getElementById("rodillo");
       rodillo.replaceChildren();
 
@@ -156,28 +243,20 @@
       el("h1", null, textos.creditosTitulo, portada);
       el("div", "fecha", new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), portada);
 
-      if (!registros.length) {
+      if (!registros.length && !cumples.length && !seguidores.length && !castigados.length) {
         el("div", "vacio", "Hoy no se ha capturado a ningún forajido… pero el sheriff seguirá vigilando.", rodillo);
       }
-      const titulos = { 3: "CARTELES DE ORO", 2: "CARTELES DE PLATA", 1: "CARTELES DE PAPEL" };
-      const subs = registros.filter((r) => r.tipo !== "regalo" && r.tipo !== "bits");
-      const regalos = registros.filter((r) => r.tipo === "regalo");
-      const bits = registros.filter((r) => r.tipo === "bits")
-        .sort((a, b) => (b.cantidad || 0) - (a.cantidad || 0));
-      for (const t of [3, 2, 1]) {
-        const grupo = subs.filter((r) => Number(r.tier) === t);
-        if (!grupo.length) continue;
-        el("div", "seccion", titulos[t], rodillo);
-        grupo.forEach((r) => ficha(r, rodillo));
-      }
-      if (regalos.length) {
-        el("div", "seccion", "BENEFACTORES DE LA BANDA", rodillo);
-        regalos.forEach((r) => ficha(r, rodillo));
-      }
-      if (bits.length) {
-        el("div", "seccion", "PISTOLEROS DEL SALOON", rodillo);
-        bits.forEach((r) => ficha(r, rodillo));
-      }
+      const subs = registros.filter((r) => !["regalo", "bits"].includes(r.tipo));
+      seccion("CARTELES DE ORO", subs.filter((r) => Number(r.tier) === 3), rodillo);
+      seccion("CARTELES DE PLATA", subs.filter((r) => Number(r.tier) === 2), rodillo);
+      seccion("CARTELES DE PAPEL", subs.filter((r) => Number(r.tier) === 1 && !r.prime), rodillo);
+      seccion("CARTELES PRIME", subs.filter((r) => r.prime), rodillo);
+      seccion("BENEFACTORES DE LA BANDA", registros.filter((r) => r.tipo === "regalo"), rodillo);
+      const bits = registros.filter((r) => r.tipo === "bits").sort((a, b) => (b.cantidad || 0) - (a.cantidad || 0));
+      seccion("PISTOLEROS DEL SALOON", bits, rodillo);
+      seccion("🎂 CUMPLEAÑOS DEL DÍA", cumples, rodillo);
+      seccion("FORASTEROS NUEVOS", seguidores, rodillo);
+      seccion(textos.creditosCastigos, castigados, rodillo);
 
       if (registros.length) {
         const total = registros.reduce((s, r) => s + (r.recompensa || 0), 0);
@@ -188,11 +267,12 @@
         el("div", "total", "RECOMPENSA TOTAL DEL DÍA", fin);
         el("div", "cifra", null, fin).appendChild(cifraDe(registros[0], total));
         el("div", "plus", `${nSubs} ${nSubs === 1 ? "suscripción" : "suscripciones"} · +${puntos} puntos Plus` +
-          (nBits ? ` · ${SeBusca.formatearNumero(nBits)} bits` : ""), fin);
+          (nBits ? ` · ${formatearNumero(nBits)} bits` : ""), fin);
         el("div", "gracias", textos.creditosGracias, fin);
         el("div", "firma", "LAPOBLET", fin);
       } else {
         const fin = el("div", "final", null, rodillo);
+        el("div", "gracias", textos.creditosGracias, fin);
         el("div", "firma", "LAPOBLET", fin);
       }
       return rodillo;

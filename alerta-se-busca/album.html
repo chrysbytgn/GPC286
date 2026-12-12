@@ -73,6 +73,7 @@
       <option value="1">Tier 1 · papel</option>
       <option value="prime">Prime</option>
       <option value="bits">Bits</option>
+      <option value="castigos">Castigos</option>
       <option value="2">Tier 2 · plata</option>
       <option value="3">Tier 3 · oro</option>
     </select>
@@ -148,19 +149,21 @@
       }
       if (r.objetivoAlcanzado) add("span", "insignia", "🏆");
       else if (r.puntosPlus > 0) add("span", "insignia", "⭐");
-      add("div", "se", "SE BUSCA");
+      add("div", "se", r.tipo === "castigo" ? "CASTIGADO" : r.tipo === "novas" ? "NO VAS" : "SE BUSCA");
       const img = add("img");
       img.src = r.avatar || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
       add("div", "nombre", r.usuario);
-      const detalle = r.tipo === "bits"
+      const detalle = r.tipo === "castigo" ? `🔒 Castigado${r.mensaje ? ` · ${r.mensaje}` : ""}`
+        : r.tipo === "novas" ? `⛓️ No va${r.mensaje ? ` · ${r.mensaje}` : ""}`
+        : r.tipo === "bits"
         ? `${SeBusca.formatearNumero(r.cantidad)} bits`
         : r.tipo === "regalo"
         ? `Regaló ${r.cantidad} ${r.cantidad === 1 ? "sub" : "subs"} · Tier ${r.tier}`
         : r.tipo === "regalado" ? `Sub regalada · Tier ${r.tier}`
         : `${r.prime ? "Prime" : `Tier ${r.tier}`} · ${r.meses} ${r.meses === 1 ? "mes" : "meses"}`;
       add("div", "detalle", detalle);
-      add("div", "premio").appendChild(cifraDe(r, r.recompensa || 0));
+      if (r.recompensa) add("div", "premio").appendChild(cifraDe(r, r.recompensa));
       add("div", "hora", new Date(r.fecha).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }));
       return el;
     }
@@ -172,7 +175,7 @@
       const texto = $("buscar").value.trim().toLowerCase();
       const filtrados = lista()
         .filter((r) => !dia || claveDia(r.fecha) === dia)
-        .filter((r) => !tier || (tier === "prime" ? r.prime : tier === "bits" ? r.tipo === "bits" : String(r.tier) === tier && r.tipo !== "bits" && !(tier === "1" && r.prime)))
+        .filter((r) => !tier || (tier === "prime" ? r.prime : tier === "bits" ? r.tipo === "bits" : tier === "castigos" ? (r.tipo === "castigo" || r.tipo === "novas") : String(r.tier) === tier && !["bits", "castigo", "novas"].includes(r.tipo) && !(tier === "1" && r.prime)))
         .filter((r) => !texto || String(r.usuario).toLowerCase().includes(texto))
         .sort((a, b) => b.fecha.localeCompare(a.fecha));
 

@@ -10,10 +10,12 @@
     disparo: "Disparo de revólver",
     silbido: "Silbido del Oeste",
     espuelas: "Espuelas",
+    cerrojo: "Puerta de la cárcel",
+    cadenas: "Cadenas y candado",
     propio: "Mi propio sonido",
     ninguno: "Sin sonido",
   };
-  const CLAVES = ["1", "2", "3", "Prime", "Follow", "Bits"];
+  const CLAVES = ["1", "2", "3", "Prime", "Follow", "Bits", "Castigo", "NoVas"];
   const PREFIJO = "seBusca.sonido.";
 
   let ctx = null;
@@ -84,6 +86,25 @@
       tono(c, out, { f: 1100, f2: 1900, inicio: t, dur: 0.35, vol: 0.35 });
       tono(c, out, { f: 1900, f2: 1300, inicio: t + 0.42, dur: 0.7, vol: 0.35 });
     },
+    cerrojo(c, out, t) {
+      // Rejas que caen y portazo metálico.
+      ruido(c, out, { inicio: t, dur: 0.25, vol: 0.5, filtro: "bandpass", frec: 2500 });
+      tono(c, out, { f: 90, f2: 55, inicio: t + 0.25, dur: 0.5, vol: 0.9, tipo: "square" });
+      ruido(c, out, { inicio: t + 0.25, dur: 0.7, vol: 1.2, frec: 900 });
+      [620, 935, 1410].forEach((f) => tono(c, out, { f, inicio: t + 0.27, dur: 0.9, vol: 0.12, tipo: "triangle" }));
+      tono(c, out, { f: 2200, inicio: t + 0.9, dur: 0.08, vol: 0.2, tipo: "square" });
+    },
+    cadenas(c, out, t) {
+      for (let i = 0; i < 9; i++) {
+        const ti = t + i * 0.06 + Math.random() * 0.03;
+        ruido(c, out, { inicio: ti, dur: 0.07, vol: 0.5, filtro: "bandpass", frec: 3000 + Math.random() * 2500 });
+        tono(c, out, { f: 1800 + Math.random() * 1500, inicio: ti, dur: 0.12, vol: 0.06, tipo: "triangle" });
+      }
+      // Clic del candado
+      ruido(c, out, { inicio: t + 0.75, dur: 0.05, vol: 1, filtro: "highpass", frec: 1500 });
+      tono(c, out, { f: 1200, inicio: t + 0.75, dur: 0.06, vol: 0.3, tipo: "square" });
+      ruido(c, out, { inicio: t + 0.83, dur: 0.05, vol: 0.8, filtro: "highpass", frec: 2500 });
+    },
     espuelas(c, out, t) {
       for (let i = 0; i < 4; i++) {
         const ti = t + i * 0.32;
@@ -97,6 +118,8 @@
   function claveDe(cartel) {
     if (cartel && cartel.tipo === "follow") return "Follow";
     if (cartel && cartel.tipo === "bits") return "Bits";
+    if (cartel && cartel.tipo === "castigo") return "Castigo";
+    if (cartel && cartel.tipo === "novas") return "NoVas";
     if (cartel && cartel.estilo && cartel.estilo.includes("prime")) return "Prime";
     return String((cartel && cartel.tier) || 1);
   }
