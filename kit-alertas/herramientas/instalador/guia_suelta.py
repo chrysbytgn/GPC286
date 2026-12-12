@@ -43,23 +43,10 @@ def script(codigo):
 
 def alerta_suelta():
     html = leer("index.html")
-    html = html.replace('<link rel="stylesheet" href="estilos.css">', "<style>\n" + leer("estilos.css") + "\n</style>")
-    imagenes = {f"img/sheriff/{j}-{p}.png": png64(f"img/sheriff/{j}-{p}.png")
-                for j in ("chaleco", "clasica") for p in ("castigo", "raid", "vip", "duelo")}
-    imagenes["img/diligencia-coche.png"] = png64("img/diligencia-coche.png")
-    imagenes["img/diligencia-caballos.png"] = png64("img/diligencia-caballos.png")
-
-    def incrustar(m):
-        codigo = leer(m.group(1))
-        if m.group(1) == "js/alerta.js":
-            codigo = codigo.replace("`img/sheriff/${juego}-${pose}.png`",
-                                    "IMAGENES_GUIA[`img/sheriff/${juego}-${pose}.png`]")
-            for ruta in ("img/diligencia-coche.png", "img/diligencia-caballos.png"):
-                codigo = codigo.replace(f'"{ruta}"', f'IMAGENES_GUIA["{ruta}"]')
-        return script(codigo)
-
-    html = re.sub(r'<script src="([^"]+)"></script>', incrustar, html)
-    html = html.replace("<body>", "<body>\n" + script("var IMAGENES_GUIA = " + json.dumps(imagenes) + ";"), 1)
+    temas = "\n".join(leer(f"temas/{f.name}") for f in sorted((RAIZ / "temas").glob("*.css")))
+    html = html.replace('<link rel="stylesheet" href="estilos.css">', "<style>\n" + leer("estilos.css") + "\n" + temas + "\n</style>")
+    html = html.replace('<link rel="stylesheet" href="ambientes.css">', "<style>\n" + leer("ambientes.css") + "\n</style>")
+    html = re.sub(r'<script src="([^"]+)"></script>', lambda m: script(leer(m.group(1))), html)
     return html
 
 
@@ -67,9 +54,7 @@ def main(salida):
     guia = leer("guia.html")
     guia = guia.replace('<link rel="icon" href="herramientas/icono.ico">', "")
     guia = re.sub(r'<script src="([^"]+)"></script>', lambda m: script(leer(m.group(1))), guia)
-    for ruta, ancho, jpeg in (("ejemplos/tres-tiers.png", 1100, True), ("ejemplos/sheriff.png", None, False),
-                              ("ejemplos/diligencia.png", None, False)):
-        guia = guia.replace(f'src="{ruta}"', f'src="{png64(ruta, ancho, jpeg)}"')
+    guia = guia.replace('src="ejemplos/temas.png"', f'src="{png64("ejemplos/temas.png", 1400, True)}"')
     # Las demos cargan la alerta desde un blob (con #demo=1 para el modo de ejemplo).
     cargar = (
         "var GUIA_SUELTA = true;\n"

@@ -1,41 +1,51 @@
-# Alerta de suscripciones «SE BUSCA» · Lapoblet
+# Alertas Temáticas · kit de alertas de Twitch para OBS
 
-Alerta para OBS que convierte cada suscripción de Twitch en un cartel del Oeste.
+Alertas para OBS que convierten lo que pasa en tu directo (subs, bits, follows, raids, castigos, duelos, cumpleaños…) en carteles **con el tema que elijas**. Se instala en 5 minutos con un asistente sin tecnicismos y se cambia todo desde un panel dentro de OBS.
 
-![Carteles de Tier 1, 2 y 3](ejemplos/tres-tiers.png)
+![Los siete temas](ejemplos/temas.png)
 
-| Tier | Cartel | Avatar |
-| --- | --- | --- |
-| Tier 1 | Papel antiguo con bordes rasgados | Sepia |
-| Prime | Papel antiguo con tinta morada, corona y banda «PRIME» (o el de Tier 1, a elegir) | Sepia morado |
-| Tier 2 | Placa de plata con remaches y brillo | Blanco y negro |
-| Tier 3 | Placa de oro con brillo y destellos | Dorado |
-| Bits | Papel, plata u oro según la cantidad (1.000+ plata, 5.000+ oro), con banda morada de bits | Según el metal |
-| Follow | Aviso pequeño de papel, «FORASTERO», sin recompensa (se puede desactivar) | Sepia |
+## Temas
 
-- **Recompensa** = `base × meses × multiplicador del tier` (×1, ×2, ×5). Con la base por defecto (1.000): 12 meses de Tier 2 = 24.000.
-- **Moneda:** por defecto, los **poblets**, la moneda propia de Lapoblet (una moneda de oro con estrella de sheriff). También puede ser «puntos del canal», «bits» o cualquier símbolo, con tu propio icono y nombre.
-- **Rango** según la antigüedad: Forastero (1), Cuatrero (2+), Forajido (6+), Bandido peligroso (12+), Leyenda del Oeste (24+), Mito de la frontera (36+).
-- **Objetivo Plus:** cada cartel muestra cuántos puntos Plus suma la sub (Tier 1 = 1, Tier 2 = 2, Tier 3 = 6) y una barra hacia la meta (300 o 100). Si la sub suma, salen estrellas; si completa la meta, aparece la cinta «¡OBJETIVO PLUS CONSEGUIDO!» con lluvia de estrellas.
-- **Tamaño:** por defecto el cartel ocupa el 60 % y aparece a la derecha. Se puede cambiar en el instalador.
-- **Sonidos:** uno distinto por tipo de cartel (campana, monedas, disparo, silbido, espuelas o tu propio MP3), cada uno con su volumen.
-- **Panel de ajustes:** cambia títulos, frases, rangos, tipografías y sonidos, y activa o desactiva Prime, follows y bits. Tiene vista previa y un botón para probar el cartel en OBS.
-- **Diseño editable:** colores de letras, papel o metal y marco de cada cartel, una textura propia, tamaño y posición, desde el panel.
-- **Castigos:** carteles de broma CASTIGADO (rejas) y NO VAS (cadena y candado) con la foto de quien elijas, por comando de chat (`!castigo @usuario`, `!novas @usuario`), desde el panel 🔒 Castigos o desde el Stream Deck.
-- **Cumpleaños:** viene incluido (carpeta `cumple/`). Cargas un Excel con usuarios y fechas en la pestaña 🎂 Cumpleaños y, cuando alguien que cumple años escribe en el chat, sale su cartel una vez al día.
-- **Álbum:** todos los carteles quedan guardados y se pueden consultar por días en un panel de OBS.
-- **Raids, duelos, hitos, fianza y VIP:** cartel de raid con los espectadores, duelos con `!duelo @usuario`, cinta en las renovaciones de 6, 12, 24 y 36 meses, fianza pagada con puntos del canal y «Sheriff del pueblo» para los VIP.
-- **Extras del directo:** cartel del **primer forajido** (primer mensaje del directo), **aniversario de follow**, **apuestas** (predicciones de Twitch, al abrirlas y con el resultado) y una **diligencia** con la foto de quien escribe `!lurk`. Todo se enciende, se apaga y se edita en Ajustes.
-- **Mensajes y emotes:** los mensajes de resubs y bits salen en el cartel con sus emotes como imagen; los largos se encogen y se cortan con «…». Letra, tamaño, color y líneas se eligen en el panel. Los emotes del canal se cargan solos y se pueden **subir emotes propios** (PNG o GIF) para usarlos de adorno en cada cartel.
-- **Sitio y tamaño:** en una pantalla en miniatura se pulsa dónde va cada cartel; cada tipo puede tener su propio sitio y tamaño.
-- **Ranking del mes y saco del objetivo de subs:** dos fuentes de OBS aparte (`ranking.html` y `objetivo.html`), con sitio y tamaño editables.
-- **Créditos:** al final del directo, los «más buscados del día» por secciones (oro, plata, papel, Prime, regalos, bits, cumpleaños, seguidores nuevos, VIP, raids, duelos, **el más charlatán del saloon** y **el rey de los emotes** del chat y, si quieres, castigados). Cuando hay muchas personas del mismo tipo, se juntan en una cuadrícula de fotos pequeñas (el número se elige en el panel).
+| Tema | Carteles | Moneda | `!lurk` |
+| --- | --- | --- | --- |
+| 🤠 Lejano Oeste | «SE BUSCA» de papel, plata y oro | dólares | diligencia |
+| 🚀 Espacio | órdenes holográficas, titanio y plasma | créditos | nave |
+| 🐉 Fantasía medieval | edictos en pergamino, acero y oro con gemas | monedas de oro | dragón |
+| 🏴‍☠️ Piratas | carteles de la Armada, plata de galeón, cofres | doblones | barco |
+| 🌆 Cyberpunk | neón, cromo cian y oro holográfico con glitch | créditos | moto |
+| 👻 Terror | avisos de desaparecido, lápidas, oro maldito | almas | fantasma |
+| ✨ Básico | tarjetas limpias, para crear tu tema desde cero | puntos | globo |
 
-> **Puntos Plus:** Twitch no publica los puntos Plus por API. La barra parte de los puntos de sub del canal y suma 1/2/6 por cada sub de pago que llega; los regalos no suman. Es una guía aproximada, no la cifra oficial del panel de creador.
+- El tema cambia **todo a la vez**: textos, rangos, tipografías, colores, sonidos, animaciones, la moneda y el vehículo del `!lurk`.
+- Se elige en el **primer paso del instalador** y se cambia cuando quieras en **Ajustes → 🎨 Tema**.
+- **Tus temas:** copia uno de serie para retocarlo o crea uno desde cero. Cada tema guarda sus propios textos, colores e imágenes; se puede **guardar en un archivo** (`.tema.json`) y pasárselo a otra persona.
+- **Tus imágenes:** sube tu personaje (sale junto a castigos, raids, VIP y duelos), tu vehículo del `!lurk` y tu moneda.
+- **Ambientación de temporada** encima de cualquier tema: primavera, verano, otoño, invierno, lluvia, Halloween, Navidad, San Valentín, Año nuevo o la tuya. En «Automático» cambia sola según la fecha.
+
+## Qué hace
+
+- **Subs:** Tier 1, 2 y 3 (básico, plata y oro con el aspecto del tema), Prime y regalos, con la **foto de Twitch**. **Recompensa** = `base × meses × tier` (×1, ×2, ×5) y **rango** según la antigüedad.
+- **Bits, follows, raids, VIP, hitos** (6, 12, 24, 36 meses) y **objetivo Plus** aproximado.
+- **Comandos del chat:** `!castigo` y `!novas` (emisión y mods), `!duelo`, `!lurk`, `!fianza`, `!nofoto`/`!sifoto` y `!cumple 15/03`. Se pueden renombrar.
+- **Extras:** primera persona del directo, aniversario de follow, apuestas (predicciones), fianza con puntos del canal.
+- **Cumpleaños:** con un Excel o apuntándose cada cual con `!cumple 15/03` (solo se guarda día y mes; `!cumple borrar` para quitarse).
+- **Créditos de final de directo**, **ranking del mes**, **saco del objetivo de subs** y **álbum** de todos los carteles.
+- **Privacidad:** quien escribe `!nofoto` sale siempre con silueta; opción «Fuera de rankings y créditos».
+- **Accesibilidad y anti-spam:** modo con menos movimiento y sin destellos, volumen por tipo de cartel, sin repetir lo mismo en X segundos, máximo de carteles en cola y prioridad para subs, regalos y raids.
+
+## Antes y después del directo
+
+- **🎭 Modo ensayo** (`ensayo.html`): en 2 minutos simula una sub, una raid, un castigo, un duelo y a alguien sin foto, y revisa imágenes, sonido, privacidad y créditos.
+- **🛡️ Hoja rápida para mods** (`hoja-mods.html`): una página con los comandos que tienes puestos, quién puede usarlos, privacidad y qué hacer si aparece algo inapropiado. Para la segunda pantalla o imprimir.
+- **🎙️ En directo** (pestaña del Centro de mando): buscador, comandos con botón de copiar, «Probar este cartel» en OBS y versión instalada.
+- **🖼️ Tablón** (`tablon.html`): imagen para compartir con lo mejor del directo (primera persona del chat, campeón de duelos, liberados con fianza, rankings). Solo nombres, nunca fotos.
+- **🎛️ Stream Deck** (carpeta `streamdeck/`): iconos de cada tema para «Castigar», «No vas», «Duelo», «Pagar fianza» y «Lurk», con instrucciones en `LEEME.txt`.
+
+> **Puntos Plus:** Twitch no publica los puntos Plus por API. La barra parte de los puntos de sub del canal y suma 1/2/6 por cada sub de pago; los regalos no suman. Es una guía aproximada.
 
 ## Instalación
 
-Elige **una** de las opciones. Todas usan el mismo asistente de 6 pasos, que te dice exactamente qué copiar y dónde pegarlo, con dibujos de las ventanas de OBS y un apartado «Si algo falla».
+Elige **una** de las opciones. Todas usan el mismo asistente de 6 pasos (el primero es elegir tu tema), que te dice exactamente qué copiar y dónde pegarlo, con dibujos de las ventanas de OBS y un apartado «Si algo falla».
 
 ### Opción 0 · Instalador de Windows (.exe)
 
@@ -90,23 +100,24 @@ La dirección de la alerta y la de los créditos llevan el permiso de Twitch: **
 
 ## Privacidad: gente sin foto
 
-En **Ajustes → Privacidad** hay una lista de gente que no quiere que salga su foto. Quien está en ella sale siempre con una silueta y su nombre (carteles, duelos, castigos, diligencia, cumpleaños, álbum, créditos y rankings). Con **«Fuera de rankings y créditos»** tampoco aparece en ninguna clasificación ni en los créditos.
+En **Ajustes → Privacidad** hay una lista de gente que no quiere que salga su foto. Quien está en ella sale siempre con una silueta y su nombre (carteles, duelos, castigos, `!lurk`, cumpleaños, álbum, créditos, rankings y tablón). Con **«Fuera de rankings y créditos»** tampoco aparece en ninguna clasificación ni en los créditos.
 
-Desde el chat: `!nofoto` (cada uno para sí mismo), `!sifoto` para deshacerlo, y Lapoblet o sus mods `!nofoto @usuario`. Los comandos se pueden renombrar en Ajustes.
+Desde el chat: `!nofoto` (cada uno para sí mismo), `!sifoto` para deshacerlo, y quien emite o sus mods `!nofoto @usuario`. Los comandos se pueden renombrar en Ajustes.
 
 ## Centro de mando (fuera de OBS)
 
 Icono **«Alertas Temáticas - Centro de mando»** en el escritorio (o `CENTRO-DE-MANDO-WINDOWS.bat` si se instaló con el ZIP). Se abre en el navegador con:
 
+- **En directo:** comandos instalados con copiar y probar, hoja para mods y modo ensayo.
 - **Rankings** del día, del mes y del año: recompensa, meses, bits, regalos, mensajes, emotes, castigos y duelos.
-- **Álbum**, **Ajustes** y **Guía** interactiva para Lapoblet y los mods.
+- **Tablón**, **Álbum**, **Ajustes** y **Guía** interactiva para quien emite y los mods.
 
 Un programa pequeño (`herramientas/centro.ps1`, sin ventana) arranca con Windows, sincroniza los datos con OBS cada pocos segundos y guarda una copia en `%APPDATA%\AlertasTematicas` (copia diaria, las 7 últimas). Esa carpeta no se borra al actualizar ni al desinstalar.
 
 ## Cambiar textos, letras y sonidos
 
 1. Abre el panel **Ajustes** en OBS.
-2. Cambia lo que quieras: se guarda solo. Un campo vacío vuelve al texto original.
+2. Elige el tema arriba y cambia lo que quieras: se guarda solo, en ese tema. Un campo vacío usa el texto del tema.
 3. Pulsa un ejemplo (Sub nueva, Prime, Bits, Follow…) para verlo en la vista previa.
 4. Pulsa **📺 Probar este cartel en OBS** para verlo en tu escena real. Las pruebas no se guardan en el álbum.
 5. ¿Te has liado? **Restaurar textos originales** (pulsa dos veces) lo deja todo como al principio.
@@ -116,22 +127,23 @@ En las frases puedes usar `{canal}`, `{meses}`, `{cantidad}`, `{subs}` y `{bits}
 ## Castigos desde el Stream Deck
 
 1. Instala en el Stream Deck el plugin oficial **Twitch** de Elgato (gratis, en el Marketplace).
-2. Arrastra la acción **«Chat Message»** a un botón e inicia sesión con la cuenta de Lapoblet.
+2. Arrastra la acción **«Chat Message»** a un botón e inicia sesión con la cuenta del canal (o la del mod).
 3. Escribe `!castigo` en el texto del botón: castiga al **último que escribió** en el chat.
-4. Otro botón con `!novas` para el cartel NO VAS. Para alguien concreto: `!castigo @usuario`.
+4. Otros botones con `!novas`, `!fianza` (libera al último castigado), `!duelo @usuario` y `!lurk`.
+5. Pon los iconos de tu tema de la carpeta `streamdeck/` (instrucciones en `LEEME.txt`).
 
 Los mismos pasos están en la pestaña 🔒 Castigos del panel.
 
-## Prueba en directo real (lista para Lapoblet)
+## Prueba en directo real
 
-Antes del primer directo con la alerta, haz esta prueba de 10 minutos. Marca cada punto:
+Antes del primer directo con la alerta, haz el **modo ensayo** y después esta prueba de 10 minutos. Marca cada punto:
 
-1. ☐ En OBS, añade `&depurar=1` al final de la dirección de la alerta. Abajo a la izquierda debe poner **«Escuchando suscripciones de Lapoblet»**. Si sale un error en rojo, mira «Problemas frecuentes».
+1. ☐ En OBS, añade `&depurar=1` al final de la dirección de la alerta. Abajo a la izquierda debe poner **«Escuchando suscripciones de tu canal»**. Si sale un error en rojo, mira «Problemas frecuentes».
 2. ☐ En el panel **Ajustes**, pulsa **📺 Probar este cartel en OBS** con cada ejemplo. Deben salir en la escena y sonar (si no suena, mira el punto 8).
 3. ☐ Empieza un directo (puede ser en privado o con poco aviso).
-4. ☐ **Follow:** pide a alguien de confianza que te siga. Debe salir el cartel pequeño «FORASTERO».
+4. ☐ **Follow:** pide a alguien de confianza que te siga. Debe salir el cartel pequeño de follow.
 5. ☐ **Bits:** que alguien mande unos pocos bits (o pon «Bits mínimos» en 1). Debe salir el cartel de bits.
-6. ☐ **Sub o regalo:** regala tú una sub a un amigo desde otra cuenta, o espera la primera sub. Debe salir el cartel con su foto. Si es de Prime, el cartel morado.
+6. ☐ **Sub o regalo:** regala tú una sub a un amigo desde otra cuenta, o espera la primera sub. Debe salir el cartel con su foto. Si es de Prime, el cartel de Prime.
 7. ☐ **Renovación:** cuando alguien comparta su renovación en el chat, debe salir con sus meses y su mensaje.
 8. ☐ **Sonido:** en las propiedades de la fuente, marca **«Controlar audio mediante OBS»** y ajusta su volumen en el mezclador.
 9. ☐ **Álbum y créditos:** abre el panel Álbum (deben estar los carteles de la prueba) y pasa a la escena Créditos.
@@ -153,7 +165,8 @@ El asistente las rellena; aquí están por si quieres retocarlas a mano. Van tra
 | `posicion` | `derecha` | `centro`, `izquierda`, `derecha`, `arriba-izquierda`, `arriba-derecha`, `abajo-izquierda`, `abajo-derecha`. |
 | `duracion` | `9` | Segundos en pantalla. |
 | `base` | `1000` | Recompensa por mes en Tier 1. |
-| `moneda` | `propia` | `propia` (poblets), `puntos`, `bits` o cualquier símbolo (`€`, `🪙`…). |
+| `moneda` | `propia` | `propia` (la del tema), `puntos`, `bits` o cualquier símbolo (`€`, `🪙`…). |
+| `tema` | el del instalador | Tema inicial (`oeste`, `espacio`, `fantasia`, `piratas`, `cyberpunk`, `terror`, `neutro`). Solo se usa si en Ajustes no se ha elegido otro. |
 | `nombre_moneda` | según la moneda | Texto bajo la cifra. `-` para no mostrar ninguno. |
 | `icono` | — | Dirección de una imagen para usarla como icono de la moneda (por ejemplo, el de tus puntos de canal). |
 | `objetivo` | `300` | Meta de puntos Plus. `0` oculta la barra. |
@@ -169,12 +182,12 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 
 - **No aparece nada:** añade `&depurar=1` a la dirección y mira la esquina. Los errores también se ven 20 segundos al cargar la fuente.
 - **«Token no válido o caducado»:** abre el instalador, repite el paso 3 y pega la nueva dirección en OBS.
-- **«El token es de X, pero el canal es Y»:** repite el paso 3 iniciando sesión como Lapoblet.
+- **«El token es de X, pero el canal es Y»:** repite el paso 3 iniciando sesión con la cuenta del canal.
 - **Las renovaciones no salen todas:** Twitch solo avisa de una renovación cuando el suscriptor la comparte en el chat.
 - **No salen Prime, follows, bits, raids, VIP, fianza, apuestas o aniversarios:** repite el paso 3 del instalador para dar los permisos nuevos y vuelve a pegar la dirección en OBS. Mira también que estén activados en el panel de ajustes.
 - **No suena:** marca «Controlar audio mediante OBS» en la fuente de la alerta y sube su volumen en el mezclador. Mira que el sonido no esté en «Sin sonido» en los ajustes.
 - **Cambio algo en Ajustes y la alerta no se entera:** abre el panel desde OBS, no desde Chrome.
-- **Letras distintas:** la alerta usa Google Fonts (Rye y Special Elite), así que OBS necesita internet.
+- **Letras distintas:** las letras de cada tema vienen de Google Fonts, así que OBS necesita internet.
 
 ## Archivos
 
@@ -184,19 +197,22 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `index.html` | La alerta (fuente de OBS). |
 | `creditos.html` | Créditos de final de directo (fuente de OBS). |
 | `album.html` | Álbum de carteles (panel de OBS). |
-| `ajustes.html` | Panel de ajustes: textos, letras, diseño, sonidos y tipos de cartel (panel de OBS). |
+| `ajustes.html` | Panel de ajustes: tema, ambientación, imágenes, textos, letras, diseño, sonidos, accesibilidad y tipos de cartel (panel de OBS). |
+| `temas/`, `js/temas.js`, `js/temas-serie.js` | Los temas: estilos y textos de cada uno. |
+| `js/ambientes.js`, `ambientes.css` | Ambientaciones de temporada. |
+| `ensayo.html`, `hoja-mods.html`, `vivo.html`, `tablon.html` | Modo ensayo, hoja para mods, pestaña «En directo» y tablón para compartir. |
+| `streamdeck/` | Iconos de Stream Deck por tema. |
 | `castigos.html` | Panel de castigos y guía del Stream Deck. |
 | `cumple/` | Cumpleaños del chat (va dentro de la alerta; su panel es la pestaña 🎂). |
 | `ranking.html` | Ranking del mes (fuente de OBS). |
 | `objetivo.html` | Saco del objetivo de subs (fuente de OBS). |
 | `prueba.html` | Panel de pruebas. |
 | `centro.html`, `CENTRO-DE-MANDO-WINDOWS.bat`, `herramientas/centro.*` | Centro de mando fuera de OBS y su sincronización. |
-| `guia.html` | Guía interactiva para Lapoblet y los mods. |
+| `guia.html` | Guía interactiva para quien emite y los mods. |
 | `Guia-Alertas-Tematicas.pdf` | La guía para imprimir (3 páginas). Se genera con `guia.html?imprimir=1`. |
-| `img/` | Diligencia de Lapoblet para `!lurk`. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
 | `herramientas/instalador/` | Instalador `.exe` de Windows (NSIS): `construir.sh` genera el `.exe` y el `.zip`. |
-| `js/` | Lógica: recompensa, moneda, textos, sonidos, Twitch (EventSub y Helix), historial y dibujo del cartel. |
+| `js/` | Lógica: recompensa, moneda, textos, sonidos, vehículos, Twitch (EventSub y Helix), historial y dibujo del cartel. |
 
 ---
 

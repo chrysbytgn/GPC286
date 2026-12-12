@@ -104,6 +104,9 @@ Section "Alertas Temáticas"
   CreateShortcut "$SMPROGRAMS\Alertas Temáticas\Alertas Temáticas - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMPROGRAMS\Alertas Temáticas\Alertas Temáticas - Guía.lnk" "$INSTDIR\guia.html" "" "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMPROGRAMS\Alertas Temáticas\Alertas Temáticas - Guía para imprimir (PDF).lnk" "$INSTDIR\Guia-Alertas-Tematicas.pdf"
+  CreateShortcut "$SMPROGRAMS\Alertas Temáticas\Alertas Temáticas - Hoja para mods.lnk" "$INSTDIR\hoja-mods.html" "" "$INSTDIR\herramientas\icono.ico"
+  CreateShortcut "$SMPROGRAMS\Alertas Temáticas\Alertas Temáticas - Modo ensayo.lnk" "$INSTDIR\ensayo.html" "" "$INSTDIR\herramientas\icono.ico"
+  CreateShortcut "$SMPROGRAMS\Alertas Temáticas\Alertas Temáticas - Iconos de Stream Deck.lnk" "$INSTDIR\streamdeck" "" "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMSTARTUP\Alertas Temáticas - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs"' "$INSTDIR\herramientas\icono.ico"
   ; Lo pone en marcha ya, sin esperar a reiniciar.
   Exec '"$SYSDIR\wscript.exe" "$INSTDIR\herramientas\centro.vbs"'

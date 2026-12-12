@@ -8,6 +8,8 @@ SALIDA=$(realpath -m "${1:-../../../dist}")
 mkdir -p "$SALIDA"
 FECHA=$(date +%Y.%m.%d)
 VERSION="$(date +%Y).$(date +%-m).$(date +%-d).$(date +%-H)"
+# La versión que enseñan la pestaña «En directo» y la hoja para mods.
+echo "globalThis.KitAlertas = globalThis.KitAlertas || {}; globalThis.KitAlertas.version = \"$VERSION\";" > ../../js/version.js
 makensis -V2 -DVERSION="$VERSION" -DSALIDA="$SALIDA/AlertasTematicas-Instalador.exe" alertas.nsi
 cd ../../..
 rm -f "$SALIDA/kit-alertas.zip"
