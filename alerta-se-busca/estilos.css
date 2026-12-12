@@ -160,21 +160,6 @@ html, body {
   opacity: 0.8;
 }
 
-.sello {
-  position: absolute;
-  top: 300px;
-  right: 6px;
-  z-index: 4;
-  padding: 6px 14px;
-  font-family: var(--fuente-titulo);
-  font-size: 24px;
-  white-space: nowrap;
-  border: 4px double currentColor;
-  border-radius: 6px;
-  transform: rotate(-16deg) scale(3);
-  opacity: 0;
-  mix-blend-mode: multiply;
-}
 
 /* --- Tier 1: papel antiguo ----------------------------------------------- */
 
@@ -194,7 +179,6 @@ html, body {
 }
 .papel .marco img { filter: sepia(0.9) contrast(1.15) brightness(0.95); }
 .papel .recompensa { color: #5a1a0a; }
-.papel .sello { color: #a3171b; }
 .papel.entrando .cuerpo { animation: balanceo 4.5s ease-in-out 1.2s infinite; }
 
 /* --- Metal común (plata y oro) ------------------------------------------- */
@@ -255,7 +239,6 @@ html, body {
   box-shadow: 0 0 0 2px #2b3137;
 }
 .plata .marco img { filter: grayscale(1) contrast(1.2) brightness(1.05); }
-.plata .sello { color: #1f3f6b; mix-blend-mode: normal; }
 
 /* --- Tier 3: oro --------------------------------------------------------- */
 
@@ -277,7 +260,6 @@ html, body {
   box-shadow: 0 0 0 2px #3d2603, 0 0 18px rgba(255, 215, 90, 0.9);
 }
 .oro .marco img { filter: sepia(0.55) saturate(1.5) contrast(1.1) brightness(1.05); }
-.oro .sello { color: #8b0d12; mix-blend-mode: normal; }
 .oro.entrando { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(255, 205, 70, 0.75)); }
 
 .chispa {
@@ -298,12 +280,10 @@ html, body {
   opacity: 1;
   animation: caida 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-.cartel.entrando .sello { animation: sellar 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 2.9s forwards; }
 .cartel.saliendo {
   opacity: 1;
   animation: salida 0.9s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
 }
-.cartel.saliendo .sello { opacity: 0.85; transform: rotate(-16deg) scale(1); }
 
 @keyframes caida {
   0%   { transform: translateY(-120vh) rotate(-14deg); }
@@ -324,10 +304,6 @@ html, body {
   50%      { transform: rotate(0.8deg); }
 }
 
-@keyframes sellar {
-  0%   { opacity: 0; transform: rotate(-16deg) scale(3); }
-  100% { opacity: 0.85; transform: rotate(-16deg) scale(1); }
-}
 
 @keyframes latido {
   0%   { transform: scale(1); }

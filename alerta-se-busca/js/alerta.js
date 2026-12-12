@@ -121,9 +121,6 @@
       crearElemento("div", "pie", `Oficina del sheriff de ${nombreCanal} · ${datos.nombreTier}`),
     );
 
-    const sello = crearElemento("div", "sello", datos.sello);
-    cuerpo.appendChild(sello);
-
     if (datos.estilo === "oro") {
       for (let i = 0; i < 10; i++) {
         const chispa = crearElemento("span", "chispa");

@@ -47,5 +47,4 @@ Deno.test("regalo anónimo", () => {
   igual(c.nombre, "Forajido anónimo");
   igual(c.estilo, "papel");
   igual(c.recompensa, 5000);
-  igual(c.sello, "REGALO ×5");
 });

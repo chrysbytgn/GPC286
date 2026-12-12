@@ -17,7 +17,7 @@ El rango crece con la antigüedad: Forastero (1), Cuatrero (2+), Forajido (6+), 
 
 Eventos que escucha (Twitch EventSub por WebSocket):
 
-- `channel.subscribe`: suscripción nueva («¡NUEVO FORAJIDO!»).
+- `channel.subscribe`: suscripción nueva.
 - `channel.subscription.message`: renovación compartida en el chat, con los meses acumulados y el mensaje.
 - `channel.subscription.gift`: regalo de suscripciones; el cartel es del que regala (o «Forajido anónimo»).
 

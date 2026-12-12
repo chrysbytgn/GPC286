@@ -82,7 +82,6 @@
 
     let cantidad;
     let delito;
-    let sello;
     let rangoTexto;
 
     if (tipo === "regalo") {
@@ -90,19 +89,15 @@
       delito = `Por regalar ${cantidad} ${
         plural(cantidad, "suscripción", "suscripciones")
       } a la banda de ${canal}`;
-      sello = `REGALO ×${cantidad}`;
       rangoTexto = rango(RANGOS_REGALO, cantidad);
     } else {
       cantidad = tipo === "renovacion" ? entero(evento.meses, 1) : 1;
       if (tipo === "renovacion" && cantidad > 1) {
         delito = `Por ${cantidad} meses cabalgando con ${canal}`;
-        sello = `${cantidad} MESES`;
       } else if (tipo === "regalado") {
         delito = `Capturado con una suscripción de regalo`;
-        sello = "¡REGALADO!";
       } else {
         delito = `Por unirse a la banda de ${canal}`;
-        sello = "¡NUEVO FORAJIDO!";
       }
       rangoTexto = rango(RANGOS_MESES, cantidad);
     }
@@ -118,7 +113,6 @@
       login: anonimo ? null : (evento.login || null),
       anonimo,
       delito,
-      sello,
       rango: rangoTexto,
       cantidad,
       recompensa,
