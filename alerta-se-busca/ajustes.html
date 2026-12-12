@@ -188,6 +188,14 @@
           <div><label for="lurk">Diligencia</label><select id="lurk" data-campo="lurk"><option value="si">Sí</option><option value="no">No</option></select></div>
           <div><label for="lurkAltura">Por dónde pasa</label><select id="lurkAltura" data-campo="lurkAltura"><option value="abajo">Por abajo</option><option value="arriba">Por arriba</option></select></div>
         </div>
+        <label for="lurkEstilo">Dibujo</label><select id="lurkEstilo" data-campo="lurkEstilo"><option value="lapoblet">La de Lapoblet (contigo de cochera)</option><option value="dibujo">La clásica dibujada</option></select>
+        <div class="doble">
+          <div><label for="lurkTamano">Tamaño</label><select id="lurkTamano" data-campo="lurkTamano"><option value="60">Pequeña</option><option value="80">Mediana</option><option value="100">Normal</option><option value="130">Grande</option><option value="160">Muy grande</option></select></div>
+          <div><label for="lurkSegundos">Segundos en cruzar</label><select id="lurkSegundos" data-campo="lurkSegundos"><option value="7">7 (rápida)</option><option value="11">11 (normal)</option><option value="16">16 (lenta)</option></select></div>
+        </div>
+        <label for="lurk-imagen">Tu propia diligencia (opcional)</label>
+        <small>Sube una imagen PNG con fondo transparente o un GIF animado (máx. 2 MB), con la diligencia mirando hacia la <b>derecha</b>. La foto de quien hace lurk sale en un medallón encima. Si subes una, se usa en lugar del «Dibujo» de arriba.</small>
+        <div class="fila" style="display:flex;gap:8px;margin-top:6px"><input id="lurk-imagen" type="file" accept="image/png,image/gif,image/webp"><button type="button" class="secundario oscuro" id="lurk-quitar" style="padding:6px 10px">Quitar la mía</button></div>
         <div class="doble">
           <div><label for="comandoLurk">Comando</label><input id="comandoLurk" data-campo="comandoLurk"></div>
           <div><label for="textoLurk">Texto</label><input id="textoLurk" data-campo="textoLurk"></div>
@@ -825,6 +833,28 @@
       lector.readAsDataURL(f);
     });
     globalThis.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("seBusca.emotes")) pintarEmotes(); });
+
+    // ----- Diligencia propia (!lurk) -----
+    $("lurk-imagen").addEventListener("change", () => {
+      const f = $("lurk-imagen").files[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 2 MB)."; return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          localStorage.setItem("seBusca.lurkImagen", lector.result);
+          $("estado").textContent = "✔ Diligencia propia guardada. Pulsa «Ver diligencia» para verla.";
+          mostrar("lurk");
+        } catch (_e) { $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña."; }
+      };
+      lector.readAsDataURL(f);
+    });
+    $("lurk-quitar").addEventListener("click", () => {
+      localStorage.removeItem("seBusca.lurkImagen");
+      $("lurk-imagen").value = "";
+      $("estado").textContent = "✔ Vuelve la diligencia de serie.";
+      mostrar("lurk");
+    });
     [...T.FUENTES_TITULO, ...T.FUENTES_TEXTO].forEach((f) => {
       const l = document.createElement("link");
       l.rel = "stylesheet";

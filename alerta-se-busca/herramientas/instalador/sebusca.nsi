@@ -38,7 +38,7 @@ VIAddVersionKey /LANG=1034 "ProductVersion" "${VERSION}"
 Var YaInstalado
 
 !define MUI_WELCOMEPAGE_TITLE "Se busca · alertas de Twitch para OBS"
-!define MUI_WELCOMEPAGE_TEXT "Este programa instala (o actualiza) los carteles «Se busca» en tu ordenador.$\r$\n$\r$\nSi ya lo tenías instalado, se actualiza sin perder nada: tus ajustes, el álbum, los castigos, los cumpleaños, los sonidos, las imágenes y la conexión con Twitch se quedan como estaban.$\r$\n$\r$\nPulsa «Siguiente» para continuar.$\r$\n$\r$\n${COPY}"
+!define MUI_WELCOMEPAGE_TEXT "Este programa instala (o actualiza) los carteles «Se busca» en tu ordenador.$\r$\n$\r$\nSi ya lo tenías instalado, se actualiza sin perder nada: tus ajustes, el álbum, los castigos, los cumpleaños, los sonidos, las imágenes y la conexión con Twitch se quedan como estaban.$\r$\n$\r$\nTambién instala el «Centro de mando»: un acceso directo en el escritorio para ver los rankings, el álbum y los ajustes aunque OBS esté cerrado.$\r$\n$\r$\nPulsa «Siguiente» para continuar.$\r$\n$\r$\n${COPY}"
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SaltarCarpetaSiActualiza
 !define MUI_DIRECTORYPAGE_TEXT_TOP "Carpeta donde se guardan los carteles. Si no sabes qué poner, déjala como está.$\r$\nSi ya los tenías instalados en otra carpeta (con el ZIP), elige esa misma carpeta."
@@ -98,6 +98,14 @@ Section "Se busca"
   CreateShortcut "$SMPROGRAMS\Se busca\Desinstalar Se busca.lnk" "$INSTDIR\Desinstalar.exe"
   CreateShortcut "$DESKTOP\Se busca.lnk" "$INSTDIR\INSTALAR-WINDOWS.bat" "" "$INSTDIR\herramientas\icono.ico"
 
+  ; Centro de mando: rankings, álbum, ajustes y guía fuera de OBS.
+  ; Arranca solo con Windows (sin ventana) y guarda una copia de los datos.
+  CreateShortcut "$DESKTOP\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
+  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
+  CreateShortcut "$SMSTARTUP\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs"' "$INSTDIR\herramientas\icono.ico"
+  ; Lo pone en marcha ya, sin esperar a reiniciar.
+  Exec '"$SYSDIR\wscript.exe" "$INSTDIR\herramientas\centro.vbs"'
+
   WriteRegStr HKCU "${CLAVE}" "Carpeta" "$INSTDIR"
   WriteRegStr HKCU "${CLAVE}" "Version" "${VERSION}"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
@@ -112,6 +120,9 @@ SectionEnd
 
 Section "Uninstall"
   Delete "$DESKTOP\Se busca.lnk"
+  Delete "$DESKTOP\Se busca - Centro de mando.lnk"
+  Delete "$SMSTARTUP\Se busca - Centro de mando.lnk"
+  ; Los datos guardados (%APPDATA%\SeBusca) se conservan a propósito.
   RMDir /r "$SMPROGRAMS\Se busca"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${CLAVE}"

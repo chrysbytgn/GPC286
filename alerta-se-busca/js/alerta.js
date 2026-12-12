@@ -746,20 +746,58 @@
   function lanzarDiligencia(nombre, avatar, t) {
     const d = document.createElement("div");
     d.className = `diligencia ${t.lurkAltura === "arriba" ? "arriba" : "abajo"}`;
-    d.style.setProperty("--viaje", "10s");
-    if (diligenciasEnCamino > 0) d.style.animationDelay = `${diligenciasEnCamino * 2.5}s`;
+    const tam = Math.min(200, Math.max(40, Number(t.lurkTamano) || 100)) / 100;
+    d.style.setProperty("--tam", String(tam));
+    d.style.setProperty("--viaje", `${Math.max(5, Number(t.lurkSegundos) || 11)}s`);
+    if (diligenciasEnCamino > 0) d.style.animationDelay = `${diligenciasEnCamino * 3}s`;
     diligenciasEnCamino++;
-    const coche = document.createElement("div");
-    coche.style.position = "relative";
-    coche.innerHTML = DILIGENCIA_SVG;
-    const ventana = crearElemento("div", "ventana", "");
-    const img = document.createElement("img");
-    img.src = avatar || SILUETA_LURK;
-    img.alt = "";
-    ventana.appendChild(img);
-    coche.appendChild(ventana);
+    const coche = crearElemento("div", "coche", "");
+    let propia = null;
+    try { propia = localStorage.getItem("seBusca.lurkImagen"); } catch (_e) { /* nada */ }
+    if (propia) {
+      // Imagen o GIF subido por Lapoblet: la foto va en un medallón encima.
+      const img = document.createElement("img");
+      img.className = "diligencia-propia";
+      img.src = propia;
+      img.alt = "";
+      coche.appendChild(img);
+      const medallon = document.createElement("img");
+      medallon.className = "medallon-lurk";
+      medallon.src = avatar || SILUETA_LURK;
+      medallon.alt = "";
+      coche.appendChild(medallon);
+    } else if (t.lurkEstilo === "dibujo") {
+      coche.innerHTML = global.SeBusca.diligencia.svg(avatar || "");
+    } else {
+      // Diligencia de Lapoblet: la foto del que se va va detrás de la ventana
+      // y los caballos galopan por su cuenta (dos capas).
+      coche.classList.add("lapoblet");
+      const foto = document.createElement("img");
+      foto.className = "ventana-lurk";
+      foto.src = avatar || SILUETA_LURK;
+      foto.alt = "";
+      const dibujoCarro = document.createElement("img");
+      dibujoCarro.className = "dibujo";
+      dibujoCarro.src = "img/diligencia-coche.png";
+      dibujoCarro.alt = "";
+      const carro = crearElemento("div", "capa-carro", "");
+      carro.append(foto, dibujoCarro);
+      const caballos = document.createElement("img");
+      caballos.className = "capa-caballos dibujo";
+      caballos.src = "img/diligencia-caballos.png";
+      caballos.alt = "";
+      coche.append(carro, caballos);
+    }
+    // Polvo que levantan las ruedas y los cascos.
+    for (let i = 0; i < 14; i++) {
+      const p = crearElemento("span", "polvo", "");
+      p.style.left = `${Math.random() * 90}%`;
+      p.style.animationDelay = `${(Math.random() * 1.2).toFixed(2)}s`;
+      p.style.setProperty("--s", (0.6 + Math.random() * 0.9).toFixed(2));
+      coche.appendChild(p);
+    }
     const texto = crearElemento("div", "texto-lurk", global.SeBusca.plantilla(t.textoLurk, { usuario: nombre, canal: nombreCanal }));
-    d.append(texto, coche);
+    d.append(coche, texto);
     document.body.appendChild(d);
     if (!config.mudo) global.SeBusca.sonidos.sonarCartel({ tipo: "lurk" }, textos);
     d.addEventListener("animationend", (e) => {
@@ -769,25 +807,11 @@
     });
   }
   const SILUETA_LURK = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='%23e9d3a1'/><circle cx='5' cy='4' r='2' fill='%233a2410'/><path d='M1.5 10a3.5 3.5 0 0 1 7 0z' fill='%233a2410'/></svg>";
-  const DILIGENCIA_SVG = `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect x="70" y="10" width="160" height="12" rx="4" fill="#5c3519"/>
-    <rect x="80" y="2" width="70" height="12" rx="3" fill="#8a5a2b"/>
-    <path d="M60 20h180l-10 100H70z" fill="#9a2a1a" stroke="#3a1a0a" stroke-width="5"/>
-    <rect x="104" y="20" width="90" height="76" rx="8" fill="#3a1a0a"/>
-    <path d="M60 60h20M220 60h20" stroke="#e8b923" stroke-width="4"/>
-    <rect x="232" y="78" width="56" height="8" rx="3" fill="#5c3519"/>
-    <g fill="#2b1a0c" stroke="#e8b923" stroke-width="4">
-      <circle cx="95" cy="128" r="34"/><circle cx="215" cy="134" r="28"/>
-    </g>
-    <g stroke="#e8b923" stroke-width="3">
-      <path d="M95 94v68M61 128h68M71 104l48 48M119 104l-48 48"/>
-      <path d="M215 106v56M187 134h56M195 114l40 40M235 114l-40 40"/>
-    </g>
-  </svg>`;
 
   function alChat(m) {
     const t = global.SeBusca.mezclarTextos(textos);
     contarChat(m, t);
+    if (!m.esEmisor && !esBot(m.login, t)) global.SeBusca.rankings.anotarChat(m.login, m.nombre, m.emotes);
     if (!m.esEmisor && !esBot(m.login, t)) {
       primerForajido(m, t);
       aniversarioFollow(m, t);
@@ -866,6 +890,8 @@
       onChat: alChat,
     });
     cliente.iniciar();
+    // Copia en el disco y Centro de mando del PC (si está instalado).
+    if (global.SeBusca.sincronizar) global.SeBusca.sincronizar.iniciar(20000);
 
     // Puntos actuales para el objetivo Plus (se resincronizan cada 5 min).
     const sincronizarPuntos = async () => {

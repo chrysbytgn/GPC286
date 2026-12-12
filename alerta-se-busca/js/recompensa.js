@@ -104,6 +104,9 @@
     comandoLurk: "!lurk",
     textoLurk: "{usuario} se va en la diligencia… ¡vuelve pronto!",
     lurkAltura: "abajo", // abajo | arriba
+    lurkEstilo: "lapoblet", // lapoblet (su dibujo) | dibujo (la de serie)
+    lurkTamano: "100", // %
+    lurkSegundos: "11",
     // Saco del objetivo de subs (objetivo.html).
     objetivoTitulo: "BOTÍN DE LA BANDA",
     objetivoSubs: "100",
