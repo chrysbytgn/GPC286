@@ -5,14 +5,38 @@
   "use strict";
 
   const SONIDOS = {
-    campana: "Campana del saloon",
+    campana: "🤠 Campana del saloon",
     monedas: "Lluvia de monedas",
-    disparo: "Disparo de revólver",
-    silbido: "Silbido del Oeste",
-    espuelas: "Espuelas",
+    disparo: "🤠 Disparo de revólver",
+    silbido: "🤠 Silbido del Oeste",
+    espuelas: "🤠 Espuelas",
     cerrojo: "Puerta de la cárcel",
     cadenas: "Cadenas y candado",
-    estampida: "Estampida de caballos",
+    estampida: "🤠 Estampida de caballos",
+    radar: "🚀 Radar",
+    laser: "🚀 Disparo láser",
+    teletransporte: "🚀 Teletransporte",
+    despegue: "🚀 Despegue",
+    alarma: "🚀 Alarma de la nave",
+    fanfarria: "🐉 Fanfarria real",
+    espada: "🐉 Choque de espadas",
+    magia: "🐉 Hechizo mágico",
+    cuerno: "🐉 Cuerno de guerra",
+    campanaBarco: "🏴‍☠️ Campana del barco",
+    canonazo: "🏴‍☠️ Cañonazo",
+    cofre: "🏴‍☠️ Cofre del tesoro",
+    olas: "🏴‍☠️ Olas",
+    datos: "🌆 Pitidos de datos",
+    sinte: "🌆 Sintetizador",
+    bajo: "🌆 Bajo electrónico",
+    glitch: "🌆 Glitch",
+    campanada: "👻 Campanada de iglesia",
+    latido: "👻 Latido",
+    chirrido: "👻 Puerta que chirría",
+    viento: "👻 Viento fantasma",
+    trueno: "👻 Trueno",
+    exito: "✨ Aviso alegre",
+    pop: "✨ Pop",
     propio: "Mi propio sonido",
     ninguno: "Sin sonido",
   };
@@ -117,6 +141,103 @@
       ruido(c, out, { inicio: t + 0.75, dur: 0.05, vol: 1, filtro: "highpass", frec: 1500 });
       tono(c, out, { f: 1200, inicio: t + 0.75, dur: 0.06, vol: 0.3, tipo: "square" });
       ruido(c, out, { inicio: t + 0.83, dur: 0.05, vol: 0.8, filtro: "highpass", frec: 2500 });
+    },
+    // --- Espacio ---
+    radar(c, out, t) {
+      [0, 0.5].forEach((d) => { tono(c, out, { f: 1320, inicio: t + d, dur: 0.6, vol: 0.35 }); tono(c, out, { f: 2640, inicio: t + d, dur: 0.3, vol: 0.08 }); });
+    },
+    laser(c, out, t) {
+      [0, 0.22, 0.44].forEach((d) => tono(c, out, { f: 2400, f2: 180, inicio: t + d, dur: 0.2, vol: 0.3, tipo: "sawtooth" }));
+    },
+    teletransporte(c, out, t) {
+      for (let i = 0; i < 16; i++) tono(c, out, { f: 300 + i * 120, inicio: t + i * 0.05, dur: 0.18, vol: 0.12, tipo: "triangle" });
+      tono(c, out, { f: 200, f2: 2400, inicio: t, dur: 0.9, vol: 0.12, tipo: "sine" });
+    },
+    despegue(c, out, t) {
+      ruido(c, out, { inicio: t, dur: 2.4, vol: 0.9, frec: 500 });
+      tono(c, out, { f: 60, f2: 220, inicio: t, dur: 2.2, vol: 0.4, tipo: "sawtooth" });
+    },
+    alarma(c, out, t) {
+      for (let i = 0; i < 3; i++) tono(c, out, { f: 600, f2: 900, inicio: t + i * 0.42, dur: 0.38, vol: 0.25, tipo: "square" });
+    },
+    // --- Fantasía ---
+    fanfarria(c, out, t) {
+      [[523, 0, 0.18], [523, 0.2, 0.12], [659, 0.34, 0.18], [784, 0.54, 0.6]].forEach(([f, d, l]) => {
+        tono(c, out, { f, inicio: t + d, dur: l, vol: 0.25, tipo: "sawtooth" });
+        tono(c, out, { f: f * 2, inicio: t + d, dur: l, vol: 0.06, tipo: "square" });
+      });
+    },
+    espada(c, out, t) {
+      [0, 0.3].forEach((d) => {
+        ruido(c, out, { inicio: t + d, dur: 0.08, vol: 0.8, filtro: "highpass", frec: 3000 });
+        [2100, 3170, 4400].forEach((f) => tono(c, out, { f, inicio: t + d, dur: 0.9, vol: 0.07, tipo: "triangle" }));
+      });
+    },
+    magia(c, out, t) {
+      [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => tono(c, out, { f, inicio: t + i * 0.08, dur: 0.9, vol: 0.12 }));
+    },
+    cuerno(c, out, t) {
+      tono(c, out, { f: 146, f2: 164, inicio: t, dur: 1.4, vol: 0.4, tipo: "sawtooth" });
+      tono(c, out, { f: 220, f2: 246, inicio: t + 0.05, dur: 1.3, vol: 0.15, tipo: "sawtooth" });
+    },
+    // --- Piratas ---
+    campanaBarco(c, out, t) {
+      [0, 0.32, 1.0, 1.32].forEach((d) => [[1200, 0.35, 1.2], [2650, 0.12, 0.8]].forEach(([f, v, l]) => tono(c, out, { f, inicio: t + d, dur: l, vol: v })));
+    },
+    canonazo(c, out, t) {
+      tono(c, out, { f: 90, f2: 30, inicio: t, dur: 0.8, vol: 1 });
+      ruido(c, out, { inicio: t, dur: 1.4, vol: 1.6, frec: 600 });
+    },
+    cofre(c, out, t) {
+      tono(c, out, { f: 180, f2: 260, inicio: t, dur: 0.5, vol: 0.2, tipo: "sawtooth" });
+      SINTES.monedas(c, out, t + 0.45);
+    },
+    olas(c, out, t) {
+      [0, 1.1].forEach((d) => ruido(c, out, { inicio: t + d, dur: 1.6, vol: 0.7, frec: 900 }));
+    },
+    // --- Cyberpunk ---
+    datos(c, out, t) {
+      for (let i = 0; i < 10; i++) tono(c, out, { f: 800 + Math.round(Math.random() * 6) * 300, inicio: t + i * 0.06, dur: 0.05, vol: 0.18, tipo: "square" });
+    },
+    sinte(c, out, t) {
+      [220, 277, 330, 440, 554, 659, 880].forEach((f, i) => tono(c, out, { f, inicio: t + i * 0.09, dur: 0.3, vol: 0.14, tipo: "sawtooth" }));
+    },
+    bajo(c, out, t) {
+      tono(c, out, { f: 110, f2: 40, inicio: t, dur: 1.2, vol: 0.8, tipo: "sawtooth" });
+      tono(c, out, { f: 55, inicio: t, dur: 1.2, vol: 0.6 });
+    },
+    glitch(c, out, t) {
+      for (let i = 0; i < 8; i++) {
+        const ti = t + i * 0.07;
+        if (i % 2) ruido(c, out, { inicio: ti, dur: 0.05, vol: 0.6, filtro: "bandpass", frec: 1500 + Math.random() * 3000 });
+        else tono(c, out, { f: 200 + Math.random() * 2000, inicio: ti, dur: 0.05, vol: 0.2, tipo: "square" });
+      }
+    },
+    // --- Terror ---
+    campanada(c, out, t) {
+      [[110, 0.6, 3], [220, 0.3, 2.4], [262, 0.2, 2], [440, 0.1, 1.4]].forEach(([f, v, l]) => tono(c, out, { f, inicio: t, dur: l, vol: v }));
+    },
+    latido(c, out, t) {
+      [0, 0.22, 0.9, 1.12].forEach((d, i) => tono(c, out, { f: i % 2 ? 50 : 65, f2: 35, inicio: t + d, dur: 0.18, vol: 0.9 }));
+    },
+    chirrido(c, out, t) {
+      tono(c, out, { f: 420, f2: 900, inicio: t, dur: 1.1, vol: 0.15, tipo: "sawtooth" });
+      tono(c, out, { f: 600, f2: 380, inicio: t + 0.5, dur: 0.8, vol: 0.12, tipo: "sawtooth" });
+    },
+    viento(c, out, t) {
+      ruido(c, out, { inicio: t, dur: 2.2, vol: 0.5, filtro: "bandpass", frec: 700 });
+      tono(c, out, { f: 300, f2: 500, inicio: t, dur: 2, vol: 0.06 });
+    },
+    trueno(c, out, t) {
+      ruido(c, out, { inicio: t, dur: 0.15, vol: 1.6, filtro: "highpass", frec: 2000 });
+      ruido(c, out, { inicio: t + 0.1, dur: 2.4, vol: 1.4, frec: 300 });
+    },
+    // --- Básico ---
+    exito(c, out, t) {
+      [659, 784, 1047].forEach((f, i) => tono(c, out, { f, inicio: t + i * 0.1, dur: 0.5, vol: 0.25, tipo: "triangle" }));
+    },
+    pop(c, out, t) {
+      tono(c, out, { f: 300, f2: 900, inicio: t, dur: 0.12, vol: 0.4 });
     },
     espuelas(c, out, t) {
       for (let i = 0; i < 4; i++) {

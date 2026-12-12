@@ -5,6 +5,7 @@
   <title>Créditos de final de directo · Alertas Temáticas</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <link rel="stylesheet" href="ambientes.css">
   <style>
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
     body {
@@ -79,6 +80,7 @@
   <script src="js/temas.js"></script>
   <script src="js/temas-serie.js"></script>
   <script src="js/recompensa.js"></script>
+  <script src="js/ambientes.js"></script>
   <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
@@ -216,6 +218,7 @@
 
     const textos = KitAlertas.textos.leer();
     KitAlertas.textos.aplicarFuentes(textos);
+    if (KitAlertas.ambientes) KitAlertas.ambientes.pantalla(textos);
     const agruparDesde = Math.max(1, Number(obtener("agrupar", textos.creditosAgrupar)) || 6);
 
     /** Quién cumplió años hoy (de la alerta de cumpleaños, carpeta cumple/). */

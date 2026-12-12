@@ -443,6 +443,7 @@
       const { cartel, cifra } = construirDom(datos, evento.avatar);
       ponerEmotes(cartel, datos);
       ponerPersonaje(cartel, datos);
+      if (global.KitAlertas.ambientes) global.KitAlertas.ambientes.decorar(cartel, tAj);
       if (datos.hito) {
         cartel.appendChild(crearElemento("div", "cinta-objetivo cinta-hito", datos.cintaHito));
         cartel.classList.add("objetivo");

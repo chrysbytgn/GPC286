@@ -172,6 +172,8 @@
       cuerpo.appendChild(c);
     }
     cartel.appendChild(cuerpo);
+    const KA = globalThis.KitAlertas;
+    if (KA && KA.ambientes) KA.ambientes.decorar(cartel, KA.textos.leer());
     if (a.cinta) {
       cartel.appendChild(el("div", "cinta", C.rellenar(a.cinta, relleno)));
       marco.classList.add("con-cinta");

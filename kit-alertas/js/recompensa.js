@@ -249,6 +249,13 @@
     albumTitulo: "Álbum de forajidos",
     albumVacio: "Ni un forajido a la vista",
     rankingVacio: "Este mes aún no hay forajidos en el tablón.",
+    // Ambientación de temporada encima del tema (js/ambientes.js).
+    ambiente: "auto", // auto | no | primavera | verano | otono | invierno | lluvia | halloween | navidad | sanvalentin | anonuevo | propia
+    ambienteParticulas: "si",
+    ambienteAdornos: "si",
+    ambienteCreditos: "si",
+    ambienteEmojis: "✨ 🎉 ⭐",
+    tema: "",
     cumpleTitulo: "SE BUSCA",
     cumpleSubtitulo: "POR CUMPLIR AÑOS",
     cumpleCinta: "¡FELIZ CUMPLEAÑOS!",
