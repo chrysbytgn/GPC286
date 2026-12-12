@@ -35,6 +35,7 @@
       album: obtener("album", "1") !== "0",
       demo: obtener("demo", "0") === "1",
       depurar: obtener("depurar", "0") === "1",
+      mudo: obtener("mudo", "0") === "1", // vistas previas sin sonido
     };
   }
 
@@ -48,6 +49,11 @@
   global.SeBusca.textos.alCambiar(() => {
     textos = global.SeBusca.textos.leerGuardados();
     global.SeBusca.textos.aplicarFuentes();
+    aplicarDisenoGuardado();
+  });
+  // Una textura nueva subida desde el panel también se aplica al momento.
+  globalThis.addEventListener("storage", (e) => {
+    if (e.key && e.key.startsWith("seBusca.textura.")) aplicarDisenoGuardado();
   });
   let puntosActuales = null;
   let ultimoEvento = 0;
@@ -60,7 +66,25 @@
     escenario.style.placeItems = `${vertical} ${horizontal}`;
     escenario.style.setProperty("--escala", config.escala);
   }
-  aplicarDisposicion();
+  // Diseño del panel de ajustes: colores, textura, tamaño y posición.
+  // El tamaño y la posición del panel mandan sobre los de la dirección.
+  let forzado = null;
+  const escalaUrl = config.escala;
+  const posicionUrl = config.posicion;
+  function aplicarDisenoGuardado() {
+    const t = global.SeBusca.mezclarTextos(textos);
+    const tamano = Number(t.tamano);
+    config.escala = tamano >= 20 && tamano <= 150 ? tamano / 100 : escalaUrl;
+    config.posicion = t.posicion || posicionUrl;
+    // La vista previa del panel puede fijar su propio tamaño y posición.
+    if (forzado) {
+      if (forzado.escala) config.escala = forzado.escala;
+      if (forzado.posicion) config.posicion = forzado.posicion;
+    }
+    aplicarDisposicion();
+    global.SeBusca.diseno.aplicarDiseno(t);
+  }
+  aplicarDisenoGuardado();
   const cola = [];
   let mostrando = false;
   let cartelActual = null; // permite quitar el cartel en pantalla (pruebas)
@@ -238,6 +262,7 @@
   }
 
   function reproducirSonido(datos) {
+    if (config.mudo) return;
     // Un sonido=... en la URL sustituye a los sonidos por tier del panel.
     if (config.sonido) {
       global.SeBusca.sonidos.reproducir(config.sonido, config.volumen);
@@ -359,13 +384,17 @@
     if (d.icono !== undefined) config.icono = d.icono;
     if (d.nombreMoneda !== undefined) config.nombreMoneda = d.nombreMoneda;
     if (d.duracion) config.duracion = Math.max(4, Number(d.duracion)) * 1000;
-    if (d.escala) config.escala = Number(d.escala);
-    if (d.posicion) config.posicion = d.posicion;
-    if (d.escala || d.posicion) aplicarDisposicion();
+    if (d.escala || d.posicion) {
+      forzado = { escala: Number(d.escala) || null, posicion: d.posicion || null };
+    } else if (d.textos) {
+      forzado = null;
+    }
     if (d.textos) {
       textos = d.textos;
       global.SeBusca.textos.aplicarFuentes(global.SeBusca.mezclarTextos(d.textos));
+      aplicarDisenoGuardado();
     }
+    if (d.escala || d.posicion) aplicarDisenoGuardado();
     if (d.limpiar) {
       cola.length = 0;
       if (cartelActual) cartelActual.terminar();

@@ -84,6 +84,15 @@
     volumenPrime: "60",
     volumenFollow: "40",
     volumenBits: "60",
+    // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
+    // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
+    ...Object.fromEntries(
+      ["papel", "prime", "plata", "oro", "follow"].flatMap((k) =>
+        ["tinta_", "fondo_", "marco_", "textura_"].map((c) => [c + k, ""])
+      ),
+    ),
+    tamano: "",
+    posicion: "",
   };
 
   /** Mezcla textos guardados con los de por defecto (ignora vacíos). */
