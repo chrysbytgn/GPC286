@@ -35,7 +35,7 @@
     if (!estadoEl) return;
     estadoEl.textContent = texto;
     estadoEl.classList.toggle("error", Boolean(error));
-    estadoEl.hidden = !(config.depurar || config.demo || error);
+    estadoEl.hidden = !(config.depurar || error);
     // Los errores se ven 20 s para poder diagnosticar sin ensuciar el directo.
     clearTimeout(mostrarEstado.temporizador);
     if (error && !config.depurar) {

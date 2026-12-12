@@ -2,88 +2,289 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Configurar la alerta «Se busca»</title>
+  <title>Instalar la alerta «Se busca» · Lapoblet</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&display=swap">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 32px 18px; font: 15px/1.5 system-ui, sans-serif; color: #eee; background: #17171b; }
-    main { max-width: 720px; margin: 0 auto; }
-    h1 { margin-top: 0; }
-    section { margin-bottom: 18px; padding: 16px 18px; background: #202026; border: 1px solid #333; border-radius: 10px; }
-    h2 { margin: 0 0 8px; font-size: 17px; color: #c9a25f; }
-    label { display: block; margin: 10px 0 4px; color: #bbb; font-size: 13px; }
-    input, textarea, button { width: 100%; padding: 8px 10px; font: inherit; color: #eee; background: #2b2b33; border: 1px solid #44444f; border-radius: 6px; }
-    textarea { min-height: 90px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
-    button { margin-top: 12px; cursor: pointer; background: #9b6b22; border-color: #c9a25f; font-weight: 600; }
-    button.secundario { background: #3b3b46; border-color: #44444f; }
-    code { padding: 1px 5px; background: #2b2b33; border-radius: 4px; }
-    .aviso { padding: 10px 12px; color: #ffd9a0; background: #3a2a12; border-radius: 6px; font-size: 13px; }
-    .ok { color: #9be39b; }
-    .error { color: #ff9a9a; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #2b1d0e;
+      background: #3b2a1a radial-gradient(ellipse at top, #6b4a2a, #2a1c10 70%);
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; color: #f3e2bd; margin-bottom: 18px; }
+    header h1 { margin: 0; font: 46px/1.1 "Rye", Georgia, serif; letter-spacing: 1px; }
+    header p { margin: 6px 0 0; opacity: 0.85; }
+
+    .progreso { display: flex; gap: 6px; margin: 0 0 16px; }
+    .progreso span { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.18); }
+    .progreso span.hecho { background: #e0a83c; }
+
+    .paso {
+      display: none;
+      padding: 26px 28px;
+      border-radius: 14px;
+      background: #f4e6c4 linear-gradient(180deg, #f8edd2, #ead39f);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(120, 70, 20, 0.25);
+    }
+    .paso.activo { display: block; }
+    .paso h2 { margin: 0 0 4px; font: 30px/1.2 "Rye", Georgia, serif; }
+    .paso .numero { color: #8a5a1c; font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: 2px; }
+    ol.lista { padding-left: 22px; }
+    ol.lista > li { margin: 12px 0; }
+
+    .dato {
+      display: flex; align-items: center; gap: 8px;
+      margin: 6px 0; padding: 8px 10px;
+      background: #fff8e6; border: 2px dashed #b88a45; border-radius: 8px;
+    }
+    .dato b { min-width: 170px; }
+    .dato code { flex: 1; font-size: 15px; word-break: break-all; }
+
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; font: inherit; font-size: 18px;
+      color: #2b1d0e; background: #fffaf0; border: 2px solid #b88a45; border-radius: 10px;
+    }
+    textarea { min-height: 96px; font: 14px/1.4 ui-monospace, monospace; word-break: break-all; }
+    label { display: block; margin: 16px 0 6px; font-weight: 700; }
+
+    button, .boton {
+      display: inline-block; padding: 12px 20px; font: inherit; font-weight: 700; text-decoration: none;
+      color: #fff; background: #8a5a1c; border: 0; border-radius: 10px; cursor: pointer;
+    }
+    button:hover, .boton:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .twitch { background: #9146ff; font-size: 20px; padding: 16px 26px; }
+    .grande { font-size: 20px; padding: 16px 26px; }
+    .pequeno { padding: 6px 12px; font-size: 14px; background: #6d4a1c; }
+    .secundario { background: transparent; color: #6d4a1c; border: 2px solid #6d4a1c; }
+    .navegacion { display: flex; justify-content: space-between; margin-top: 24px; gap: 10px; }
+
+    .nota { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #fff3cf; border-left: 6px solid #e0a83c; }
+    .error { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #ffe0dc; border-left: 6px solid #c0392b; }
+    .ok { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #def5d9; border-left: 6px solid #2e8b3a; }
+    .cuenta { display: flex; align-items: center; gap: 14px; }
+    .cuenta img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #8a5a1c; }
+
+    .vista { position: relative; height: 420px; margin-top: 14px; overflow: hidden; border-radius: 10px; background: linear-gradient(160deg, #304a5e, #8a6a44 60%, #3b2a1a); }
+    .vista iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    details { margin-top: 18px; }
+    summary { cursor: pointer; font-weight: 700; color: #6d4a1c; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    kbd { padding: 1px 6px; border: 1px solid #8a5a1c; border-bottom-width: 3px; border-radius: 5px; background: #fffaf0; font: 14px ui-monospace, monospace; }
   </style>
 </head>
 <body>
 <main>
-  <h1>Configurar la alerta «SE BUSCA»</h1>
-  <p class="aviso">El token permite leer las suscripciones de tu canal. No lo enseñes en directo ni lo subas al repositorio: queda solo en la URL de la fuente de OBS.</p>
+  <header>
+    <h1>SE BUSCA</h1>
+    <p>Instalador de la alerta de suscripciones de Lapoblet · 5 minutos</p>
+  </header>
+  <div class="progreso" id="progreso"></div>
 
-  <section>
-    <h2>1 · Client ID de tu aplicación de Twitch</h2>
-    <p>Créala en <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a> y añade esta URL de redirección:</p>
-    <p><code id="redireccion"></code></p>
-    <label for="client-id">Client ID</label>
-    <input id="client-id" autocomplete="off" spellcheck="false">
-    <button id="conectar">Conectar con Twitch (cuenta de Lapoblet)</button>
-    <p id="aviso-file" class="error" hidden>Esta página está abierta como archivo local. Para el botón de conexión sírvela en <code>http://localhost:3000</code> (ver README) o pega el token a mano abajo.</p>
+  <!-- PASO 1 -->
+  <section class="paso" data-paso="1">
+    <div class="numero">Paso 1 de 5</div>
+    <h2>Antes de empezar</h2>
+    <p>Este asistente te guía paso a paso. No hay que descargar nada. Solo necesitas:</p>
+    <ol class="lista">
+      <li>Iniciar sesión en Twitch con la <b>cuenta de Lapoblet</b> en este navegador.</li>
+      <li>Tener activada la <b>verificación en dos pasos</b> en esa cuenta, porque Twitch la exige para el paso 2. Si no la tienes, actívala en <a href="https://www.twitch.tv/settings/security" target="_blank" rel="noopener">Ajustes → Seguridad y privacidad</a>.</li>
+      <li>Tener <b>OBS</b> a mano para el último paso.</li>
+    </ol>
+    <div id="aviso-archivo" class="error" hidden>
+      Has abierto este archivo desde tu ordenador y, así, Twitch no puede devolverte aquí.
+      Abre el instalador desde esta dirección:<br>
+      <a href="https://gpc286.netlify.app/alerta-se-busca/configurar.html"><b>gpc286.netlify.app/alerta-se-busca/configurar.html</b></a>
+    </div>
+    <div class="navegacion"><span></span><button class="grande" data-ir="2">Empezar →</button></div>
   </section>
 
-  <section>
-    <h2>2 · Token de acceso</h2>
-    <label for="token">Token (se rellena solo al volver de Twitch)</label>
-    <input id="token" autocomplete="off" spellcheck="false">
-    <p id="resultado"></p>
+  <!-- PASO 2 -->
+  <section class="paso" data-paso="2">
+    <div class="numero">Paso 2 de 5 · solo la primera vez</div>
+    <h2>Crear la «llave» de Twitch</h2>
+    <ol class="lista">
+      <li><a class="boton" href="https://dev.twitch.tv/console/apps/create" target="_blank" rel="noopener">Abrir Twitch Developers ↗</a><br>
+        Si te lo pide, pulsa <b>Log in with Twitch</b> y acepta.</li>
+      <li>Rellena el formulario <b>copiando</b> estos datos: pulsa «Copiar» y pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+        <div class="dato"><b>Nombre</b><code id="nombre-app"></code><button class="pequeno" data-copiar="nombre-app">Copiar</button></div>
+        <div class="dato"><b>URL de redirección OAuth</b><code id="redireccion"></code><button class="pequeno" data-copiar="redireccion">Copiar</button></div>
+        <div class="dato"><b>Categoría</b><code>Broadcaster Suite</code></div>
+        <div class="dato"><b>Tipo de cliente</b><code>Público</code></div>
+      </li>
+      <li>Marca la casilla «No soy un robot» y pulsa <b>Crear</b>.</li>
+      <li>En la lista, pulsa <b>Administrar</b> junto a tu aplicación. Copia el <b>ID de cliente</b> y pégalo aquí:
+        <input id="client-id" placeholder="Por ejemplo: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5" autocomplete="off" spellcheck="false">
+      </li>
+    </ol>
+    <p class="nota">¿Ya la habías creado? No hace falta crearla otra vez: busca tu aplicación en <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">la lista</a>, pulsa «Administrar» y copia el ID de cliente.</p>
+    <div class="navegacion">
+      <button class="secundario" data-ir="1">← Atrás</button>
+      <button class="grande" id="ir-3" data-ir="3" disabled>Siguiente →</button>
+    </div>
   </section>
 
-  <section>
-    <h2>3 · URL para OBS</h2>
-    <label for="carpeta">Carpeta de la alerta en tu PC (donde está <code>index.html</code>)</label>
-    <input id="carpeta" placeholder="C:/Users/Lapoblet/alertas/alerta-se-busca" spellcheck="false">
-    <label for="canal">Canal</label>
-    <input id="canal" value="lapoblet">
-    <label for="url-obs">Pega esta URL en una fuente «Navegador» de OBS (sin marcar «Archivo local»)</label>
-    <textarea id="url-obs" readonly></textarea>
-    <button id="copiar" class="secundario">Copiar URL</button>
+  <!-- PASO 3 -->
+  <section class="paso" data-paso="3">
+    <div class="numero">Paso 3 de 5</div>
+    <h2>Conectar con Twitch</h2>
+    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. El permiso solo sirve para <i>ver</i> las suscripciones del canal.</p>
+    <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
+    <div id="resultado-conexion"></div>
+    <div class="navegacion">
+      <button class="secundario" data-ir="2">← Atrás</button>
+      <button class="grande" id="ir-4" data-ir="4" disabled>Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="paso" data-paso="4">
+    <div class="numero">Paso 4 de 5</div>
+    <h2>Comprobación</h2>
+    <div id="resultado-prueba" class="nota">Comprobando la conexión con Twitch…</div>
+    <p>Pulsa un botón para ver cómo quedan los carteles:</p>
+    <p>
+      <button class="pequeno" data-demo="1">Tier 1 · papel</button>
+      <button class="pequeno" data-demo="2">Tier 2 · plata</button>
+      <button class="pequeno" data-demo="3">Tier 3 · oro</button>
+      <button class="pequeno" data-demo="4">Regalo de subs</button>
+    </p>
+    <div class="vista" id="vista"><iframe id="lienzo" src="index.html?demo=1" title="Vista previa"></iframe></div>
+    <div class="navegacion">
+      <button class="secundario" data-ir="3">← Atrás</button>
+      <button class="grande" data-ir="5">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 5 -->
+  <section class="paso" data-paso="5">
+    <div class="numero">Paso 5 de 5</div>
+    <h2>Ponerla en OBS</h2>
+    <p style="text-align:center;margin:18px 0"><button class="grande" id="copiar-url">📋 Copiar la dirección de la alerta</button></p>
+    <ol class="lista">
+      <li>En OBS, en el cuadro <b>Fuentes</b> (abajo), pulsa el <b>+</b>.</li>
+      <li>Elige <b>Navegador</b>, escribe el nombre <b>Se busca</b> y pulsa <b>Aceptar</b>.</li>
+      <li>Borra lo que haya en <b>URL</b> y pega la dirección con <kbd>Ctrl</kbd>+<kbd>V</kbd>. La casilla «Archivo local» debe quedar <b>sin marcar</b>.</li>
+      <li>Pon <b>Ancho 1920</b> y <b>Alto 1080</b> y pulsa <b>Aceptar</b>.</li>
+      <li>¡Listo! La alerta no se ve hasta que llega una suscripción.</li>
+    </ol>
+    <p class="error">🔒 Trata esa dirección como una contraseña: no la enseñes en directo ni se la pases a nadie.</p>
+    <p class="ok">🔄 <b>Actualizaciones automáticas.</b> Cuando haya una versión nueva de la alerta, OBS la cargará solo; no tienes que volver a instalar nada. Si quieres verla al momento, haz clic derecho en la fuente «Se busca» → <b>Propiedades</b> → <b>Actualizar la caché de la página actual</b>.</p>
+
+    <details>
+      <summary>Ajustes opcionales</summary>
+      <div class="fila">
+        <div>
+          <label for="duracion">Segundos en pantalla</label>
+          <input id="duracion" type="number" min="4" max="60" value="9">
+        </div>
+        <div>
+          <label for="moneda">Moneda de la recompensa</label>
+          <select id="moneda">
+            <option value="$">$ (dólares del Oeste)</option>
+            <option value="€">€</option>
+            <option value="🪙">🪙</option>
+          </select>
+        </div>
+        <div>
+          <label for="regalos">Regalos de subs</label>
+          <select id="regalos">
+            <option value="agrupado">Un cartel para quien regala</option>
+            <option value="individual">Un cartel por cada sub regalada</option>
+          </select>
+        </div>
+        <div>
+          <label for="base">Recompensa por mes</label>
+          <input id="base" type="number" min="1" value="1000">
+        </div>
+      </div>
+      <p>Si cambias algo, vuelve a copiar la dirección y pégala en OBS (doble clic en la fuente «Se busca»).</p>
+    </details>
+
+    <details>
+      <summary>Avanzado: ver la dirección o pegar un token a mano</summary>
+      <label for="token">Token de acceso</label>
+      <input id="token" autocomplete="off" spellcheck="false">
+      <label for="url-obs">Dirección para OBS</label>
+      <textarea id="url-obs" readonly></textarea>
+    </details>
+
+    <div class="navegacion">
+      <button class="secundario" data-ir="4">← Atrás</button>
+      <span></span>
+    </div>
   </section>
 </main>
 
+<script src="js/recompensa.js"></script>
+<script src="js/twitch.js"></script>
 <script>
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const PASOS = 5;
   const ALCANCE = "channel:read:subscriptions";
-  function aviso(clase, texto) {
-    const el = $("resultado");
-    el.className = clase;
-    el.textContent = texto;
-  }
   const esArchivo = location.protocol === "file:";
-  const redireccion = location.origin + location.pathname;
+  const aqui = location.origin + location.pathname;
+  const guardado = (k, v) => (v === undefined ? localStorage.getItem("seBusca." + k) || "" : localStorage.setItem("seBusca." + k, v));
 
-  $("redireccion").textContent = esArchivo ? "http://localhost:3000/configurar.html" : redireccion;
-  $("aviso-file").hidden = !esArchivo;
-  $("client-id").value = localStorage.getItem("seBusca.clientId") || "";
-  $("carpeta").value = localStorage.getItem("seBusca.carpeta") ||
-    (esArchivo ? decodeURIComponent(location.pathname.replace(/\/[^/]*$/, "")).replace(/^\/([A-Za-z]:)/, "$1") : "");
+  // ---------- Navegación ----------
+  for (let i = 0; i < PASOS; i++) $("progreso").appendChild(document.createElement("span"));
+  function ir(n) {
+    document.querySelectorAll(".paso").forEach((p) => p.classList.toggle("activo", Number(p.dataset.paso) === n));
+    [...$("progreso").children].forEach((s, i) => s.classList.toggle("hecho", i < n));
+    guardado("paso", n);
+    scrollTo(0, 0);
+    if (n === 4) { escalar(); comprobarEventSub(); }
+    if (n === 5) generarUrl();
+  }
+  document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(Number(b.dataset.ir))));
 
-  $("conectar").addEventListener("click", () => {
+  // ---------- Copiar ----------
+  async function copiar(texto, boton) {
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch (_e) {
+      const t = document.createElement("textarea");
+      t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    const antes = boton.textContent;
+    boton.textContent = "✔ ¡Copiado!";
+    setTimeout(() => (boton.textContent = antes), 1600);
+  }
+  document.querySelectorAll("[data-copiar]").forEach((b) =>
+    b.addEventListener("click", () => copiar($(b.dataset.copiar).textContent, b)));
+
+  // ---------- Pasos 1 y 2 ----------
+  $("aviso-archivo").hidden = !esArchivo;
+  if (!guardado("nombreApp")) guardado("nombreApp", "SeBusca Lapoblet " + Math.floor(1000 + Math.random() * 9000));
+  $("nombre-app").textContent = guardado("nombreApp");
+  $("redireccion").textContent = esArchivo ? "https://gpc286.netlify.app/alerta-se-busca/configurar.html" : aqui;
+  $("client-id").value = guardado("clientId");
+  const validarId = () => {
     const id = $("client-id").value.trim();
-    if (!id) return alert("Escribe primero el Client ID.");
-    localStorage.setItem("seBusca.clientId", id);
+    guardado("clientId", id);
+    $("ir-3").disabled = !/^[a-z0-9]{20,40}$/i.test(id);
+  };
+  $("client-id").addEventListener("input", validarId);
+  validarId();
+
+  // ---------- Paso 3: OAuth ----------
+  $("conectar").addEventListener("click", () => {
+    if (esArchivo) {
+      aviso("resultado-conexion", "error", "Abre el instalador desde gpc286.netlify.app (mira el paso 1).");
+      return;
+    }
     const estado = crypto.getRandomValues(new Uint32Array(2)).join("-");
     sessionStorage.setItem("seBusca.estado", estado);
     const url = new URL("https://id.twitch.tv/oauth2/authorize");
     url.search = new URLSearchParams({
-      client_id: id,
-      redirect_uri: redireccion,
+      client_id: guardado("clientId"),
+      redirect_uri: aqui,
       response_type: "token",
       scope: ALCANCE,
       state: estado,
@@ -92,60 +293,132 @@
     location.href = url;
   });
 
-  // Vuelta desde Twitch con #access_token=…
-  const retorno = new URLSearchParams(location.hash.slice(1));
-  if (retorno.get("access_token")) {
-    if (retorno.get("state") === sessionStorage.getItem("seBusca.estado")) {
-      $("token").value = retorno.get("access_token");
-    } else {
-      aviso("error", "La respuesta de Twitch no coincide con la petición. Vuelve a conectar.");
-    }
-    history.replaceState(null, "", location.pathname);
-  } else if (retorno.get("error")) {
-    aviso("error", `Twitch rechazó la conexión: ${retorno.get("error_description") || retorno.get("error")}`);
+  function aviso(id, clase, texto) {
+    $(id).className = clase;
+    $(id).textContent = texto;
   }
 
-  async function comprobar() {
+  async function verificarToken() {
     const token = $("token").value.trim().replace(/^oauth:/, "");
-    const id = $("client-id").value.trim();
-    if (!token || !id) return;
+    const clientId = guardado("clientId");
+    $("ir-4").disabled = true;
+    if (!token || !clientId) return false;
     try {
       const r = await fetch("https://api.twitch.tv/helix/users", {
-        headers: { "Client-Id": id, "Authorization": `Bearer ${token}` },
+        headers: { "Client-Id": clientId, "Authorization": `Bearer ${token}` },
       });
-      if (!r.ok) throw new Error(`Twitch respondió ${r.status}`);
+      if (!r.ok) throw new Error(r.status === 401 ? "el permiso ha caducado o no es válido" : `Twitch respondió ${r.status}`);
       const u = (await r.json()).data[0];
-      aviso("ok", `Token válido para ${u.display_name}.`);
-      if (!$("canal").value) $("canal").value = u.login;
+      guardado("canal", u.login);
+      const esLapoblet = u.login.toLowerCase() === "lapoblet";
+      const caja = $("resultado-conexion");
+      caja.className = esLapoblet ? "ok" : "nota";
+      caja.replaceChildren();
+      const fila = document.createElement("div");
+      fila.className = "cuenta";
+      const img = document.createElement("img");
+      img.src = u.profile_image_url; img.alt = "";
+      const txt = document.createElement("div");
+      txt.textContent = esLapoblet
+        ? `✔ Conectado como ${u.display_name}. ¡Perfecto!`
+        : `Conectado como ${u.display_name}. Ojo: la alerta escuchará el canal de ${u.display_name}. Si querías el de Lapoblet, vuelve a pulsar el botón y entra con esa cuenta.`;
+      fila.append(img, txt);
+      caja.appendChild(fila);
+      $("ir-4").disabled = false;
+      return true;
     } catch (e) {
-      aviso("error", `No se pudo validar el token (${e.message}).`);
+      aviso("resultado-conexion", "error", `No se pudo conectar: ${e.message}. Vuelve a pulsar «Conectar con Twitch».`);
+      return false;
     }
   }
+  $("token").addEventListener("change", () => { guardado("token", $("token").value.trim()); verificarToken(); generarUrl(); });
 
-  function generar() {
-    localStorage.setItem("seBusca.carpeta", $("carpeta").value.trim());
-    localStorage.setItem("seBusca.clientId", $("client-id").value.trim());
-    const carpeta = $("carpeta").value.trim().replace(/\\/g, "/").replace(/\/$/, "");
-    const base = carpeta
-      ? `file:///${encodeURI(carpeta.replace(/^\/+/, ""))}/index.html`
-      : "file:///RUTA/A/alerta-se-busca/index.html";
-    const hash = new URLSearchParams({
-      canal: $("canal").value.trim() || "lapoblet",
-      client_id: $("client-id").value.trim(),
+  // Vuelta desde Twitch con #access_token=…
+  const retorno = new URLSearchParams(location.hash.slice(1));
+  let pasoInicial = Number(guardado("paso")) || 1;
+  if (retorno.has("access_token") || retorno.has("error")) {
+    history.replaceState(null, "", location.pathname);
+    pasoInicial = 3;
+    if (retorno.get("error")) {
+      aviso("resultado-conexion", "error", `Twitch no dio permiso (${retorno.get("error_description") || retorno.get("error")}). Inténtalo de nuevo.`);
+    } else if (retorno.get("state") !== sessionStorage.getItem("seBusca.estado")) {
+      aviso("resultado-conexion", "error", "Algo no cuadra con la respuesta de Twitch. Vuelve a pulsar el botón.");
+    } else {
+      $("token").value = retorno.get("access_token");
+      guardado("token", $("token").value);
+    }
+  } else {
+    $("token").value = guardado("token");
+  }
+  if (pasoInicial > 3 && !$("token").value) pasoInicial = 3;
+
+  // ---------- Paso 4: comprobación real ----------
+  let cliente = null;
+  function comprobarEventSub() {
+    if (cliente) cliente.detener();
+    aviso("resultado-prueba", "nota", "Comprobando la conexión con Twitch…");
+    cliente = SeBusca.crearClienteTwitch({
+      clientId: guardado("clientId"),
       token: $("token").value.trim().replace(/^oauth:/, ""),
+      canal: guardado("canal"),
+      onEvento() {},
+      onEstado(texto, error) {
+        if (error) {
+          aviso("resultado-prueba", "error", `✘ ${texto}`);
+        } else if (texto.startsWith("Escuchando")) {
+          aviso("resultado-prueba", "ok", `✔ Todo funciona: la alerta recibe las suscripciones de ${cliente.canal}.`);
+          setTimeout(() => cliente && cliente.detener(), 1500);
+        }
+      },
     });
-    $("url-obs").value = `${base}#${hash}`;
+    cliente.iniciar();
   }
 
-  ["client-id", "token", "carpeta", "canal"].forEach((id) => $(id).addEventListener("input", generar));
-  $("token").addEventListener("change", comprobar);
-  $("copiar").addEventListener("click", async () => {
-    await navigator.clipboard.writeText($("url-obs").value);
-    $("copiar").textContent = "¡Copiada!";
-    setTimeout(() => ($("copiar").textContent = "Copiar URL"), 1500);
+  function escalar() {
+    const v = $("vista");
+    const e = Math.min(v.clientWidth / 1920, v.clientHeight / 1080);
+    $("lienzo").style.transform = `scale(${e})`;
+    $("lienzo").style.left = `${(v.clientWidth - 1920 * e) / 2}px`;
+  }
+  addEventListener("resize", escalar);
+
+  const DEMOS = {
+    1: { tipo: "nuevo", tier: "1000", usuario: "Polvo_del_Camino" },
+    2: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Sheriff_Plateado" },
+    3: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "BandidoDeOro" },
+    4: { tipo: "regalo", tier: "1000", cantidad: 5, usuario: "Generoso_Joe" },
+  };
+  document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", async () => {
+    const ev = { ...DEMOS[b.dataset.demo] };
+    if (cliente && guardado("canal")) ev.avatar = await cliente.obtenerAvatar(guardado("canal"));
+    $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
+    $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 6, evento: ev }, "*");
+  }));
+
+  // ---------- Paso 5: URL de OBS ----------
+  ["duracion", "moneda", "regalos", "base"].forEach((id) => {
+    if (guardado(id)) $(id).value = guardado(id);
+    $(id).addEventListener("change", () => { guardado(id, $(id).value); generarUrl(); });
   });
-  generar();
-  comprobar();
+  function generarUrl() {
+    const base = esArchivo
+      ? location.href.replace(/configurar\.html.*$/, "index.html")
+      : aqui.replace(/configurar\.html$/, "index.html");
+    const p = new URLSearchParams({
+      canal: guardado("canal") || "lapoblet",
+      client_id: guardado("clientId"),
+      token: $("token").value.trim().replace(/^oauth:/, ""),
+    });
+    if ($("duracion").value !== "9") p.set("duracion", $("duracion").value);
+    if ($("moneda").value !== "$") p.set("moneda", $("moneda").value);
+    if ($("regalos").value !== "agrupado") p.set("regalos", $("regalos").value);
+    if ($("base").value !== "1000") p.set("base", $("base").value);
+    $("url-obs").value = `${base}#${p}`;
+  }
+  $("copiar-url").addEventListener("click", () => { generarUrl(); copiar($("url-obs").value, $("copiar-url")); });
+
+  ir(pasoInicial);
+  if ($("token").value) verificarToken();
 </script>
 </body>
 </html>
