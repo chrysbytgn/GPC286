@@ -1,0 +1,30 @@
+ALERTAS TEMÁTICAS · BOTONES PARA STREAM DECK
+=============================================
+
+Aquí tienes iconos listos (144 x 144) para cada tema, en su carpeta:
+oeste, espacio, fantasia, piratas, cyberpunk, terror y neutro.
+
+PREPARARLO (5 minutos, solo la primera vez)
+1. Abre la aplicación de Stream Deck.
+2. Abre la tienda (Marketplace) e instala el complemento «Twitch» de Elgato.
+   Inicia sesión con tu cuenta de Twitch (la de quien emite o la del mod).
+3. Arrastra la acción «Chat Message» a un botón vacío.
+4. En «Message» escribe el texto de la tabla de abajo.
+5. Pulsa el cuadrado del icono → «Set from File» y elige el PNG de tu tema.
+6. Repite con cada botón.
+
+BOTÓN          TEXTO DEL MENSAJE     ICONO           QUÉ HACE
+Castigar       !castigo              castigar.png    Castiga a quien habló justo antes
+No vas         !novas                novas.png       «No vas» a quien habló justo antes
+Duelo          !duelo @usuario       duelo.png       Reta a un duelo (cambia @usuario)
+Pagar fianza   !fianza               fianza.png      Libera al último castigado
+Lurk           !lurk                 lurk.png        Tu foto cruza la pantalla
+
+· Si en Ajustes cambiaste el nombre de algún comando, escribe el tuyo.
+  La pestaña «En directo» del Centro de mando y la hoja para mods
+  enseñan siempre los comandos que tienes puestos.
+· Castigar, No vas y Pagar fianza solo funcionan desde la cuenta de quien
+  emite o de un mod.
+· Los mods pueden tener los mismos botones con su propia cuenta.
+
+© 2026 Cb21.IA

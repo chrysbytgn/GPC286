@@ -149,6 +149,7 @@
     comandoDuelo: "!duelo",
     hitos: "6, 12, 24, 36",
     fianza: "si",
+    comandoFianza: "!fianza", // emisión y mods: liberar sin canjear puntos
     recompensaFianza: "Pagar fianza", // nombre de la recompensa de puntos del canal
     vipSheriff: "si", // cartel la primera vez que escribe cada VIP en el directo
     vipNuevo: "si",

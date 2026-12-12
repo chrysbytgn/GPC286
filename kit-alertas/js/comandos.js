@@ -23,6 +23,7 @@
       out.push({ id: "cumple", icono: "🎂", comando: cc, uso: "15/03 · borrar", ejemplo: `${cc} 15/03`, quien: "Cada cual para sí", que: "Apunta su cumpleaños (solo día y mes) o lo borra con «borrar».", activo: true });
     }
     if (t.fianza !== "no") {
+      out.push({ id: "fianzacmd", icono: "🗝️", comando: c("comandoFianza", "!fianza"), uso: "(@usuario)", ejemplo: c("comandoFianza", "!fianza"), quien: mods, que: "Libera al último castigado (o al indicado) sin gastar puntos.", activo: true, evento: { tipo: "fianza", usuario: "Spoileador", pagador: "MiCanal" } });
       out.push({ id: "fianza", icono: "🪙", comando: `«${c("recompensaFianza", "Pagar fianza")}»`, uso: "(puntos del canal)", ejemplo: c("recompensaFianza", "Pagar fianza"), quien: "Todo el chat, canjeando puntos", que: "Libera al último castigado y sale quién pagó.", activo: true, evento: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" } });
     }
     return out;

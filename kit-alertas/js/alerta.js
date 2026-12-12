@@ -917,6 +917,11 @@
       return;
     }
     const permitido = m.esEmisor || (m.esMod && t.castigosMods !== "no");
+    // «!fianza (@usuario)»: emisión y mods liberan al último castigado (o al indicado).
+    if (permitido && primera === String(t.comandoFianza || "!fianza").trim().toLowerCase()) {
+      alCanje({ recompensa: t.recompensaFianza, texto: m.texto.trim().split(/\s+/).slice(1).join(" "), usuario: m.nombre || m.login });
+      return;
+    }
     if (permitido && m.texto.trim().startsWith("!")) {
       const ultimo = recientes.find((r) => r.login !== String(m.login).toLowerCase());
       const orden = global.KitAlertas.interpretarComando(m.texto, textos, ultimo && ultimo.login);
