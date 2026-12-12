@@ -94,6 +94,9 @@
         ["channel.raid", "1", { to_broadcaster_user_id: emisor.id }],
         ["channel.channel_points_custom_reward_redemption.add", "1", { broadcaster_user_id: emisor.id }],
         ["channel.vip.add", "1", { broadcaster_user_id: emisor.id }],
+        // Apuestas con puntos del canal (predicciones de Twitch).
+        ["channel.prediction.begin", "1", { broadcaster_user_id: emisor.id }],
+        ["channel.prediction.end", "1", { broadcaster_user_id: emisor.id }],
       ];
       for (const [tipo, version, condition] of extras) {
         try {
@@ -174,6 +177,28 @@
           usuario: ev.from_broadcaster_user_name,
           login: ev.from_broadcaster_user_login,
           viewers: ev.viewers || 1,
+        };
+      }
+      if (tipo === "channel.prediction.begin") {
+        return {
+          tipo: "apuestainicio",
+          pregunta: ev.title || "",
+          opciones: (ev.outcomes || []).map((o) => o.title),
+        };
+      }
+      if (tipo === "channel.prediction.end") {
+        if (ev.status !== "resolved") return null; // cancelada: no hay cartel
+        const ganadora = (ev.outcomes || []).find((o) => o.id === ev.winning_outcome_id);
+        if (!ganadora) return null;
+        const mejor = [...(ganadora.top_predictors || [])]
+          .sort((a, b) => (b.channel_points_won || 0) - (a.channel_points_won || 0))[0];
+        return {
+          tipo: "apuesta",
+          pregunta: ev.title || "",
+          resultado: ganadora.title || "",
+          usuario: mejor ? mejor.user_name : null,
+          login: mejor ? mejor.user_login : null,
+          puntos: mejor ? mejor.channel_points_won || 0 : 0,
         };
       }
       if (tipo === "channel.vip.add") {
@@ -409,6 +434,32 @@
       }
     }
 
+    /** Subs totales del canal y puntos de sub: { total, puntos }, o null. */
+    async function obtenerSubs() {
+      try {
+        await identificar();
+        const datos = await helix(`/subscriptions?broadcaster_id=${emisor.id}&first=1`);
+        return { total: Number(datos.total) || 0, puntos: Number(datos.points) || 0 };
+      } catch (e) {
+        console.warn("[Se busca] No se pudieron leer las subs:", e);
+        return null;
+      }
+    }
+
+    /** Fecha (ISO) desde la que «login» sigue el canal, o null. */
+    async function obtenerFollow(login) {
+      try {
+        await identificar();
+        const u = await obtenerUsuario(String(login).toLowerCase());
+        if (!u) return null;
+        const datos = await helix(`/channels/followers?broadcaster_id=${emisor.id}&user_id=${u.id}`);
+        return datos.data && datos.data[0] ? datos.data[0].followed_at : null;
+      } catch (e) {
+        console.warn("[Se busca] No se pudo leer el follow:", e.message);
+        return null;
+      }
+    }
+
     /** Fecha de inicio del directo en curso, o null si no está en directo. */
     async function obtenerInicioDirecto() {
       try {
@@ -438,6 +489,8 @@
       obtenerVips,
       obtenerEmotes,
       obtenerPuntos,
+      obtenerSubs,
+      obtenerFollow,
       obtenerInicioDirecto,
       detener() {
         detenido = true;

@@ -163,7 +163,9 @@
     const titulo = crearElemento("div", "titulo", datos.titulo);
     if (datos.titulo.length > 9) titulo.classList.add("largo");
     cuerpo.appendChild(titulo);
-    cuerpo.appendChild(crearElemento("div", "subtitulo", datos.subtitulo));
+    const sub = crearElemento("div", "subtitulo", datos.subtitulo);
+    if (datos.subtitulo.length > 28) sub.classList.add("largo");
+    cuerpo.appendChild(sub);
     if (datos.etiquetaPrime) {
       cuerpo.appendChild(crearElemento("div", "banda-prime", datos.etiquetaPrime));
     }
@@ -173,7 +175,8 @@
       cuerpo.appendChild(construirDuelo(datos, avatar));
     }
     const marco = crearElemento("div", "marco");
-    if (datos.tipo === "duelo") marco.hidden = true;
+    if (datos.tipo === "duelo" || datos.sinFoto) marco.hidden = true;
+    if (datos.tipo === "apuestainicio" || datos.tipo === "apuesta") cuerpo.appendChild(crearElemento("div", "fichas-apuesta", "🪙🂡🪙"));
     const img = document.createElement("img");
     img.alt = "";
     img.referrerPolicy = "no-referrer";
@@ -192,7 +195,7 @@
 
     const nombre = crearElemento("div", "nombre", datos.nombre);
     if (datos.esVip) nombre.appendChild(crearElemento("span", "insignia-vip", "★"));
-    if (datos.nombre.length > 14) nombre.classList.add("largo");
+    if (datos.nombre.length > 12) nombre.classList.add("largo");
     if (datos.nombre.length > 20) nombre.classList.add("muy-largo");
     cuerpo.appendChild(nombre);
     if (datos.etiquetaBits) {
@@ -385,7 +388,7 @@
         !["vip", "vipnuevo"].includes(datos.tipo);
       // Los follows no van al álbum (es el álbum de la banda), pero sí a los créditos.
       if (evento.guardar !== false && historial && datos.tipo === "follow") historial.guardarFollow(evento);
-      if (evento.guardar !== false && config.album && historial && datos.tipo !== "follow") {
+      if (evento.guardar !== false && config.album && historial && !["follow", "primero", "apuestainicio"].includes(datos.tipo)) {
         historial.guardar(evento, datos, {
           puntosPlus: datos.plus ? datos.plus.suma : puntosPlus(evento),
           objetivoAlcanzado: Boolean(datos.plus && datos.plus.alcanzado),
@@ -475,6 +478,12 @@
     }
     if ((evento.tipo === "castigo" || evento.tipo === "novas") && t.castigos === "no") return;
     if (evento.tipo === "canje") return alCanje(evento);
+    if (evento.tipo === "apuestainicio" && t.apuestas !== "si") return;
+    if (evento.tipo === "apuesta" && t.apuestas === "no") return;
+    // Aviso para el saco del objetivo de subs (objetivo.html): que se actualice ya.
+    if (["nuevo", "renovacion", "regalo", "regalado"].includes(evento.tipo)) {
+      try { localStorage.setItem("seBusca.subsEvento", String(Date.now())); } catch (_e) { /* sin sitio */ }
+    }
     if (evento.tipo === "raid" && (t.raids === "no" || Number(evento.viewers) < Number(t.raidsMinimo || 1))) return;
     if (evento.tipo === "vipnuevo") {
       if (evento.login) vips.add(String(evento.login).toLowerCase());
@@ -516,6 +525,10 @@
       if (cartelActual) cartelActual.terminar();
       return;
     }
+    if (d.evento && d.evento.tipo === "lurk") {
+      lanzarDiligencia(d.evento.usuario, d.evento.avatar, global.SeBusca.mezclarTextos(textos));
+      return;
+    }
     // En pruebas se muestra siempre lo que se pide, sin filtrar regalos.
     cola.push({ ...d.evento, guardar: Boolean(d.guardar) });
     procesarCola();
@@ -524,6 +537,7 @@
   // --- VIP: lista del canal, «Sheriff del pueblo» una vez por directo -----
   const vips = new Set();
   let sesionDirecto = new Date().toDateString();
+  let enDirecto = false;
   function vipsVistos() {
     try {
       const d = JSON.parse(localStorage.getItem("seBusca.vipVistos") || "{}");
@@ -663,11 +677,127 @@
     }
   }
 
+  // --- Extras del chat: primer forajido, aniversario de follow y !lurk ------
+  function esBot(login, t) {
+    const l = String(login || "").toLowerCase();
+    return BOTS.includes(l) || String(t.chatBots || "").toLowerCase().split(/[\s,]+/).includes(l);
+  }
+  function leerJson(clave, porDefecto) {
+    try { return JSON.parse(localStorage.getItem(clave)) || porDefecto; } catch (_e) { return porDefecto; }
+  }
+  function guardarJson(clave, valor) {
+    try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (_e) { /* sin sitio */ }
+  }
+  async function primerForajido(m, t) {
+    if (t.primerForajido === "no" || !enDirecto) return;
+    const d = leerJson("seBusca.primero", {});
+    if (d.sesion === sesionDirecto) return;
+    const login = String(m.login).toLowerCase();
+    guardarJson("seBusca.primero", { sesion: sesionDirecto, login });
+    const avatar = cliente ? await cliente.obtenerAvatar(login) : null;
+    cola.push({ tipo: "primero", usuario: m.nombre || login, login, avatar });
+    procesarCola();
+  }
+  // Las consultas a Twitch de fechas de follow van de una en una.
+  let colaFollows = Promise.resolve();
+  function aniversarioFollow(m, t) {
+    if (t.aniversarios === "no" || !cliente) return;
+    const login = String(m.login).toLowerCase();
+    const hoy = new Date();
+    const claveHoy = hoy.toDateString();
+    const vistos = leerJson("seBusca.aniversarios", { dia: "", logins: [] });
+    if (vistos.dia !== claveHoy) { vistos.dia = claveHoy; vistos.logins = []; }
+    if (vistos.logins.includes(login)) return;
+    vistos.logins.push(login);
+    guardarJson("seBusca.aniversarios", vistos);
+    colaFollows = colaFollows.then(async () => {
+      const fechas = leerJson("seBusca.followFechas", {});
+      let fecha = fechas[login];
+      if (fecha === undefined) {
+        fecha = await cliente.obtenerFollow(login);
+        fechas[login] = fecha || null;
+        guardarJson("seBusca.followFechas", fechas);
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      if (!fecha) return;
+      const f = new Date(fecha);
+      const anos = hoy.getFullYear() - f.getFullYear();
+      if (anos < 1 || f.getMonth() !== hoy.getMonth() || f.getDate() !== hoy.getDate()) return;
+      const felicitados = leerJson("seBusca.aniversariosFelicitados", {});
+      if (felicitados[login] === hoy.getFullYear()) return;
+      felicitados[login] = hoy.getFullYear();
+      guardarJson("seBusca.aniversariosFelicitados", felicitados);
+      const avatar = await cliente.obtenerAvatar(login);
+      cola.push({ tipo: "aniversario", usuario: m.nombre || login, login, avatar, anos });
+      procesarCola();
+    }).catch(() => {});
+  }
+  const ultimoLurk = new Map();
+  async function lurk(m, t) {
+    if (t.lurk === "no") return;
+    const login = String(m.login).toLowerCase();
+    if (Date.now() - (ultimoLurk.get(login) || 0) < 5 * 60 * 1000) return;
+    ultimoLurk.set(login, Date.now());
+    const avatar = cliente ? await cliente.obtenerAvatar(login) : null;
+    lanzarDiligencia(m.nombre || login, avatar, t);
+  }
+  // La diligencia va por su cuenta: no espera a los carteles ni los tapa.
+  let diligenciasEnCamino = 0;
+  function lanzarDiligencia(nombre, avatar, t) {
+    const d = document.createElement("div");
+    d.className = `diligencia ${t.lurkAltura === "arriba" ? "arriba" : "abajo"}`;
+    d.style.setProperty("--viaje", "10s");
+    if (diligenciasEnCamino > 0) d.style.animationDelay = `${diligenciasEnCamino * 2.5}s`;
+    diligenciasEnCamino++;
+    const coche = document.createElement("div");
+    coche.style.position = "relative";
+    coche.innerHTML = DILIGENCIA_SVG;
+    const ventana = crearElemento("div", "ventana", "");
+    const img = document.createElement("img");
+    img.src = avatar || SILUETA_LURK;
+    img.alt = "";
+    ventana.appendChild(img);
+    coche.appendChild(ventana);
+    const texto = crearElemento("div", "texto-lurk", global.SeBusca.plantilla(t.textoLurk, { usuario: nombre, canal: nombreCanal }));
+    d.append(texto, coche);
+    document.body.appendChild(d);
+    if (!config.mudo) global.SeBusca.sonidos.sonarCartel({ tipo: "lurk" }, textos);
+    d.addEventListener("animationend", (e) => {
+      if (e.target !== d) return;
+      d.remove();
+      diligenciasEnCamino = Math.max(0, diligenciasEnCamino - 1);
+    });
+  }
+  const SILUETA_LURK = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='%23e9d3a1'/><circle cx='5' cy='4' r='2' fill='%233a2410'/><path d='M1.5 10a3.5 3.5 0 0 1 7 0z' fill='%233a2410'/></svg>";
+  const DILIGENCIA_SVG = `<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="70" y="10" width="160" height="12" rx="4" fill="#5c3519"/>
+    <rect x="80" y="2" width="70" height="12" rx="3" fill="#8a5a2b"/>
+    <path d="M60 20h180l-10 100H70z" fill="#9a2a1a" stroke="#3a1a0a" stroke-width="5"/>
+    <rect x="104" y="20" width="90" height="76" rx="8" fill="#3a1a0a"/>
+    <path d="M60 60h20M220 60h20" stroke="#e8b923" stroke-width="4"/>
+    <rect x="232" y="78" width="56" height="8" rx="3" fill="#5c3519"/>
+    <g fill="#2b1a0c" stroke="#e8b923" stroke-width="4">
+      <circle cx="95" cy="128" r="34"/><circle cx="215" cy="134" r="28"/>
+    </g>
+    <g stroke="#e8b923" stroke-width="3">
+      <path d="M95 94v68M61 128h68M71 104l48 48M119 104l-48 48"/>
+      <path d="M215 106v56M187 134h56M195 114l40 40M235 114l-40 40"/>
+    </g>
+  </svg>`;
+
   function alChat(m) {
     const t = global.SeBusca.mezclarTextos(textos);
     contarChat(m, t);
+    if (!m.esEmisor && !esBot(m.login, t)) {
+      primerForajido(m, t);
+      aniversarioFollow(m, t);
+    }
     if (m.esVip) saludarVip(m);
     const primera = m.texto.trim().split(/\s+/)[0].toLowerCase();
+    if (primera === String(t.comandoLurk || "!lurk").trim().toLowerCase()) {
+      lurk(m, t);
+      return;
+    }
     if (primera === String(t.comandoDuelo).trim().toLowerCase()) {
       retarDuelo(m);
       return;
@@ -700,6 +830,10 @@
     try {
       const { evento, t } = JSON.parse(e.newValue);
       if (!evento || Date.now() - t > 15000) return;
+      if (evento.tipo === "lurk") {
+        lanzarDiligencia(evento.usuario, evento.avatar, global.SeBusca.mezclarTextos(textos));
+        return;
+      }
       cola.push({ ...evento, guardar: false });
       procesarCola();
     } catch (_e) { /* aviso no válido */ }
@@ -749,9 +883,16 @@
       if (lista) lista.forEach((v) => vips.add(v));
       const inicio = await cliente.obtenerInicioDirecto();
       if (inicio) sesionDirecto = inicio;
+      enDirecto = Boolean(inicio);
     };
     sincronizarVips();
     setInterval(sincronizarVips, 10 * 60 * 1000);
+    // ¿Está en directo? (para el «primer forajido»): cada 2 minutos.
+    setInterval(async () => {
+      const inicio = await cliente.obtenerInicioDirecto();
+      if (inicio) sesionDirecto = inicio;
+      enDirecto = Boolean(inicio);
+    }, 2 * 60 * 1000);
 
     // Emotes del canal: se guardan para el panel de ajustes y los mensajes.
     const sincronizarEmotes = async () => {

@@ -164,7 +164,7 @@
   <section class="paso" data-paso="3">
     <div class="numero">Paso 3 de 6</div>
     <h2>Conectar con Twitch</h2>
-    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i>: suscripciones, follows, bits, el chat (para Prime, castigos y duelos), los canjes de puntos (fianza) y quién es VIP. No puede escribir ni cambiar nada.</p>
+    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i>: suscripciones, follows, bits, el chat (para Prime, castigos y duelos), los canjes de puntos (fianza), quién es VIP y las predicciones (apuestas). No puede escribir ni cambiar nada.</p>
     <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
     <div id="resultado-conexion"></div>
     <div class="navegacion">
@@ -267,6 +267,15 @@
       <li>Marca también <b>«Controlar el audio a través de OBS»</b> si quieres poner música en esa escena aparte.</li>
     </ol>
 
+    <h3>💰 Saco del objetivo de subs (opcional)</h3>
+    <p>Un saco de monedas que se llena con tus subs hasta el objetivo que pongas en Ajustes → «Saco del objetivo de subs». Ponlo en las escenas donde quieras tenerlo siempre a la vista.</p>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-objetivo">📋 Copiar la dirección del saco</button></p>
+    <ol class="lista">
+      <li>Añade una fuente <b>Navegador</b> llamada <b>Saco</b> con esa dirección, <b>1920 × 1080</b>.</li>
+      <li>Deja sin marcar «Apagar la fuente cuando no sea visible» y «Actualizar el navegador cuando la escena se active».</li>
+      <li>El sitio y el tamaño se eligen en Ajustes (o arrastrándolo en OBS).</li>
+    </ol>
+
     <h3>🏆 Ranking del mes (opcional)</h3>
     <p>Un tablón de madera con los 5 más buscados del mes. Ponlo en la escena que quieras (por ejemplo, en la de «Volvemos enseguida»).</p>
     <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-ranking">📋 Copiar la dirección del ranking</button></p>
@@ -318,6 +327,7 @@
     <p>Ya vienen <b>dentro de la alerta</b>: no hay que añadir nada más en OBS.</p>
     <ol class="lista">
       <li><b>Cumpleaños:</b> en el panel de Ajustes, pestaña <b>🎂 Cumpleaños</b>, carga el Excel con los usuarios y sus fechas. Cuando alguien que cumple años escribe en el chat, sale su cartel (una vez al día).</li>
+      <li><b>Extras:</b> el <b>primer forajido</b> del directo, los <b>aniversarios de follow</b>, las <b>apuestas</b> (predicciones de Twitch) y la <b>diligencia de <code>!lurk</code></b> salen solos. Se encienden, se apagan y se editan en Ajustes → «Extras del directo».</li>
       <li><b>Duelos:</b> en el chat, <code>!duelo @usuario</code>. <b>Raids</b>, <b>VIP</b> e <b>hitos de antigüedad</b> salen solos. La <b>fianza</b> necesita una recompensa de puntos del canal (los pasos están en Ajustes → «Fianza»).</li>
       <li><b>Castigos:</b> tú o tus mods escribís en el chat <code>!castigo @usuario</code> o <code>!novas @usuario</code>. También desde la pestaña <b>🔒 Castigos</b> o desde el <b>Stream Deck</b> (los pasos están en esa pestaña).</li>
     </ol>
@@ -339,7 +349,7 @@
       <p>En Ajustes → «Diseño del cartel» pulsa en la pantalla pequeña el sitio que quieras y mueve «Tamaño en pantalla». Comprueba también que la fuente mide <b>1920 × 1080</b> y que no la has estirado en OBS (clic derecho → Transformar → <b>Ajustar a la pantalla</b>).</p></details>
     <details class="problema"><summary>No salen los emotes del canal en Ajustes</summary>
       <p>Se cargan solos cuando la alerta está puesta en OBS y conectada a Twitch. Espera un minuto con OBS abierto. Mientras, puedes subir los tuyos en Ajustes → «Emotes».</p></details>
-    <details class="problema"><summary>No funcionan Prime, follows, bits, raids, VIP o la fianza</summary>
+    <details class="problema"><summary>No funcionan Prime, follows, bits, raids, VIP, la fianza, las apuestas o los aniversarios</summary>
       <p>Esos avisos necesitan permisos nuevos de Twitch. Repite el <b>paso 3</b> de este asistente, acepta los permisos, copia la dirección nueva y pégala en la fuente.</p></details>
     <details class="problema"><summary>Después de actualizar no veo los cambios</summary>
       <p>Clic derecho en la fuente → Propiedades → «Actualizar la caché de la página actual» (o cierra y abre OBS). Tus ajustes, álbum, castigos, cumpleaños y emotes no se pierden.</p></details>
@@ -424,7 +434,7 @@
   const $ = (id) => document.getElementById(id);
   const PASOS = 6;
   // Ver subs, avisos del chat (para distinguir Prime), follows y bits. Solo lectura.
-  const ALCANCE = "channel:read:subscriptions user:read:chat moderator:read:followers bits:read channel:read:redemptions channel:read:vips";
+  const ALCANCE = "channel:read:subscriptions user:read:chat moderator:read:followers bits:read channel:read:redemptions channel:read:vips channel:read:predictions";
   const esArchivo = location.protocol === "file:";
   const aqui = location.origin + location.pathname;
   const guardado = (k, v) => (v === undefined ? localStorage.getItem("seBusca." + k) || "" : localStorage.setItem("seBusca." + k, v));
@@ -720,6 +730,7 @@
     copiar(`${baseAlerta()}creditos.html#${credenciales()}`, $("copiar-creditos")));
   $("copiar-album").addEventListener("click", () => copiar(`${baseAlerta()}album.html`, $("copiar-album")));
   $("copiar-ajustes").addEventListener("click", () => copiar(`${baseAlerta()}ajustes.html`, $("copiar-ajustes")));
+  $("copiar-objetivo").addEventListener("click", () => copiar(`${baseAlerta()}objetivo.html#${credenciales()}`, $("copiar-objetivo")));
   $("copiar-castigos").addEventListener("click", () => copiar(`${baseAlerta()}castigos.html`, $("copiar-castigos")));
   $("copiar-ranking").addEventListener("click", () => copiar(`${baseAlerta()}ranking.html`, $("copiar-ranking")));
 

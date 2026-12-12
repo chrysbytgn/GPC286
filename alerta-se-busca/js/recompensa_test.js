@@ -152,3 +152,16 @@ Deno.test("raid, duelo, hitos y VIP", () => {
   igual(construirCartel({ tipo: "vip", usuario: "Estrella" }, { canal: "Lapoblet" }).estilo, "oro vip");
   igual(construirCartel({ tipo: "fianza", usuario: "Preso", pagador: "Amigo" }, {}).delito, "Amigo ha pagado la fianza de Preso");
 });
+
+Deno.test("extras: primer forajido, aniversario, apuestas", () => {
+  const p = construirCartel({ tipo: "primero", usuario: "Madrugador" }, { canal: "Lapoblet" });
+  if (!p.estilo.includes("follow") || !p.delito.includes("Madrugador")) throw new Error(JSON.stringify(p));
+  const a = construirCartel({ tipo: "aniversario", usuario: "Vecina", anos: 2 }, { canal: "Lapoblet" });
+  if (a.subtitulo !== "2 AÑOS EN EL PUEBLO" || !a.delito.includes("2 años")) throw new Error(a.subtitulo + " | " + a.delito);
+  const uno = construirCartel({ tipo: "aniversario", usuario: "Vecina", anos: 1 }, { canal: "Lapoblet" });
+  if (uno.subtitulo !== "1 AÑO EN EL PUEBLO") throw new Error(uno.subtitulo);
+  const r = construirCartel({ tipo: "apuesta", pregunta: "¿Vive?", resultado: "No", usuario: "Ap", puntos: 25000 }, { canal: "L" });
+  if (r.subtitulo !== "¿Vive?" || !r.delito.includes("25.000") || r.sinFoto) throw new Error(JSON.stringify(r));
+  const sin = construirCartel({ tipo: "apuesta", pregunta: "¿Vive?", resultado: "No" }, { canal: "L" });
+  if (!sin.sinFoto || sin.delito !== "Ganó «No»") throw new Error(sin.delito);
+});

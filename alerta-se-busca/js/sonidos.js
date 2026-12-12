@@ -16,7 +16,7 @@
     propio: "Mi propio sonido",
     ninguno: "Sin sonido",
   };
-  const CLAVES = ["1", "2", "3", "Prime", "Follow", "Bits", "Castigo", "NoVas", "Raid", "Duelo", "Fianza", "Vip"];
+  const CLAVES = ["1", "2", "3", "Prime", "Follow", "Bits", "Castigo", "NoVas", "Raid", "Duelo", "Fianza", "Vip", "Primero", "Aniversario", "Apuesta", "Lurk"];
   const PREFIJO = "seBusca.sonido.";
 
   let ctx = null;
@@ -137,6 +137,10 @@
     if (cartel && cartel.tipo === "fianza") return "Fianza";
     if (cartel && (cartel.tipo === "vip" || cartel.tipo === "vipnuevo")) return "Vip";
     if (cartel && cartel.tipo === "novas") return "NoVas";
+    if (cartel && cartel.tipo === "primero") return "Primero";
+    if (cartel && cartel.tipo === "aniversario") return "Aniversario";
+    if (cartel && (cartel.tipo === "apuesta" || cartel.tipo === "apuestainicio")) return "Apuesta";
+    if (cartel && cartel.tipo === "lurk") return "Lurk";
     if (cartel && cartel.estilo && cartel.estilo.includes("prime")) return "Prime";
     return String((cartel && cartel.tier) || 1);
   }

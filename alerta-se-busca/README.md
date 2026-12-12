@@ -24,13 +24,25 @@ Alerta para OBS que convierte cada suscripción de Twitch en un cartel del Oeste
 - **Castigos:** carteles de broma CASTIGADO (rejas) y NO VAS (cadena y candado) con la foto de quien elijas, por comando de chat (`!castigo @usuario`, `!novas @usuario`), desde el panel 🔒 Castigos o desde el Stream Deck.
 - **Cumpleaños:** viene incluido (carpeta `cumple/`). Cargas un Excel con usuarios y fechas en la pestaña 🎂 Cumpleaños y, cuando alguien que cumple años escribe en el chat, sale su cartel una vez al día.
 - **Álbum:** todos los carteles quedan guardados y se pueden consultar por días en un panel de OBS.
-- **Créditos:** al final del directo, los «más buscados del día» por secciones (oro, plata, papel, Prime, regalos, bits, cumpleaños, seguidores nuevos y, si quieres, castigados). Cuando hay muchas personas del mismo tipo, se juntan en una cuadrícula de fotos pequeñas (el número se elige en el panel).
+- **Raids, duelos, hitos, fianza y VIP:** cartel de raid con los espectadores, duelos con `!duelo @usuario`, cinta en las renovaciones de 6, 12, 24 y 36 meses, fianza pagada con puntos del canal y «Sheriff del pueblo» para los VIP.
+- **Extras del directo:** cartel del **primer forajido** (primer mensaje del directo), **aniversario de follow**, **apuestas** (predicciones de Twitch, al abrirlas y con el resultado) y una **diligencia** con la foto de quien escribe `!lurk`. Todo se enciende, se apaga y se edita en Ajustes.
+- **Mensajes y emotes:** los mensajes de resubs y bits salen en el cartel con sus emotes como imagen; los largos se encogen y se cortan con «…». Letra, tamaño, color y líneas se eligen en el panel. Los emotes del canal se cargan solos y se pueden **subir emotes propios** (PNG o GIF) para usarlos de adorno en cada cartel.
+- **Sitio y tamaño:** en una pantalla en miniatura se pulsa dónde va cada cartel; cada tipo puede tener su propio sitio y tamaño.
+- **Ranking del mes y saco del objetivo de subs:** dos fuentes de OBS aparte (`ranking.html` y `objetivo.html`), con sitio y tamaño editables.
+- **Créditos:** al final del directo, los «más buscados del día» por secciones (oro, plata, papel, Prime, regalos, bits, cumpleaños, seguidores nuevos, VIP, raids, duelos, **el más charlatán del saloon** y **el rey de los emotes** del chat y, si quieres, castigados). Cuando hay muchas personas del mismo tipo, se juntan en una cuadrícula de fotos pequeñas (el número se elige en el panel).
 
 > **Puntos Plus:** Twitch no publica los puntos Plus por API. La barra parte de los puntos de sub del canal y suma 1/2/6 por cada sub de pago que llega; los regalos no suman. Es una guía aproximada, no la cifra oficial del panel de creador.
 
 ## Instalación
 
-Elige **una** de las dos opciones. Las dos usan el mismo asistente de 5 pasos, que te dice exactamente qué copiar y dónde pegarlo.
+Elige **una** de las opciones. Todas usan el mismo asistente de 6 pasos, que te dice exactamente qué copiar y dónde pegarlo, con dibujos de las ventanas de OBS y un apartado «Si algo falla».
+
+### Opción 0 · Instalador de Windows (.exe)
+
+1. Doble clic en **`SeBusca-Instalador.exe`** → Siguiente → Instalar. Se instala en tu usuario (no pide permisos de administrador) y crea un acceso directo **Se busca** en el escritorio y en el menú Inicio.
+2. Al terminar, deja marcada la casilla para abrir el asistente.
+
+**Actualizar:** doble clic en el `.exe` nuevo que te pasen. Detecta la instalación y la actualiza en la misma carpeta.
 
 ### Opción A · Desde internet (lo más fácil)
 
@@ -45,7 +57,9 @@ Elige **una** de las dos opciones. Las dos usan el mismo asistente de 5 pasos, q
 2. Haz doble clic en **`INSTALAR-WINDOWS.bat`** (en Mac: **`INSTALAR-MAC.command`**). Se abre el asistente en el navegador.
 3. Sigue los pasos. Al terminar, cierra la ventana negra: OBS carga la alerta directamente desde tu carpeta, sin servidor.
 
-**Actualizar:** doble clic en **`ACTUALIZAR-WINDOWS.bat`** (o **`ACTUALIZAR-MAC.command`**). Descarga la última versión y reemplaza los archivos. La configuración y el álbum no se pierden.
+**Actualizar con el ZIP que te pasen:** guarda el `.zip` (sin descomprimirlo) en **Descargas** o en el **Escritorio** y haz doble clic en **`ACTUALIZAR-WINDOWS.bat`** (o **`ACTUALIZAR-MAC.command`**). Lo encuentra solo y reemplaza los archivos. También puedes arrastrar el `.zip` encima de `ACTUALIZAR-WINDOWS.bat`. Si no encuentra ningún `.zip`, descarga la última versión de internet (ver abajo).
+
+> **No se pierde nada al actualizar:** ajustes, álbum, castigos, cumpleaños (el Excel), sonidos, imágenes, emotes y la conexión con Twitch viven dentro de OBS, no en los archivos de la carpeta. Lo único importante es actualizar **en la misma carpeta**.
 
 - **Repositorio privado:** la primera vez, abre `herramientas/actualizacion.txt` y pega un token de solo lectura (dentro tienes los 4 pasos para crearlo).
 - **Desde tu Drive o tu hosting:** en ese mismo archivo, pon en `zip=` el enlace directo a un `.zip` con la carpeta.
@@ -142,7 +156,7 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 - **«Token no válido o caducado»:** abre el instalador, repite el paso 3 y pega la nueva dirección en OBS.
 - **«El token es de X, pero el canal es Y»:** repite el paso 3 iniciando sesión como Lapoblet.
 - **Las renovaciones no salen todas:** Twitch solo avisa de una renovación cuando el suscriptor la comparte en el chat.
-- **No salen Prime, follows o bits:** repite el paso 3 del instalador para dar los permisos nuevos y vuelve a pegar la dirección en OBS. Mira también que estén activados en el panel de ajustes.
+- **No salen Prime, follows, bits, raids, VIP, fianza, apuestas o aniversarios:** repite el paso 3 del instalador para dar los permisos nuevos y vuelve a pegar la dirección en OBS. Mira también que estén activados en el panel de ajustes.
 - **No suena:** marca «Controlar audio mediante OBS» en la fuente de la alerta y sube su volumen en el mezclador. Mira que el sonido no esté en «Sin sonido» en los ajustes.
 - **Cambio algo en Ajustes y la alerta no se entera:** abre el panel desde OBS, no desde Chrome.
 - **Letras distintas:** la alerta usa Google Fonts (Rye y Special Elite), así que OBS necesita internet.
@@ -158,6 +172,13 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `ajustes.html` | Panel de ajustes: textos, letras, diseño, sonidos y tipos de cartel (panel de OBS). |
 | `castigos.html` | Panel de castigos y guía del Stream Deck. |
 | `cumple/` | Cumpleaños del chat (va dentro de la alerta; su panel es la pestaña 🎂). |
+| `ranking.html` | Ranking del mes (fuente de OBS). |
+| `objetivo.html` | Saco del objetivo de subs (fuente de OBS). |
 | `prueba.html` | Panel de pruebas. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
+| `herramientas/instalador/` | Instalador `.exe` de Windows (NSIS): `construir.sh` genera el `.exe` y el `.zip`. |
 | `js/` | Lógica: recompensa, moneda, textos, sonidos, Twitch (EventSub y Helix), historial y dibujo del cartel. |
+
+---
+
+© 2026 Cb21.IA

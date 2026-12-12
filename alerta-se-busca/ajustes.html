@@ -153,6 +153,69 @@
       </fieldset>
 
       <fieldset>
+        <legend>Extras del directo</legend>
+        <small>Pequeñas sorpresas que salen solas. Cada una se puede apagar y sus frases se pueden cambiar. {usuario} = quien sea, {canal} = tu canal.</small>
+        <b style="display:block;margin-top:10px">🥇 Primer forajido</b>
+        <small>La primera persona que escribe en el chat cuando estás en directo recibe un cartel pequeño (una vez por directo; tú y los bots no cuentan).</small>
+        <select id="primerForajido" data-campo="primerForajido" aria-label="Primer forajido"><option value="si">Sí</option><option value="no">No</option></select>
+        <div class="doble">
+          <div><label for="tituloPrimero">Título</label><input id="tituloPrimero" data-campo="tituloPrimero"></div>
+          <div><label for="subtituloPrimero">Subtítulo</label><input id="subtituloPrimero" data-campo="subtituloPrimero"></div>
+        </div>
+        <label for="delitoPrimero">Frase</label><input id="delitoPrimero" data-campo="delitoPrimero">
+
+        <b style="display:block;margin-top:14px">🎉 Aniversario de follow</b>
+        <small>Si alguien escribe en el chat el mismo día en que hace 1, 2, 3… años que te sigue, sale su cartel (una vez al año). {años} = «2 años».</small>
+        <select id="aniversarios" data-campo="aniversarios" aria-label="Aniversario de follow"><option value="si">Sí</option><option value="no">No</option></select>
+        <div class="doble">
+          <div><label for="tituloAniversario">Título</label><input id="tituloAniversario" data-campo="tituloAniversario"></div>
+          <div><label for="subtituloAniversario">Subtítulo</label><input id="subtituloAniversario" data-campo="subtituloAniversario"></div>
+        </div>
+        <label for="delitoAniversario">Frase</label><input id="delitoAniversario" data-campo="delitoAniversario">
+
+        <b style="display:block;margin-top:14px">🎲 Apuestas (predicciones de Twitch)</b>
+        <small>Cuando lanzas una predicción en Twitch (por ejemplo «¿Saldrá viva de la partida?») y la cierras, sale el cartel con el resultado y quien más puntos ganó. {pregunta}, {resultado}, {puntos}, {opciones}.</small>
+        <select id="apuestas" data-campo="apuestas" aria-label="Apuestas"><option value="si">Al abrirla y al cerrarla</option><option value="final">Solo con el resultado</option><option value="no">No</option></select>
+        <div class="doble">
+          <div><label for="tituloApuestaInicio">Título al abrirla</label><input id="tituloApuestaInicio" data-campo="tituloApuestaInicio"></div>
+          <div><label for="tituloApuesta">Título del resultado</label><input id="tituloApuesta" data-campo="tituloApuesta"></div>
+        </div>
+        <label for="delitoApuesta">Frase del resultado</label><input id="delitoApuesta" data-campo="delitoApuesta">
+
+        <b style="display:block;margin-top:14px">🐎 Diligencia de !lurk</b>
+        <small>Cuando alguien escribe <code>!lurk</code>, una diligencia con su foto cruza la pantalla. No tapa los carteles.</small>
+        <div class="doble">
+          <div><label for="lurk">Diligencia</label><select id="lurk" data-campo="lurk"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="lurkAltura">Por dónde pasa</label><select id="lurkAltura" data-campo="lurkAltura"><option value="abajo">Por abajo</option><option value="arriba">Por arriba</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="comandoLurk">Comando</label><input id="comandoLurk" data-campo="comandoLurk"></div>
+          <div><label for="textoLurk">Texto</label><input id="textoLurk" data-campo="textoLurk"></div>
+        </div>
+        <div class="botones izquierda">
+          <button type="button" class="secundario oscuro" data-ejemplo="primero">Ver primer forajido</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="aniversario">Ver aniversario</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="apuestainicio">Ver apuesta abierta</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="apuesta">Ver resultado</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="lurk">Ver diligencia</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Saco del objetivo de subs</legend>
+        <small>Un saco de monedas que se va llenando con tus subs. Es una fuente aparte en OBS (los pasos están en el asistente de instalación, paso 6). Se actualiza solo cada minuto y en cuanto entra una sub.</small>
+        <div class="doble">
+          <div><label for="objetivoSubs">Objetivo</label><input id="objetivoSubs" data-campo="objetivoSubs" type="number" min="1" step="1"></div>
+          <div><label for="objetivoModo">Contar</label><select id="objetivoModo" data-campo="objetivoModo"><option value="subs">Número de subs</option><option value="puntos">Puntos de sub (Tier 2 = 2, Tier 3 = 6)</option></select></div>
+        </div>
+        <label for="objetivoTitulo">Título encima del saco</label><input id="objetivoTitulo" data-campo="objetivoTitulo">
+        <label for="objetivoPosicion">Dónde aparece</label>
+        <select id="objetivoPosicion" data-campo="objetivoPosicion"></select>
+        <label for="objetivoTamano">Tamaño</label>
+        <select id="objetivoTamano" data-campo="objetivoTamano"><option value="50">50 %</option><option value="70">70 %</option><option value="100">100 % (normal)</option><option value="130">130 %</option><option value="160">160 %</option></select>
+      </fieldset>
+
+      <fieldset>
         <legend>Fianza con puntos del canal</legend>
         <small>Los espectadores pueden sacar a un castigado pagando puntos del canal. Pasos (solo una vez): en Twitch, <b>Panel de control del creador → Recompensas de puntos del canal → Añadir nueva recompensa</b>. Ponle de nombre exactamente el de aquí abajo, marca <b>«Requiere que el espectador escriba texto»</b> (ahí pondrán a quién liberan) y elige el precio.</small>
         <div class="doble">
@@ -375,6 +438,10 @@
         <button data-ejemplo="hito">Hito 12 meses</button>
         <button data-ejemplo="fianza">Fianza</button>
         <button data-ejemplo="vip">Sheriff VIP</button>
+        <button data-ejemplo="primero">Primer forajido</button>
+        <button data-ejemplo="aniversario">Aniversario</button>
+        <button data-ejemplo="apuesta">Apuesta</button>
+        <button data-ejemplo="lurk">!lurk</button>
       </div>
       <label class="real"><input type="checkbox" id="ver-real"> Ver con el tamaño y la posición reales</label>
       <div class="botones">
@@ -433,7 +500,7 @@
 
     // ----- Sonidos -----
     const S = SeBusca.sonidos;
-    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas", Raid: "Raid", Duelo: "Duelo", Fianza: "Fianza", Vip: "VIP" };
+    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas", Raid: "Raid", Duelo: "Duelo", Fianza: "Fianza", Vip: "VIP", Primero: "Primer forajido", Aniversario: "Aniversario", Apuesta: "Apuestas", Lurk: "Diligencia (!lurk)" };
     S.CLAVES.forEach((k) => {
       const fila = document.createElement("div");
       fila.className = "sonido";
@@ -636,8 +703,8 @@
       mostrar({ papel: "nuevo", prime: "prime", plata: "plata", oro: "oro", follow: "follow", castigo: "castigo", novas: "novas", raid: "raid", duelo: "duelo", vip: "vip" }[$("tipo-diseno").value]);
     });
     verGrupo();
-    POSICIONES.forEach(([v, n]) => $("rankingPosicion").appendChild(new Option(n, v)));
-    document.querySelectorAll('#posicion, #rankingPosicion, [data-campo^="posicion_"]').forEach(rejilla);
+    POSICIONES.forEach(([v, n]) => { $("rankingPosicion").appendChild(new Option(n, v)); $("objetivoPosicion").appendChild(new Option(n, v)); });
+    document.querySelectorAll('#posicion, #rankingPosicion, #objetivoPosicion, [data-campo^="posicion_"]').forEach(rejilla);
     function restablecerDiseno(tipos) {
       tipos.forEach((k) => {
         DZ.guardarTextura(k, "");
@@ -843,6 +910,11 @@
       vip: { tipo: "vip", usuario: "Estrella_Fiel" },
       resubMensaje: { tipo: "renovacion", tier: "1000", meses: 8, usuario: "ElForastero", mensaje: "¡8 meses en la banda! {e1} Gracias por cada directo {e2}" },
       bitsLargo: { tipo: "bits", bits: 500, usuario: "Pistolero_Bits", mensaje: "{e1} Lapoblet, esto es para que te compres un caballo nuevo, que el de ayer se escapó del saloon otra vez y nadie lo encuentra. ¡Yeehaw! {e2} {e1} Y que viva el pueblo entero, sheriff incluido, aunque nos castigue cada dos por tres {e2}" },
+      primero: { tipo: "primero", usuario: "Madrugador_77" },
+      aniversario: { tipo: "aniversario", usuario: "Vecina_Fiel", anos: 2 },
+      apuestainicio: { tipo: "apuestainicio", pregunta: "¿Saldrá viva de la partida?", opciones: ["Sí, como siempre", "Ni de broma"] },
+      apuesta: { tipo: "apuesta", pregunta: "¿Saldrá viva de la partida?", resultado: "Ni de broma", usuario: "Apostador_Loco", puntos: 25000 },
+      lurk: { tipo: "lurk", usuario: "Sombra_Silenciosa" },
     };
     // Pone en los mensajes de ejemplo emotes que existan de verdad (si hay).
     function conEmotes(ev) {

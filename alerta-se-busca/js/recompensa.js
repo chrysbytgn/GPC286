@@ -81,6 +81,35 @@
     tituloVipNuevo: "NUEVO SHERIFF",
     subtituloVipNuevo: "SE LE ENTREGA LA ESTRELLA",
     delitoVipNuevo: "{canal} nombra sheriff a {usuario}",
+    // Primer mensaje del directo.
+    tituloPrimero: "¡PRIMER FORAJIDO!",
+    subtituloPrimero: "EL PRIMERO EN LLEGAR AL SALOON",
+    delitoPrimero: "{usuario} llegó antes que nadie",
+    primerForajido: "si",
+    // Aniversario de follow.
+    tituloAniversario: "¡ANIVERSARIO!",
+    subtituloAniversario: "{años} EN EL PUEBLO",
+    delitoAniversario: "{usuario} sigue a {canal} desde hace {años}",
+    aniversarios: "si",
+    // Apuestas (predicciones de Twitch con puntos del canal).
+    tituloApuestaInicio: "¡HAGAN SUS APUESTAS!",
+    tituloApuesta: "APUESTAS CERRADAS",
+    subtituloApuesta: "{pregunta}",
+    delitoApuesta: "Ganó «{resultado}». {usuario} se lleva {puntos} puntos",
+    delitoApuestaSinGanador: "Ganó «{resultado}»",
+    delitoApuestaInicio: "{opciones}",
+    apuestas: "si", // si | final | no
+    // !lurk: diligencia que cruza la pantalla.
+    lurk: "si",
+    comandoLurk: "!lurk",
+    textoLurk: "{usuario} se va en la diligencia… ¡vuelve pronto!",
+    lurkAltura: "abajo", // abajo | arriba
+    // Saco del objetivo de subs (objetivo.html).
+    objetivoTitulo: "BOTÍN DE LA BANDA",
+    objetivoSubs: "100",
+    objetivoModo: "subs", // subs | puntos
+    objetivoPosicion: "abajo-izquierda",
+    objetivoTamano: "100",
     creditosVip: "SHERIFFS DEL PUEBLO",
     creditosRaids: "BANDAS QUE ASALTARON EL PUEBLO",
     creditosDuelos: "GANADORES DE DUELOS",
@@ -138,6 +167,10 @@
     sonidoDuelo: "disparo",
     sonidoFianza: "monedas",
     sonidoVip: "silbido",
+    sonidoPrimero: "campana",
+    sonidoAniversario: "monedas",
+    sonidoApuesta: "monedas",
+    sonidoLurk: "espuelas",
     sonidoNoVas: "cadenas",
     volumen1: "60",
     volumen2: "60",
@@ -150,6 +183,10 @@
     volumenDuelo: "60",
     volumenFianza: "60",
     volumenVip: "50",
+    volumenPrimero: "40",
+    volumenAniversario: "50",
+    volumenApuesta: "50",
+    volumenLurk: "40",
     volumenNoVas: "60",
     // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
@@ -205,7 +242,7 @@
   /** Sustituye {marcadores} en una plantilla. */
   function plantilla(texto, valores) {
     return String(texto).replace(
-      /\{(\w+)\}/g,
+      /\{([\wñ]+)\}/g,
       (m, clave) => (clave in valores ? String(valores[clave]) : m),
     );
   }
@@ -277,7 +314,9 @@
 
     if (tipo === "follow") return cartelFollow(evento, textos, canal);
     if (tipo === "castigo" || tipo === "novas") return cartelCastigo(evento, textos, canal);
-    if (["raid", "duelo", "fianza", "vip", "vipnuevo"].includes(tipo)) return cartelEspecial(evento, textos, canal);
+    if (["raid", "duelo", "fianza", "vip", "vipnuevo", "primero", "aniversario", "apuesta", "apuestainicio"].includes(tipo)) {
+      return cartelEspecial(evento, textos, canal);
+    }
     if (tipo === "bits") return cartelBits(evento, textos, canal, base, moneda);
 
     let cantidad;
@@ -376,13 +415,28 @@
   function cartelEspecial(evento, textos, canal) {
     const tipo = evento.tipo;
     const usuario = String(evento.usuario || "");
-    const v = { canal, usuario, pagador: evento.pagador || "", ganador: usuario, perdedor: evento.rival || "", viewers: formatearNumero(entero(evento.viewers, 1)) };
+    const anos = entero(evento.anos, 1);
+    const v = {
+      canal, usuario, pagador: evento.pagador || "", ganador: usuario, perdedor: evento.rival || "",
+      viewers: formatearNumero(entero(evento.viewers, 1)),
+      "años": `${anos} ${anos === 1 ? "AÑO" : "AÑOS"}`,
+      pregunta: String(evento.pregunta || ""),
+      resultado: String(evento.resultado || ""),
+      puntos: formatearNumero(entero(evento.puntos, 0)),
+      opciones: (evento.opciones || []).join(" · "),
+    };
+    // Las frases de años en minúscula dentro del texto del delito.
+    const vDelito = { ...v, "años": `${anos} ${anos === 1 ? "año" : "años"}` };
     const T = {
       raid: ["tituloRaid", "subtituloRaid", "delitoRaid", "papel raid", "Cartel de raid"],
       duelo: ["tituloDuelo", "subtituloDuelo", "delitoDuelo", "papel duelo", "Cartel de duelo"],
       fianza: ["tituloFianza", "subtituloFianza", "delitoFianza", "papel fianza", "Cartel de fianza"],
       vip: ["tituloVip", "subtituloVip", "delitoVip", "oro vip", "Cartel de sheriff"],
       vipnuevo: ["tituloVipNuevo", "subtituloVipNuevo", "delitoVipNuevo", "oro vip vipnuevo", "Cartel de sheriff"],
+      primero: ["tituloPrimero", "subtituloPrimero", "delitoPrimero", "papel follow primero", "Primer forajido"],
+      aniversario: ["tituloAniversario", "subtituloAniversario", "delitoAniversario", "plata aniversario", "Cartel de aniversario"],
+      apuesta: ["tituloApuesta", "subtituloApuesta", evento.usuario ? "delitoApuesta" : "delitoApuestaSinGanador", "papel apuesta", "Cartel de apuestas"],
+      apuestainicio: ["tituloApuestaInicio", "subtituloApuesta", "delitoApuestaInicio", "papel apuesta", "Cartel de apuestas"],
     }[tipo];
     return {
       tier: 0,
@@ -392,14 +446,15 @@
       nombre: usuario,
       login: evento.login || null,
       anonimo: false,
-      delito: plantilla(textos[T[2]], v),
+      delito: plantilla(textos[T[2]], vDelito),
       rango: "",
       cantidad: entero(evento.viewers, 1),
       recompensa: 0,
       sinRecompensa: true,
       mensaje: evento.mensaje ? String(evento.mensaje).slice(0, 100) : "",
-      titulo: textos[T[0]],
-      subtitulo: textos[T[1]],
+      titulo: plantilla(textos[T[0]], v),
+      subtitulo: plantilla(textos[T[1]], v),
+      sinFoto: tipo === "apuestainicio" || (tipo === "apuesta" && !evento.usuario),
       etiquetaRecompensa: "",
       etiquetaPrime: "",
       etiquetaBits: tipo === "raid" ? plantilla(textos.etiquetaRaid, v) : "",
