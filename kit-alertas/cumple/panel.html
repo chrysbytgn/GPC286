@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Cumpleaños · panel de ajustes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Special+Elite&display=swap">
+  <style>
+    :root {
+      --papel: #c3c5ed; --tinta: #131a37; --rojo: #a3191f; --verde: #2f6b33;
+      --borde: #5965ad; --suave: #a8ace1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 14px; min-height: 100vh;
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta);
+      background: #141828 radial-gradient(ellipse at top, #202847, #0d101c);
+    }
+    h1 { margin: 0; font: 30px/1.1 "Fredoka", system-ui, sans-serif; color: #c1c5f2; text-shadow: 0 2px 0 #000; }
+    .lema { margin: 2px 0 14px; color: #9fa5d4; font-family: "Special Elite", monospace; letter-spacing: 1px; }
+    .rejilla { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 980px) { .rejilla { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .lateral { position: sticky; top: 14px; align-self: start; } }
+    .tarjeta {
+      background: var(--papel); border-radius: 10px; padding: 14px 16px;
+      box-shadow: inset 0 0 30px rgba(31, 44, 104, .35), 0 4px 10px rgba(0,0,0,.4);
+      margin-bottom: 14px;
+    }
+    .tarjeta h2 { margin: 0 0 8px; font: 21px "Fredoka", system-ui, sans-serif; }
+    .tarjeta h2 .num { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; border-radius: 50%; background: var(--tinta); color: var(--papel); font: 16px system-ui; vertical-align: 2px; }
+    p { margin: 6px 0; }
+    .ayuda { font-size: 13px; color: #2b3566; }
+    label { display: block; margin: 10px 0 3px; font-weight: 600; }
+    label.linea { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; }
+    label.linea input { margin-top: 4px; }
+    input[type=text], input[type=number], input[type=url], select, textarea {
+      width: 100%; padding: 8px 10px; border: 2px solid var(--borde); border-radius: 7px;
+      background: #f1f2fe; color: var(--tinta); font: inherit;
+    }
+    textarea { min-height: 90px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    input[type=range] { width: 100%; }
+    button, .boton {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; margin: 4px 6px 4px 0;
+      border: 0; border-radius: 8px; cursor: pointer; text-decoration: none;
+      font: 600 15px system-ui, sans-serif; color: #e8e9fd; background: var(--tinta);
+      box-shadow: 0 2px 0 rgba(0,0,0,.35);
+    }
+    button:hover, .boton:hover { filter: brightness(1.2); }
+    button.grande { padding: 13px 18px; font-size: 17px; }
+    button.rojo { background: var(--rojo); }
+    button.verde { background: var(--verde); }
+    .claro { background: var(--suave) !important; color: var(--tinta) !important; }
+    button.mini { padding: 4px 9px; font-size: 13px; }
+    .fila { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fila > * { flex: 1 1 160px; }
+    .aviso { padding: 9px 12px; border-radius: 8px; margin: 8px 0; background: #d4d6fc; border-left: 5px solid #2e39c6; }
+    .aviso.ok { background: #e5f2df; border-color: var(--verde); }
+    .aviso.mal { background: #f8dcdc; border-color: var(--rojo); }
+    code { padding: 1px 5px; border-radius: 4px; background: #e4e5fd; font-size: 13px; }
+    .copiar { display: flex; gap: 6px; margin: 4px 0 10px; }
+    .copiar input { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    ol.pasos { padding-left: 22px; margin: 6px 0; }
+    ol.pasos li { margin: 5px 0; }
+    .vista { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
+      background: repeating-conic-gradient(#3b3b3b 0 25%, #2d2d2d 0 50%) 0 0 / 24px 24px; }
+    .vista iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 5px 6px; text-align: left; border-bottom: 1px solid var(--suave); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #2b3566; }
+    .tabla { max-height: 260px; overflow: auto; border: 1px solid var(--suave); border-radius: 7px; background: #f1f2fe; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; margin: 3px; border-radius: 99px; background: #e4e5fd; border: 1px solid var(--borde); }
+    .punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #999; margin-right: 6px; }
+    .punto.si { background: #2fa13a; box-shadow: 0 0 6px #2fa13a; }
+    .punto.no { background: var(--rojo); }
+    details > summary { cursor: pointer; font-weight: 600; margin: 6px 0; }
+    .oculto { display: none !important; }
+    input[type=file] { display: none; }
+    .zona { padding: 16px; border: 3px dashed var(--borde); border-radius: 10px; text-align: center; background: #e4e5fd; }
+    .zona.encima { background: #bdbffa; }
+    .pestanas { display: flex; gap: 6px; justify-content: center; margin: 0 0 10px; flex-wrap: wrap; }
+    .pestanas a { padding: 7px 14px; border-radius: 999px; color: #c1c4ef; background: rgba(0, 0, 0, 0.35); text-decoration: none; font-weight: 700; font-family: system-ui, sans-serif; font-size: 14px; }
+    .pestanas a.activa { color: #101429; background: #747adf; }
+  </style>
+</head>
+<body>
+  <h1>🎂 Cumpleaños en el chat</h1>
+  <div class="lema">Panel de ajustes · los textos vacíos usan los del tema elegido</div>
+
+  <nav class="pestanas"><a href="../ajustes.html">🤠 Carteles</a><a class="activa" href="panel.html">🎂 Cumpleaños</a><a href="../castigos.html">🔒 Castigos</a></nav>
+  <p class="ayuda" style="text-align:center">Los cumpleaños ya vienen <b>dentro de la alerta «Alertas Temáticas»</b>: no hace falta añadir nada más en OBS. Aquí cargas el Excel y cambias los textos.</p>
+
+  <div class="rejilla">
+    <div>
+      <section class="tarjeta">
+        <h2><span class="num">1</span>Lista de cumpleaños</h2>
+        <div class="zona" id="zona">
+          <p><b>Arrastra aquí el Excel</b> o pulsa el botón.</p>
+          <label class="boton" for="archivo" style="display:inline-flex;margin:6px 0">📂 Elegir archivo (Excel o CSV)</label>
+          <input type="file" id="archivo" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.tsv">
+          <p class="ayuda">Solo necesita dos columnas: el <b>usuario de Twitch</b> y la <b>fecha de cumpleaños</b> (con o sin año). El orden y los títulos dan igual.</p>
+        </div>
+        <details>
+          <summary>¿No puedes elegir el archivo? Cópialo y pégalo</summary>
+          <p class="ayuda">En Excel, selecciona las dos columnas, pulsa <b>Ctrl+C</b>, haz clic aquí abajo y pulsa <b>Ctrl+V</b>.</p>
+          <textarea id="pegado" placeholder="tu_usuario	12/12/1995&#10;otra_persona	15/03"></textarea>
+          <button id="usar-pegado">Usar lo pegado</button>
+        </details>
+        <p class="ayuda">¿No tienes lista todavía? Descarga la plantilla, rellénala y cárgala:
+          <a class="boton claro" href="plantilla-cumpleanos.xlsx" download style="color:var(--tinta)">⬇ Plantilla Excel</a>
+          <a class="boton claro" href="plantilla-cumpleanos.csv" download style="color:var(--tinta)">⬇ Plantilla CSV</a></p>
+        <div id="resultado"></div>
+        <div id="hoy"></div>
+        <details id="ver-lista">
+          <summary>Ver la lista completa (<span id="total">0</span>)</summary>
+          <input type="text" id="buscar" placeholder="Buscar usuario…" style="margin:6px 0">
+          <div class="tabla"><table><thead><tr><th>Usuario</th><th>Cumpleaños</th><th></th></tr></thead><tbody id="filas"></tbody></table></div>
+          <div class="fila" style="margin-top:8px">
+            <input type="text" id="nuevo-usuario" placeholder="Usuario de Twitch">
+            <input type="text" id="nueva-fecha" placeholder="Fecha (15/03 o 15/03/1995)">
+            <button id="anadir" style="flex:0 0 auto">➕ Añadir</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="tarjeta">
+        <h2><span class="num">2</span>¿Cuándo sale la felicitación?</h2>
+        <label class="linea"><input type="checkbox" id="activo" data-ajuste="activo"> <span><b>Felicitaciones activadas.</b> Desmárcalo si un día no quieres que salgan.</span></label>
+        <label for="canal">Canal de Twitch</label>
+        <input type="text" id="canal" data-ajuste="canal">
+        <label class="linea"><input type="radio" name="modo" value="mensaje" data-ajuste="modo"> <span><b>Con su primer mensaje del día</b> en el chat (recomendado).</span></label>
+        <label class="linea"><input type="radio" name="modo" value="saludo" data-ajuste="modo"> <span><b>Solo cuando salude</b> («hola», «buenas»…). Si escribe otra cosa, se espera a que salude.</span></label>
+        <div id="caja-saludos">
+          <label for="saludos">Palabras que cuentan como saludo <span class="ayuda">(separadas por comas)</span></label>
+          <textarea id="saludos" data-ajuste="saludos" style="min-height:60px"></textarea>
+        </div>
+        <label class="linea"><input type="checkbox" id="entrada" data-ajuste="entrada"> <span>También <b>al entrar</b> en el chat, aunque no escriba. <span class="ayuda">Twitch avisa de las entradas con varios minutos de retraso y no en canales muy grandes: úsalo como extra.</span></span></label>
+        <p class="aviso">🔒 Cada persona recibe <b>una sola felicitación al día</b>, aunque escriba muchas veces o reinicies OBS.</p>
+      </section>
+
+      <section class="tarjeta">
+        <h2><span class="num">3</span>Textos del cartel</h2>
+        <p class="ayuda">Puedes usar <code>{usuario}</code>, <code>{edad}</code> y <code>{canal}</code>; se cambian solos. Deja un texto vacío para quitarlo.</p>
+        <div class="fila">
+          <div><label for="titulo">Título</label><input type="text" id="titulo" data-ajuste="titulo"></div>
+          <div><label for="subtitulo">Debajo del título</label><input type="text" id="subtitulo" data-ajuste="subtitulo"></div>
+        </div>
+        <label for="cinta">Cinta roja</label><input type="text" id="cinta" data-ajuste="cinta">
+        <label for="delitoEdad">Frase si sabemos la edad</label><input type="text" id="delitoEdad" data-ajuste="delitoEdad">
+        <label for="delitoSinEdad">Frase si no sabemos la edad</label><input type="text" id="delitoSinEdad" data-ajuste="delitoSinEdad">
+        <label class="linea"><input type="checkbox" id="mostrarEdad" data-ajuste="mostrarEdad"> <span>Mostrar la edad cuando el Excel tiene el año de nacimiento.</span></label>
+        <div class="fila">
+          <div><label for="etiquetaRecompensa">Rótulo de la recompensa</label><input type="text" id="etiquetaRecompensa" data-ajuste="etiquetaRecompensa"></div>
+          <div><label for="recompensa">Recompensa</label><input type="text" id="recompensa" data-ajuste="recompensa"></div>
+        </div>
+        <label for="pie">Pie del cartel</label><input type="text" id="pie" data-ajuste="pie">
+        <button class="claro mini" id="restaurar-textos">↺ Volver a los textos originales</button>
+      </section>
+
+      <section class="tarjeta">
+        <h2><span class="num">4</span>Tamaño, sitio y sonido</h2>
+        <label for="escala">Tamaño del cartel: <span id="escala-valor"></span></label>
+        <input type="range" id="escala" min="0.3" max="1.2" step="0.05" data-ajuste="escala">
+        <div class="fila">
+          <div><label for="posicion">Dónde aparece</label>
+            <select id="posicion" data-ajuste="posicion">
+              <option value="centro">En el centro</option><option value="izquierda">A la izquierda</option><option value="derecha">A la derecha</option>
+              <option value="arriba-izquierda">Arriba a la izquierda</option><option value="arriba-derecha">Arriba a la derecha</option>
+              <option value="abajo-izquierda">Abajo a la izquierda</option><option value="abajo-derecha">Abajo a la derecha</option>
+            </select></div>
+          <div><label for="duracion">Segundos en pantalla</label><input type="number" id="duracion" min="4" max="60" data-ajuste="duracion"></div>
+        </div>
+        <label for="sonido">Sonido (opcional) <span class="ayuda">: dirección de un .mp3, o déjalo vacío</span></label>
+        <input type="url" id="sonido" data-ajuste="sonido" placeholder="https://…/cumple.mp3">
+        <label for="volumen">Volumen</label><input type="range" id="volumen" min="0" max="1" step="0.05" data-ajuste="volumen">
+      </section>
+
+      <section class="tarjeta">
+        <h2><span class="num">5</span>Felicitados hoy</h2>
+        <div id="felicitados"></div>
+        <button class="claro mini" id="reiniciar-hoy">↺ Permitir de nuevo a todos hoy</button>
+      </section>
+
+    </div>
+
+    <div class="lateral">
+      <section class="tarjeta">
+        <h2>👀 Así se verá</h2>
+        <div class="vista" id="vista"><iframe id="marco-vista" src="index.html?vista=1" title="Vista previa"></iframe></div>
+        <label for="prueba-usuario">Usuario para probar</label>
+        <input type="text" id="prueba-usuario" value="">
+        <button class="grande" id="animar">▶ Ver la animación aquí</button>
+        <button class="grande verde" id="probar-obs">📺 Probar en OBS</button>
+        <div id="estado-alerta"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../js/temas.js"></script>
+  <script src="../js/temas-serie.js"></script>
+  <script src="../js/recompensa.js"></script>
+  <script src="../js/textos.js"></script>
+  <script src="vendor/xlsx.core.min.js"></script>
+  <script src="js/cumpleanos.js"></script>
+  <script src="js/ajustes.js"></script>
+  <script src="js/panel.js"></script>
+<footer style="margin:24px 0 12px;text-align:center;font:12px system-ui,sans-serif;opacity:.6">© 2026 Cb21.IA</footer>
+</body>
+</html>

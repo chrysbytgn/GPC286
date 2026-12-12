@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Tema «Básico»: tarjetas limpias y modernas. Es el mejor punto de partida
+   para crear un tema desde cero: cambia los colores en Ajustes → Diseño.
+   Tier 1 = .papel · Tier 2 = .plata · Tier 3 = .oro
+   ========================================================================== */
+.tema-neutro {
+  --c-texto: #eef0ff; --c-fondo: #12131f radial-gradient(ellipse at center, #2a2550 0%, #15152a 65%, #0b0b16 100%);
+  --c-titulo: #ffffff; --c-sombra: #4b32c3; --c-acento: #a99bff; --c-nombre: #ffffff;
+  --c-foto: #ffffff; --c-borde: #7c5cff; --f-foto: none; --grano: 0;
+  --r-fondo: linear-gradient(160deg, #1f1d3a, #2c2560); --r-borde: #7c5cff;
+  --saco: #3a3170; --saco-borde: #1d1840; --saco-cuello: #2c2560; --saco-cuerda: #a99bff; --relleno-1: #c9bbff; --relleno-2: #7c5cff;
+}
+.tema-neutro .clavo { display: none; }
+.tema-neutro .cuerpo { border-radius: 26px; }
+.tema-neutro .papel .cuerpo {
+  color: #1d1d2b;
+  background: linear-gradient(180deg, #ffffff, #f1efff);
+  box-shadow: inset 0 0 0 4px #7c5cff, 0 0 0 0 transparent;
+}
+.tema-neutro .papel .titulo { color: #4b32c3; text-shadow: none; }
+.tema-neutro .marco { border-radius: 50%; }
+.tema-neutro .papel .marco { background: linear-gradient(135deg, #7c5cff, #ff7ac6); box-shadow: none; }
+.tema-neutro .marco img { border-radius: 50%; filter: none !important; }
+.tema-neutro .papel .recompensa { color: #4b32c3; }
+.tema-neutro .papel.entrando .cuerpo { animation: none; }
+.tema-neutro .delito { border-width: 0; background: rgba(124, 92, 255, 0.1); border-radius: 12px; padding: 10px 12px; }
+.tema-neutro .prime .cuerpo { box-shadow: inset 0 0 0 4px #9146ff; }
+.tema-neutro .prime .titulo, .tema-neutro .prime .nombre { color: #6b2fc4; }
+.tema-neutro .prime .marco { background: #9146ff; box-shadow: none; }
+.tema-neutro .plata .cuerpo, .tema-neutro .oro .cuerpo { border-radius: 26px; }
+.tema-neutro .plata .cuerpo { color: #16202b; background: linear-gradient(160deg, #f4f8fb, #cbd6e0 60%, #eef3f7); box-shadow: inset 0 0 0 4px #6c8aa3; }
+.tema-neutro .oro .cuerpo { color: #3a2500; background: linear-gradient(160deg, #fff6d6, #ffd76a 55%, #ffeaa8); box-shadow: inset 0 0 0 4px #e0a000, 0 0 30px rgba(255, 200, 60, 0.5); }
+.tema-neutro .plata .marco { background: linear-gradient(135deg, #6c8aa3, #e9f0f6); box-shadow: none; }
+.tema-neutro .oro .marco { background: linear-gradient(135deg, #e0a000, #fff3bf); box-shadow: 0 0 18px rgba(255, 200, 60, 0.9); }
+.tema-neutro .remache { display: none; }
+.tema-neutro .titulo { letter-spacing: 3px; }
+.tema-neutro .banda-prime { clip-path: none; border-radius: 999px; }
+.tema-neutro .banda-bits { border-radius: 999px; }
+.tema-neutro .icono-vip { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 8 L62 36 L93 38 L69 58 L77 90 L50 73 L23 90 L31 58 L7 38 L38 36 Z' fill='%23ffcf4a' stroke='%234b32c3' stroke-width='4' stroke-linejoin='round'/></svg>"); }
+.tema-neutro .cinta-objetivo { background: linear-gradient(90deg, #4b32c3, #7c5cff 20%, #ff7ac6 80%, #4b32c3); border-radius: 8px; }
+.tema-neutro .cinta-hito { background: linear-gradient(90deg, #e0a000, #ffcf4a 20%, #ffcf4a 80%, #e0a000); color: #3a2500; }
+.tema-neutro .papel .plus-barra span { background: linear-gradient(90deg, #7c5cff, #ff7ac6); }
+.tema-neutro .castigo .titulo, .tema-neutro .novas .titulo, .tema-neutro .raid .titulo { color: #d6336c; }
+.tema-neutro .duelo .titulo, .tema-neutro .apuesta .titulo, .tema-neutro .primero .titulo { color: #4b32c3; }
+.tema-neutro .duelista .marco { border-radius: 50%; background: #7c5cff; box-shadow: none; }
+.tema-neutro .duelista .marco img { border-radius: 50%; }
+.tema-neutro .vs { color: #d6336c; }
+.tema-neutro .castigo .marco::after { inset: 8px; border-radius: 50%; }
+.tema-neutro .cartel.entrando { animation: tarjeta-entra 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.tema-neutro .cartel.saliendo { animation: tarjeta-sale 0.6s ease-in forwards; }
+@keyframes tarjeta-entra { from { opacity: 0; transform: translateY(60px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes tarjeta-sale { to { opacity: 0; transform: translateY(40px) scale(0.9); } }
+.tema-neutro .diligencia .texto-lurk { color: #1d1d2b; background: #fff; border-color: #7c5cff; border-radius: 999px; }
+.tema-neutro .cumple .banderines { opacity: 0.9; }

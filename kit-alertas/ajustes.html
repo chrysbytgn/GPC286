@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ajustes de los carteles · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #101429; background: #121728 radial-gradient(ellipse at top, #232b4a, #0b0f1c 70%) fixed; }
+    header { padding: 14px 18px 4px; color: #c1c4ef; text-align: center; }
+    header h1 { margin: 0; font: 30px/1.1 "Fredoka", system-ui, sans-serif; }
+    header p { margin: 4px 0 0; opacity: 0.8; font-size: 13px; }
+    .marco { display: grid; grid-template-columns: minmax(320px, 460px) 1fr; gap: 16px; padding: 14px; }
+    @media (max-width: 820px) { .marco { grid-template-columns: 1fr; } .vista { order: -1; } }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    fieldset { margin: 0; padding: 12px 14px 14px; border: 0; border-radius: 12px; background: #c8caf0 linear-gradient(180deg, #d5d7f5, #a5a9e4); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+    legend { float: left; width: 100%; margin-bottom: 6px; font: 19px "Fredoka", system-ui, sans-serif; }
+    label { display: block; margin: 8px 0 3px; font-weight: 700; font-size: 13px; }
+    small { display: block; color: #222c67; font-size: 12px; }
+    input, select { width: 100%; padding: 8px 10px; font: inherit; color: #101429; background: #f1f2fe; border: 2px solid #717bc2; border-radius: 8px; }
+    input::placeholder { color: #6069a2; }
+    .doble { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .vista { position: sticky; top: 10px; align-self: start; }
+    .lienzo-caja { position: relative; height: 560px; overflow: hidden; border-radius: 12px; background: linear-gradient(160deg, #304a5e, #495385 60%, #1c2239); }
+    .lienzo-caja iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    .botones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; }
+    button { padding: 8px 12px; font: inherit; font-weight: 700; color: #fff; background: #243282; border: 0; border-radius: 8px; cursor: pointer; }
+    button.secundario { color: #c1c4ef; background: transparent; border: 2px solid #717bc2; }
+    .sonido { display: grid; grid-template-columns: 74px 1fr 92px 34px; gap: 6px; align-items: center; margin-top: 8px; }
+    .sonido b { font-size: 13px; }
+    .sonido input[type=range] { padding: 0; }
+    .sonido button { padding: 6px 0; }
+    .sonido .archivo { grid-column: 2 / -1; font-size: 12px; }
+    #probar-obs { background: #6b2fc4; }
+    .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; width: 192px; aspect-ratio: 16 / 9; margin: 8px 0 4px; padding: 5px; border-radius: 8px; background: #0a0d1b; box-shadow: inset 0 0 0 2px #293366; }
+    .rejilla button { padding: 0; min-height: 0; border: 1px dashed #424a84; border-radius: 4px; background: transparent; cursor: pointer; }
+    .rejilla button:hover { background: rgba(116, 122, 223, 0.25); }
+    .rejilla button.elegida { border-style: solid; background: #747adf; box-shadow: 0 0 8px #747adf; }
+    .galeria { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 180px; overflow: auto; }
+    .galeria .emote-boton { position: relative; width: 44px; height: 44px; padding: 3px; border: 2px solid transparent; border-radius: 8px; background: rgba(19, 26, 55, 0.12); cursor: pointer; }
+    .galeria .emote-boton img { width: 100%; height: 100%; object-fit: contain; }
+    .galeria .emote-boton.elegido { border-color: #1d2a81; background: #747adf; }
+    .galeria .emote-boton .quitar { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; font-size: 11px; line-height: 18px; color: #fff; background: #a3251b; cursor: pointer; }
+    .galeria .vacia { font-size: 13px; opacity: 0.7; }
+    .color { display: grid; grid-template-columns: 1fr 64px 34px; gap: 8px; align-items: center; margin-top: 8px; }
+    .color span { font-size: 13px; font-weight: 700; }
+    .color input[type=color] { height: 34px; padding: 2px; }
+    .color button, .mini-boton { padding: 6px 0; }
+    .textura { margin-top: 10px; font-size: 13px; }
+    .textura .fila { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+    .textura input[type=file] { flex: 1; font-size: 12px; padding: 4px; }
+    .botones.izquierda { justify-content: flex-start; }
+    button.oscuro { color: #222c67; border-color: #222c67; }
+    .real { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; color: #c1c4ef; font-weight: 400; }
+    .real input { width: auto; }
+    .pestanas { display: flex; gap: 6px; justify-content: center; margin: 4px 0 0; flex-wrap: wrap; }
+    .pestanas a { padding: 7px 14px; border-radius: 999px; color: #c1c4ef; background: rgba(0, 0, 0, 0.35); text-decoration: none; font-weight: 700; font-size: 14px; }
+    .pestanas a.activa { color: #101429; background: #747adf; }
+    .ayuda { margin-top: 12px; padding: 12px 16px; border-radius: 12px; color: #c1c4ef; background: rgba(0, 0, 0, 0.35); font-size: 13px; }
+    .ayuda ol, .ayuda ul { margin: 4px 0 10px; padding-left: 20px; }
+    .estado { margin-top: 8px; text-align: center; color: #9be39b; font-size: 13px; min-height: 1.2em; }
+      .lista-privacidad { list-style: none; margin: 8px 0; padding: 0; }
+    .lista-privacidad li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 8px; border-bottom: 1px dashed rgba(19, 26, 55, 0.25); }
+    .lista-privacidad li b { min-width: 120px; }
+    .lista-privacidad li label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+    .lista-privacidad li button { margin-left: auto; padding: 4px 10px; }
+    .lista-privacidad li.vacia { opacity: 0.65; font-style: italic; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Ajustes de los carteles</h1>
+    <p>Cambia textos, tipografías, sonidos y qué carteles salen. Se guarda solo y la alerta lo usa al momento. Deja un campo vacío para usar el texto original.</p>
+  </header>
+
+  <nav class="pestanas"><a class="activa" href="ajustes.html">🤠 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a href="castigos.html">🔒 Castigos</a></nav>
+
+  <div class="marco">
+    <form id="formulario" autocomplete="off">
+      <fieldset>
+        <legend>Cabecera</legend>
+        <small>Lo que se lee arriba del cartel, en letras grandes.</small>
+        <label for="titulo">Título</label><input id="titulo" data-campo="titulo">
+        <label for="subtitulo">Subtítulo</label><input id="subtitulo" data-campo="subtitulo">
+        <label for="etiquetaRecompensa">Texto sobre la recompensa</label><input id="etiquetaRecompensa" data-campo="etiquetaRecompensa">
+      </fieldset>
+
+      <fieldset>
+        <legend>Qué carteles salen</legend>
+        <small>Elige qué avisos quieres ver en el directo. Los cambios se aplican al momento, sin tocar OBS.</small>
+        <label for="cartelPrime">Subs con Prime</label>
+        <select id="cartelPrime" data-campo="cartelPrime">
+          <option value="propio">Cartel propio de Prime (tinta morada y corona)</option>
+          <option value="tier1">Usar el cartel de Tier 1</option>
+        </select>
+        <div class="doble">
+          <div><label for="follows">Follows</label>
+            <select id="follows" data-campo="follows"><option value="si">Sí, cartel pequeño</option><option value="no">No mostrar</option></select></div>
+          <div><label for="bits">Bits</label>
+            <select id="bits" data-campo="bits"><option value="si">Sí</option><option value="no">No mostrar</option></select></div>
+        </div>
+        <label for="bitsMinimo">Bits mínimos para que salga el cartel</label>
+        <input id="bitsMinimo" data-campo="bitsMinimo" type="number" min="1" step="1">
+        <label for="cumple-activo">Cumpleaños del chat</label>
+        <select id="cumple-activo"><option value="si">Sí, felicitar a quien cumple años</option><option value="no">No mostrar</option></select>
+        <small>La lista (Excel) y sus textos se cambian en la pestaña 🎂 Cumpleaños.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>Castigos</legend>
+        <small>Carteles de broma con la foto de quien elijas: CASTIGADO (con rejas) y NO VAS (con cadena y candado). Se lanzan desde el chat, el Stream Deck o la pestaña 🔒 Castigos.</small>
+        <div class="doble">
+          <div><label for="castigos">Castigos</label>
+            <select id="castigos" data-campo="castigos"><option value="si">Activados</option><option value="no">Desactivados</option></select></div>
+          <div><label for="castigosMods">¿Quién puede usarlos?</label>
+            <select id="castigosMods" data-campo="castigosMods"><option value="si">Yo y mis mods</option><option value="no">Solo yo</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="comandoCastigo">Comando de castigo</label><input id="comandoCastigo" data-campo="comandoCastigo"></div>
+          <div><label for="comandoNoVas">Comando de no vas</label><input id="comandoNoVas" data-campo="comandoNoVas"></div>
+        </div>
+        <div class="doble">
+          <div><label for="tituloCastigo">Título CASTIGADO</label><input id="tituloCastigo" data-campo="tituloCastigo"></div>
+          <div><label for="subtituloCastigo">Subtítulo</label><input id="subtituloCastigo" data-campo="subtituloCastigo"></div>
+        </div>
+        <label for="delitoCastigo">Frase del castigo</label><input id="delitoCastigo" data-campo="delitoCastigo">
+        <div class="doble">
+          <div><label for="tituloNoVas">Título NO VAS</label><input id="tituloNoVas" data-campo="tituloNoVas"></div>
+          <div><label for="subtituloNoVas">Subtítulo</label><input id="subtituloNoVas" data-campo="subtituloNoVas"></div>
+        </div>
+        <label for="delitoNoVas">Frase del no vas</label><input id="delitoNoVas" data-campo="delitoNoVas">
+      </fieldset>
+
+      <fieldset>
+        <legend>Raids, duelos y antigüedad</legend>
+        <small>Cada cosa se puede apagar. Las frases admiten {usuario}, {canal}, {viewers}, {ganador}, {perdedor} y {meses}.</small>
+        <div class="doble">
+          <div><label for="raids">Raids</label>
+            <select id="raids" data-campo="raids"><option value="si">Cartel «¡LLEGA LA BANDA!»</option><option value="no">No mostrar</option></select></div>
+          <div><label for="raidsMinimo">Espectadores mínimos</label><input id="raidsMinimo" data-campo="raidsMinimo" type="number" min="1"></div>
+        </div>
+        <label for="delitoRaid">Frase del raid</label><input id="delitoRaid" data-campo="delitoRaid">
+        <div class="doble">
+          <div><label for="duelos">Duelos</label>
+            <select id="duelos" data-campo="duelos"><option value="si">Activados</option><option value="no">Desactivados</option></select></div>
+          <div><label for="duelosQuien">¿Quién puede retar?</label>
+            <select id="duelosQuien" data-campo="duelosQuien"><option value="todos">Todo el chat</option><option value="mods">Solo mods, VIP y yo</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="comandoDuelo">Comando</label><input id="comandoDuelo" data-campo="comandoDuelo"></div>
+          <div><label for="duelosEspera">Segundos entre duelos</label><input id="duelosEspera" data-campo="duelosEspera" type="number" min="0"></div>
+        </div>
+        <small>En el chat: <b>!duelo @usuario</b>. Hay cuenta atrás y el ganador sale al azar.</small>
+        <label for="hitos">Hitos de antigüedad (meses, separados por comas)</label>
+        <input id="hitos" data-campo="hitos">
+        <small>Cuando una renovación llega a uno de estos meses, el cartel lleva una cinta dorada especial.</small>
+        <label for="cintaHito">Texto de la cinta</label><input id="cintaHito" data-campo="cintaHito">
+      </fieldset>
+
+      <fieldset>
+        <legend>🙈 Privacidad: gente sin foto</legend>
+        <small>Quien esté en esta lista <b>nunca sale con su foto</b>: ni en los carteles, ni en duelos, castigos, la diligencia, cumpleaños, álbum, créditos o rankings. Sale su nombre con una silueta. Si además marcas «Fuera de rankings y créditos», tampoco aparece en ninguna clasificación ni en los créditos del final.</small>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <input id="priv-nombre" placeholder="nombre de usuario (sin @)" aria-label="Usuario para la lista de privacidad" style="flex:1;min-width:160px">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:400"><input type="checkbox" id="priv-fuera" style="width:auto"> Fuera de rankings y créditos</label>
+          <button type="button" class="secundario oscuro" id="priv-anadir" style="padding:6px 12px">Añadir</button>
+        </div>
+        <ul id="priv-lista" class="lista-privacidad"></ul>
+        <small>También desde el chat: cualquiera puede escribir <code id="priv-cmd1">!nofoto</code> para quitar su propia foto (y <code id="priv-cmd2">!sifoto</code> para volver a ponerla). Tú y tus mods: <code>!nofoto @usuario</code>.</small>
+        <div class="doble">
+          <div><label for="comandoNoFoto">Comando para quitar la foto</label><input id="comandoNoFoto" data-campo="comandoNoFoto"></div>
+          <div><label for="comandoSiFoto">Comando para volver a ponerla</label><input id="comandoSiFoto" data-campo="comandoSiFoto"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Extras del directo</legend>
+        <small>Pequeñas sorpresas que salen solas. Cada una se puede apagar y sus frases se pueden cambiar. {usuario} = quien sea, {canal} = tu canal.</small>
+        <b style="display:block;margin-top:10px">🥇 Primer forajido</b>
+        <small>La primera persona que escribe en el chat cuando estás en directo recibe un cartel pequeño (una vez por directo; tú y los bots no cuentan).</small>
+        <select id="primerForajido" data-campo="primerForajido" aria-label="Primer forajido"><option value="si">Sí</option><option value="no">No</option></select>
+        <div class="doble">
+          <div><label for="tituloPrimero">Título</label><input id="tituloPrimero" data-campo="tituloPrimero"></div>
+          <div><label for="subtituloPrimero">Subtítulo</label><input id="subtituloPrimero" data-campo="subtituloPrimero"></div>
+        </div>
+        <label for="delitoPrimero">Frase</label><input id="delitoPrimero" data-campo="delitoPrimero">
+
+        <b style="display:block;margin-top:14px">🎉 Aniversario de follow</b>
+        <small>Si alguien escribe en el chat el mismo día en que hace 1, 2, 3… años que te sigue, sale su cartel (una vez al año). {años} = «2 años».</small>
+        <select id="aniversarios" data-campo="aniversarios" aria-label="Aniversario de follow"><option value="si">Sí</option><option value="no">No</option></select>
+        <div class="doble">
+          <div><label for="tituloAniversario">Título</label><input id="tituloAniversario" data-campo="tituloAniversario"></div>
+          <div><label for="subtituloAniversario">Subtítulo</label><input id="subtituloAniversario" data-campo="subtituloAniversario"></div>
+        </div>
+        <label for="delitoAniversario">Frase</label><input id="delitoAniversario" data-campo="delitoAniversario">
+
+        <b style="display:block;margin-top:14px">🎲 Apuestas (predicciones de Twitch)</b>
+        <small>Cuando lanzas una predicción en Twitch (por ejemplo «¿Saldrá viva de la partida?») y la cierras, sale el cartel con el resultado y quien más puntos ganó. {pregunta}, {resultado}, {puntos}, {opciones}.</small>
+        <select id="apuestas" data-campo="apuestas" aria-label="Apuestas"><option value="si">Al abrirla y al cerrarla</option><option value="final">Solo con el resultado</option><option value="no">No</option></select>
+        <div class="doble">
+          <div><label for="tituloApuestaInicio">Título al abrirla</label><input id="tituloApuestaInicio" data-campo="tituloApuestaInicio"></div>
+          <div><label for="tituloApuesta">Título del resultado</label><input id="tituloApuesta" data-campo="tituloApuesta"></div>
+        </div>
+        <label for="delitoApuesta">Frase del resultado</label><input id="delitoApuesta" data-campo="delitoApuesta">
+
+        <b style="display:block;margin-top:14px">🐎 Diligencia de !lurk</b>
+        <small>Cuando alguien escribe <code>!lurk</code>, una diligencia con su foto cruza la pantalla. No tapa los carteles.</small>
+        <div class="doble">
+          <div><label for="lurk">Diligencia</label><select id="lurk" data-campo="lurk"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="lurkAltura">Por dónde pasa</label><select id="lurkAltura" data-campo="lurkAltura"><option value="abajo">Por abajo</option><option value="arriba">Por arriba</option></select></div>
+        </div>
+        <label for="lurkEstilo">Dibujo</label><select id="lurkEstilo" data-campo="lurkEstilo"><option value="lapoblet">La de Lapoblet (contigo de cochera)</option><option value="dibujo">La clásica dibujada</option></select>
+        <div class="doble">
+          <div><label for="lurkTamano">Tamaño</label><select id="lurkTamano" data-campo="lurkTamano"><option value="60">Pequeña</option><option value="80">Mediana</option><option value="100">Normal</option><option value="130">Grande</option><option value="160">Muy grande</option></select></div>
+          <div><label for="lurkSegundos">Segundos en cruzar</label><select id="lurkSegundos" data-campo="lurkSegundos"><option value="7">7 (rápida)</option><option value="11">11 (normal)</option><option value="16">16 (lenta)</option></select></div>
+        </div>
+        <label for="lurk-imagen">Tu propia diligencia (opcional)</label>
+        <small>Sube una imagen PNG con fondo transparente o un GIF animado (máx. 2 MB), con la diligencia mirando hacia la <b>derecha</b>. La foto de quien hace lurk sale en un medallón encima. Si subes una, se usa en lugar del «Dibujo» de arriba.</small>
+        <div class="fila" style="display:flex;gap:8px;margin-top:6px"><input id="lurk-imagen" type="file" accept="image/png,image/gif,image/webp"><button type="button" class="secundario oscuro" id="lurk-quitar" style="padding:6px 10px">Quitar la mía</button></div>
+        <div class="doble">
+          <div><label for="comandoLurk">Comando</label><input id="comandoLurk" data-campo="comandoLurk"></div>
+          <div><label for="textoLurk">Texto</label><input id="textoLurk" data-campo="textoLurk"></div>
+        </div>
+        <div class="botones izquierda">
+          <button type="button" class="secundario oscuro" data-ejemplo="primero">Ver primer forajido</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="aniversario">Ver aniversario</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="apuestainicio">Ver apuesta abierta</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="apuesta">Ver resultado</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="lurk">Ver diligencia</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Saco del objetivo de subs</legend>
+        <small>Un saco de monedas que se va llenando con tus subs. Es una fuente aparte en OBS (los pasos están en el asistente de instalación, paso 6). Se actualiza solo cada minuto y en cuanto entra una sub.</small>
+        <div class="doble">
+          <div><label for="objetivoSubs">Objetivo</label><input id="objetivoSubs" data-campo="objetivoSubs" type="number" min="1" step="1"></div>
+          <div><label for="objetivoModo">Contar</label><select id="objetivoModo" data-campo="objetivoModo"><option value="subs">Número de subs</option><option value="puntos">Puntos de sub (Tier 2 = 2, Tier 3 = 6)</option></select></div>
+        </div>
+        <label for="objetivoTitulo">Título encima del saco</label><input id="objetivoTitulo" data-campo="objetivoTitulo">
+        <label for="objetivoPosicion">Dónde aparece</label>
+        <select id="objetivoPosicion" data-campo="objetivoPosicion"></select>
+        <label for="objetivoTamano">Tamaño</label>
+        <select id="objetivoTamano" data-campo="objetivoTamano"><option value="50">50 %</option><option value="70">70 %</option><option value="100">100 % (normal)</option><option value="130">130 %</option><option value="160">160 %</option></select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Fianza con puntos del canal</legend>
+        <small>Los espectadores pueden sacar a un castigado pagando puntos del canal. Pasos (solo una vez): en Twitch, <b>Panel de control del creador → Recompensas de puntos del canal → Añadir nueva recompensa</b>. Ponle de nombre exactamente el de aquí abajo, marca <b>«Requiere que el espectador escriba texto»</b> (ahí pondrán a quién liberan) y elige el precio.</small>
+        <div class="doble">
+          <div><label for="fianza">Fianza</label>
+            <select id="fianza" data-campo="fianza"><option value="si">Activada</option><option value="no">Desactivada</option></select></div>
+          <div><label for="recompensaFianza">Nombre de la recompensa</label><input id="recompensaFianza" data-campo="recompensaFianza"></div>
+        </div>
+        <label for="delitoFianza">Frase de la fianza</label><input id="delitoFianza" data-campo="delitoFianza">
+      </fieldset>
+
+      <fieldset>
+        <legend>VIP del canal</legend>
+        <small>Los VIP son los «sheriffs del pueblo».</small>
+        <div class="doble">
+          <div><label for="vipSheriff">Al escribir por primera vez en el directo</label>
+            <select id="vipSheriff" data-campo="vipSheriff"><option value="si">Cartel «SHERIFF DEL PUEBLO»</option><option value="no">Nada</option></select></div>
+          <div><label for="vipNuevo">Cuando nombras un VIP nuevo</label>
+            <select id="vipNuevo" data-campo="vipNuevo"><option value="si">Cartel «NUEVO SHERIFF»</option><option value="no">Nada</option></select></div>
+        </div>
+        <label for="vipInsignia">Estrella junto al nombre en sus carteles (subs, duelos…)</label>
+        <select id="vipInsignia" data-campo="vipInsignia"><option value="si">Sí</option><option value="no">No</option></select>
+        <label for="delitoVip">Frase del sheriff</label><input id="delitoVip" data-campo="delitoVip">
+        <label for="delitoVipNuevo">Frase del nuevo sheriff</label><input id="delitoVipNuevo" data-campo="delitoVipNuevo">
+      </fieldset>
+
+      <fieldset>
+        <legend>Créditos del final</legend>
+        <small>Qué sale en los créditos y cuándo se juntan en una cuadrícula de fotos pequeñas para que no se hagan largos.</small>
+        <label for="creditosAgrupar">Juntar en cuadrícula a partir de… personas del mismo tipo</label>
+        <input id="creditosAgrupar" data-campo="creditosAgrupar" type="number" min="1" max="50" step="1">
+        <div class="doble">
+          <div><label for="creditosCumple">Cumpleaños del día</label>
+            <select id="creditosCumple" data-campo="creditosCumple"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosFollows">Seguidores nuevos</label>
+            <select id="creditosFollows" data-campo="creditosFollows"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="castigosEnCreditos">Castigados del día</label>
+            <select id="castigosEnCreditos" data-campo="castigosEnCreditos"><option value="no">No</option><option value="si">Sí, en su propia sección</option></select></div>
+          <div><label for="creditosCastigos">Título de esa sección</label><input id="creditosCastigos" data-campo="creditosCastigos"></div>
+        </div>
+        <div class="doble">
+          <div><label for="creditosVipSeccion">Sheriffs (VIP) del día</label>
+            <select id="creditosVipSeccion" data-campo="creditosVipSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosRaidsSeccion">Raids recibidos</label>
+            <select id="creditosRaidsSeccion" data-campo="creditosRaidsSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div>
+        <label for="creditosDuelosSeccion">Ganadores de duelos</label>
+        <select id="creditosDuelosSeccion" data-campo="creditosDuelosSeccion"><option value="si">Sí</option><option value="no">No</option></select>
+        <b style="display:block;margin-top:12px">Ranking del chat de ese directo</b>
+        <small>La alerta cuenta los mensajes y los emotes que escribe cada persona en el chat mientras estás en directo (tú y los bots no cuentan). En los créditos salen los primeros puestos con su foto.</small>
+        <div class="doble">
+          <div><label for="creditosCharlatanSeccion">Quién ha escrito más</label>
+            <select id="creditosCharlatanSeccion" data-campo="creditosCharlatanSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosCharlatan">Título</label><input id="creditosCharlatan" data-campo="creditosCharlatan"></div>
+        </div>
+        <div class="doble">
+          <div><label for="creditosEmotesSeccion">Quién ha mandado más emotes</label>
+            <select id="creditosEmotesSeccion" data-campo="creditosEmotesSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosEmotes">Título</label><input id="creditosEmotes" data-campo="creditosEmotes"></div>
+        </div>
+        <label for="creditosChatPuestos">¿Cuántos puestos?</label>
+        <select id="creditosChatPuestos" data-campo="creditosChatPuestos"><option value="3">Top 3</option><option value="5">Top 5</option><option value="10">Top 10</option></select>
+        <label for="chatBots">Bots que no cuentan (separados por espacios)</label>
+        <input id="chatBots" data-campo="chatBots">
+        <label for="rankingCriterio">Ranking del mes: ordenar por</label>
+        <select id="rankingCriterio" data-campo="rankingCriterio"><option value="recompensa">Recompensa total del mes</option><option value="meses">Antigüedad (meses de sub)</option><option value="bits">Bits del mes</option></select>
+        <label for="rankingTitulo">Título del ranking</label><input id="rankingTitulo" data-campo="rankingTitulo">
+        <label for="rankingPosicion">Dónde aparece el ranking</label>
+        <select id="rankingPosicion" data-campo="rankingPosicion"></select>
+        <label for="rankingTamano">Tamaño del ranking</label>
+        <select id="rankingTamano" data-campo="rankingTamano"><option value="50">50 %</option><option value="60">60 %</option><option value="70">70 %</option><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 % (normal)</option><option value="120">120 %</option><option value="150">150 %</option></select>
+        <small>Los créditos del final ocupan toda la pantalla, de arriba abajo: no hace falta colocarlos.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>Diseño del cartel</legend>
+        <small>Cambia el tamaño, el sitio de la pantalla y los colores de cada cartel. Si no tocas nada, se queda el diseño original.</small>
+        <label for="tamano">Tamaño en pantalla: <span id="tamano-valor"></span></label>
+        <input id="tamano" data-campo="tamano" data-opcional="1" type="range" min="20" max="150" step="5">
+        <label for="posicion">Dónde aparece</label>
+        <select id="posicion" data-campo="posicion">
+          <option value="">La que elegiste en el instalador</option>
+          <option value="derecha">Derecha (centro)</option>
+          <option value="izquierda">Izquierda (centro)</option>
+          <option value="centro">Centro</option>
+          <option value="arriba-derecha">Arriba a la derecha</option>
+          <option value="arriba-izquierda">Arriba a la izquierda</option>
+          <option value="abajo-derecha">Abajo a la derecha</option>
+          <option value="abajo-izquierda">Abajo a la izquierda</option>
+          <option value="arriba">Arriba (centro)</option>
+          <option value="abajo">Abajo (centro)</option>
+        </select>
+        <small>Pulsa en la pantalla pequeña el sitio donde quieres los carteles. Más abajo, en «¿Qué cartel quieres pintar?», puedes poner un tipo de cartel en otro sitio o con otro tamaño (por ejemplo, los castigos en el centro y grandes). Marca «Ver con el tamaño y la posición reales» debajo de la vista previa para comprobarlo.<br>💡 También puedes mover y agrandar la fuente entera en OBS: haz clic en ella dentro de la escena y arrástrala o tira de sus esquinas rojas.</small>
+        <label for="sheriffJuego">⭐ Dibujos de Lapoblet sheriff</label>
+        <select id="sheriffJuego" data-campo="sheriffJuego"><option value="chaleco">Con chaleco y pañuelo</option><option value="clasica">Clásicos (camiseta de rayas)</option></select>
+        <small>Salen junto a los carteles de castigo, no vas, raid, VIP y duelo. En cada cartel (aquí debajo) puedes apagarla, cambiarla de lado o de tamaño, o subir otro dibujo.</small>
+        <label for="tipo-diseno">¿Qué cartel quieres pintar?</label>
+        <select id="tipo-diseno"></select>
+        <div id="grupos-diseno"></div>
+        <div class="botones izquierda">
+          <button type="button" class="secundario oscuro" id="restaurar-diseno">Restablecer todo el diseño</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Mensajes de resubs y bits</legend>
+        <small>Cuando alguien renueva o manda bits puede escribir un mensaje. Aquí eliges si sale en el cartel y cómo se ve. Los emotes del mensaje salen como imagen. Si es muy largo, la letra se encoge un poco y lo que no cabe se corta con «…».</small>
+        <div class="doble">
+          <div><label for="mensajes">¿Mostrar el mensaje?</label>
+            <select id="mensajes" data-campo="mensajes"><option value="si">Sí, en resubs y bits</option><option value="subs">Solo en resubs</option><option value="bits">Solo en bits</option><option value="no">No, nunca</option></select></div>
+          <div><label for="mensajeLineas">Líneas como máximo</label>
+            <select id="mensajeLineas" data-campo="mensajeLineas"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="mensajeTam">Tamaño de la letra</label>
+            <select id="mensajeTam" data-campo="mensajeTam"><option value="80">Pequeña (80 %)</option><option value="100">Normal</option><option value="120">Grande (120 %)</option><option value="140">Muy grande (140 %)</option></select></div>
+          <div><label for="mensajeFuente">Tipo de letra</label><select id="mensajeFuente" data-campo="mensajeFuente"><option value="">La de los textos pequeños</option></select></div>
+        </div>
+        <div class="color"><span>Color del mensaje</span><input type="color" id="mensajeColor" data-campo="mensajeColor" data-opcional="1" value="#131a37" aria-label="Color del mensaje"><button type="button" id="mensajeColor-reset" title="Volver al color original">↺</button></div>
+        <div class="botones izquierda">
+          <button type="button" class="secundario oscuro" data-ejemplo="resubMensaje">Ver resub con mensaje</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="bitsLargo">Ver bits con mensaje largo</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Emotes</legend>
+        <small>Los emotes de tu canal aparecen aquí solos cuando la alerta se conecta a Twitch (si no ves ninguno, abre OBS con la alerta puesta y espera un minuto). También puedes <b>subir los tuyos</b> (PNG, JPG o GIF animado, máx. 600 KB): así no pierdes los que usas ahora en tus alertas. Para ponerlos de adorno en un cartel, ve a «Diseño del cartel» y elige el cartel.</small>
+        <div id="galeria-emotes" class="galeria"></div>
+        <b style="display:block;margin-top:10px">Subir un emote propio</b>
+        <div class="doble">
+          <div><label for="emote-nombre">Nombre (una palabra, como en el chat)</label><input id="emote-nombre" placeholder="pobletHype"></div>
+          <div><label for="emote-archivo">Imagen o GIF</label><input id="emote-archivo" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+        </div>
+        <div class="botones izquierda"><button type="button" class="secundario oscuro" id="emote-subir">➕ Añadir emote</button></div>
+        <label for="emotesTam">Tamaño de los emotes de adorno</label>
+        <select id="emotesTam" data-campo="emotesTam"><option value="40">Pequeños</option><option value="56">Normales</option><option value="72">Grandes</option><option value="96">Muy grandes</option></select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sonidos</legend>
+        <small>Un sonido distinto para cada cartel. Pulsa ▶ para escucharlo. «Mi propio sonido» te deja subir un MP3 corto (máx. 1,5 MB).</small>
+        <div id="sonidos"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tipografías</legend>
+        <small>Cambia el tipo de letra. Mira la vista previa para ver cómo queda.</small>
+        <div class="doble">
+          <div><label for="fuenteTitulo">Títulos y nombres</label><select id="fuenteTitulo" data-campo="fuenteTitulo"></select></div>
+          <div><label for="fuenteTexto">Textos pequeños</label><select id="fuenteTexto" data-campo="fuenteTexto"></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Frases del delito</legend>
+        <small>Puedes usar {canal}, {meses}, {cantidad} y {subs}; se cambian solos por el dato real.</small>
+        <label for="delitoNuevo">Sub nueva</label><input id="delitoNuevo" data-campo="delitoNuevo">
+        <label for="delitoRenovacion">Renovación</label><input id="delitoRenovacion" data-campo="delitoRenovacion">
+        <label for="delitoRegalo">Quien regala subs</label><input id="delitoRegalo" data-campo="delitoRegalo">
+        <label for="delitoRegalado">Quien recibe una sub regalada</label><input id="delitoRegalado" data-campo="delitoRegalado">
+      </fieldset>
+
+      <fieldset>
+        <legend>Prime, follows y bits</legend>
+        <small>{bits} = cantidad de bits.</small>
+        <div class="doble">
+          <div><label for="etiquetaPrime">Banda de Prime</label><input id="etiquetaPrime" data-campo="etiquetaPrime"></div>
+          <div><label for="etiquetaBits">Banda de bits</label><input id="etiquetaBits" data-campo="etiquetaBits"></div>
+        </div>
+        <label for="delitoPrime">Frase de una sub con Prime</label><input id="delitoPrime" data-campo="delitoPrime">
+        <label for="delitoBits">Frase de los bits</label><input id="delitoBits" data-campo="delitoBits">
+        <div class="doble">
+          <div><label for="tituloFollow">Título del follow</label><input id="tituloFollow" data-campo="tituloFollow"></div>
+          <div><label for="subtituloFollow">Subtítulo del follow</label><input id="subtituloFollow" data-campo="subtituloFollow"></div>
+        </div>
+        <label for="delitoFollow">Frase del follow</label><input id="delitoFollow" data-campo="delitoFollow">
+      </fieldset>
+
+      <fieldset>
+        <legend>Rangos por antigüedad</legend>
+        <small>El «título de forajido» que recibe cada sub según los meses que lleva.</small>
+        <div class="doble" id="rangos"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Rangos de quien regala</legend>
+        <small>El título de quien regala subs, según cuántas regala de golpe.</small>
+        <div class="doble" id="rangosRegalo"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Rangos por bits</legend>
+        <small>El título de quien manda bits, según la cantidad.</small>
+        <div class="doble" id="rangosBits"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Otros textos</legend>
+        <label for="anonimo">Nombre para regalos anónimos</label><input id="anonimo" data-campo="anonimo">
+        <label for="pie">Pie del cartel</label><small>{canal} = tu canal · {cartel} = «Cartel de oro», etc.</small><input id="pie" data-campo="pie">
+        <label for="cinta">Cinta al completar el objetivo Plus</label><input id="cinta" data-campo="cinta">
+        <label for="creditosTitulo">Título de los créditos</label><input id="creditosTitulo" data-campo="creditosTitulo">
+        <label for="creditosGracias">Despedida de los créditos</label><input id="creditosGracias" data-campo="creditosGracias">
+      </fieldset>
+    </form>
+
+    <div class="vista">
+      <div class="lienzo-caja" id="caja"><iframe id="lienzo" src="index.html?demo=1&mudo=1" title="Vista previa"></iframe></div>
+      <div class="botones">
+        <button data-ejemplo="nuevo">Sub nueva</button>
+        <button data-ejemplo="plata">Tier 2 · 14 meses</button>
+        <button data-ejemplo="oro">Tier 3 · objetivo</button>
+        <button data-ejemplo="regalo">Regalo anónimo</button>
+        <button data-ejemplo="prime">Prime</button>
+        <button data-ejemplo="bits">Bits</button>
+        <button data-ejemplo="follow">Follow</button>
+        <button data-ejemplo="castigo">Castigado</button>
+        <button data-ejemplo="novas">No vas</button>
+        <button data-ejemplo="raid">Raid</button>
+        <button data-ejemplo="duelo">Duelo</button>
+        <button data-ejemplo="hito">Hito 12 meses</button>
+        <button data-ejemplo="fianza">Fianza</button>
+        <button data-ejemplo="vip">Sheriff VIP</button>
+        <button data-ejemplo="primero">Primer forajido</button>
+        <button data-ejemplo="aniversario">Aniversario</button>
+        <button data-ejemplo="apuesta">Apuesta</button>
+        <button data-ejemplo="lurk">!lurk</button>
+      </div>
+      <label class="real"><input type="checkbox" id="ver-real"> Ver con el tamaño y la posición reales</label>
+      <div class="botones">
+        <button id="probar-obs" title="Lanza el cartel de la vista previa en la alerta de OBS (no se guarda en el álbum)">📺 Probar este cartel en OBS</button>
+      </div>
+      <div class="botones">
+        <button class="secundario" id="restaurar">Restaurar todo como al principio</button>
+      </div>
+      <div class="estado" id="estado"></div>
+      <div class="ayuda">
+        <b>¿Cómo se usa?</b>
+        <ol>
+          <li>Cambia lo que quieras a la izquierda. Se guarda solo.</li>
+          <li>Pulsa un ejemplo para verlo en la vista previa.</li>
+          <li>Pulsa <b>📺 Probar este cartel en OBS</b> para verlo en tu escena de verdad.</li>
+        </ol>
+        <b>¿Algo no va?</b>
+        <ul>
+          <li><b>No llega a OBS:</b> abre este panel <i>dentro</i> de OBS (menú Paneles → Paneles de navegador personalizados) con la dirección que te dio el instalador. Abierto en Chrome no comparte los ajustes con OBS.</li>
+          <li><b>No suena:</b> en la fuente de la alerta, marca «Controlar audio mediante OBS» y sube su volumen en el mezclador.</li>
+          <li><b>Un color no me gusta:</b> pulsa ↺ junto a ese color, o «Restablecer el diseño» de ese cartel.</li>
+          <li><b>La he liado:</b> pulsa dos veces «Restaurar todo como al principio».</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/emotes.js"></script>
+  <script src="js/moneda.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/sonidos.js"></script>
+  <script src="js/diseno.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const { textos: T, TEXTOS_POR_DEFECTO: D } = KitAlertas;
+
+    const ETIQUETAS_RANGOS = ["1 mes", "2 a 5 meses", "6 a 11 meses", "12 a 23 meses", "24 a 35 meses", "36 meses o más"];
+    const ETIQUETAS_REGALO = ["1 a 4 subs", "5 a 9 subs", "10 a 49 subs", "50 subs o más"];
+    function crearLista(id, etiquetas) {
+      etiquetas.forEach((et, i) => {
+        const d = document.createElement("div");
+        const l = document.createElement("label");
+        l.textContent = et;
+        const inp = document.createElement("input");
+        inp.dataset.lista = id;
+        inp.dataset.indice = i;
+        d.append(l, inp);
+        $(id).appendChild(d);
+      });
+    }
+    crearLista("rangos", ETIQUETAS_RANGOS);
+    crearLista("rangosRegalo", ETIQUETAS_REGALO);
+    crearLista("rangosBits", ["1 a 99 bits", "100 a 999 bits", "1.000 a 4.999 bits", "5.000 a 9.999 bits", "10.000 bits o más"]);
+
+    // ----- Sonidos -----
+    const S = KitAlertas.sonidos;
+    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas", Raid: "Raid", Duelo: "Duelo", Fianza: "Fianza", Vip: "VIP", Primero: "Primer forajido", Aniversario: "Aniversario", Apuesta: "Apuestas", Lurk: "Diligencia (!lurk)" };
+    S.CLAVES.forEach((k) => {
+      const fila = document.createElement("div");
+      fila.className = "sonido";
+      const et = document.createElement("b");
+      et.textContent = NOMBRES_SONIDO[k];
+      const sel = document.createElement("select");
+      sel.dataset.campo = "sonido" + k;
+      sel.setAttribute("aria-label", `Sonido ${NOMBRES_SONIDO[k]}`);
+      Object.entries(S.SONIDOS).forEach(([v, t]) => sel.appendChild(new Option(t, v)));
+      const vol = document.createElement("input");
+      vol.type = "range"; vol.min = 0; vol.max = 100; vol.step = 5;
+      vol.dataset.campo = "volumen" + k;
+      vol.setAttribute("aria-label", `Volumen ${NOMBRES_SONIDO[k]}`);
+      const play = document.createElement("button");
+      play.type = "button"; play.textContent = "▶"; play.title = "Escuchar";
+      play.onclick = () => S.reproducir(sel.value, vol.value / 100, k);
+      const archivo = document.createElement("input");
+      archivo.type = "file"; archivo.accept = "audio/*"; archivo.className = "archivo";
+      archivo.hidden = sel.value !== "propio";
+      sel.addEventListener("change", () => { archivo.hidden = sel.value !== "propio"; });
+      archivo.addEventListener("change", () => {
+        const f = archivo.files[0];
+        if (!f) return;
+        if (f.size > 1.5 * 1024 * 1024) { $("estado").textContent = "✘ El sonido pesa demasiado (máx. 1,5 MB)."; return; }
+        const lector = new FileReader();
+        lector.onload = () => {
+          try {
+            S.guardarArchivo(k, lector.result);
+            $("estado").textContent = `✔ Sonido propio guardado para ${NOMBRES_SONIDO[k]}.`;
+            S.reproducir("propio", vol.value / 100, k);
+          } catch (_e) {
+            $("estado").textContent = "✘ No cabe: prueba con un sonido más corto.";
+          }
+        };
+        lector.readAsDataURL(f);
+      });
+      fila.append(et, sel, vol, play, archivo);
+      $("sonidos").appendChild(fila);
+    });
+
+    // ----- Pantalla en miniatura para elegir el sitio -----
+    const POSICIONES = [
+      ["arriba-izquierda", "Arriba a la izquierda"], ["arriba", "Arriba (centro)"], ["arriba-derecha", "Arriba a la derecha"],
+      ["izquierda", "Izquierda (centro)"], ["centro", "Centro"], ["derecha", "Derecha (centro)"],
+      ["abajo-izquierda", "Abajo a la izquierda"], ["abajo", "Abajo (centro)"], ["abajo-derecha", "Abajo a la derecha"],
+    ];
+    function rejilla(sel) {
+      const caja = document.createElement("div");
+      caja.className = "rejilla";
+      caja.setAttribute("role", "group");
+      caja.setAttribute("aria-label", "Pantalla del directo: pulsa dónde quieres el cartel");
+      const botones = POSICIONES.map(([v, n]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.title = n; b.setAttribute("aria-label", n);
+        b.onclick = () => { sel.value = v; pintar(); sel.dispatchEvent(new Event("input", { bubbles: true })); };
+        caja.appendChild(b);
+        return [v, b];
+      });
+      const pintar = () => botones.forEach(([v, b]) => b.classList.toggle("elegida", sel.value === v));
+      sel.addEventListener("change", pintar);
+      sel.pintarRejilla = pintar;
+      sel.after(caja);
+      pintar();
+    }
+
+    // ----- Diseño -----
+    const DZ = KitAlertas.diseno;
+    const colorOriginal = (k, c) => DZ.ORIGINALES[k][c === "tituloColor_" ? "tinta" : c.slice(0, -1)];
+    Object.entries(DZ.TIPOS).forEach(([k, t]) => {
+      $("tipo-diseno").appendChild(new Option(t.nombre, k));
+      const g = document.createElement("div");
+      g.dataset.grupo = k;
+      // Sitio y tamaño propios de este cartel ("" = como los demás).
+      const lp = document.createElement("label");
+      lp.textContent = "Dónde aparece este cartel";
+      const pos = document.createElement("select");
+      pos.dataset.campo = "posicion_" + k;
+      pos.setAttribute("aria-label", `Dónde aparece (${t.nombre})`);
+      [["", "Donde los demás carteles"], ...POSICIONES].forEach(([v, n]) => pos.appendChild(new Option(n, v)));
+      const lz = document.createElement("label");
+      lz.textContent = "Tamaño de este cartel";
+      const tz = document.createElement("select");
+      tz.dataset.campo = "tamano_" + k;
+      tz.setAttribute("aria-label", `Tamaño (${t.nombre})`);
+      tz.appendChild(new Option("El mismo que los demás carteles", ""));
+      [30, 40, 50, 60, 70, 80, 90, 100, 120, 150].forEach((n) => tz.appendChild(new Option(`${n} %`, String(n))));
+      g.append(lp, pos, lz, tz);
+      // Emotes de adorno de este cartel.
+      const le = document.createElement("label");
+      le.textContent = "Emotes de adorno (pulsa para elegir, hasta 6)";
+      const ocultoEm = document.createElement("input");
+      ocultoEm.type = "hidden";
+      ocultoEm.dataset.campo = "emotes_" + k;
+      const galEm = document.createElement("div");
+      galEm.className = "galeria";
+      galEm.dataset.paraEmotes = "emotes_" + k;
+      const lm = document.createElement("label");
+      lm.textContent = "Cómo se colocan";
+      const modo = document.createElement("select");
+      modo.dataset.campo = "emotesModo_" + k;
+      modo.setAttribute("aria-label", `Cómo se colocan los emotes (${t.nombre})`);
+      [["", "En las esquinas del cartel"], ["fila", "En fila debajo del cartel"], ["lluvia", "Lluvia de emotes"]].forEach(([v, n]) => modo.appendChild(new Option(n, v)));
+      g.append(le, ocultoEm, galEm, lm, modo);
+      // Lapoblet sheriff asomada por un lado del cartel.
+      const sh = document.createElement("div");
+      sh.className = "caja-sheriff";
+      sh.innerHTML = `<b style="display:block;margin-top:12px">⭐ Lapoblet sheriff</b>
+        <small>Lapoblet de sheriff, de cuerpo entero, junto al cartel. Si el cartel está pegado a un lado de la pantalla, ella se pone sola en el otro. Puedes subir tu propio dibujo: PNG con fondo transparente (máx. 2 MB).</small>
+        <div class="doble">
+          <div><label>¿Sale?</label><select data-campo="sheriff_${k}" aria-label="Lapoblet sheriff (${t.nombre})"><option value="">${["castigo", "novas", "raid", "vip", "duelo"].includes(k) ? "Sí (de serie)" : "No (de serie)"}</option><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label>Lado</label><select data-campo="sheriffLado_${k}" aria-label="Lado del sheriff (${t.nombre})"><option value="">El de serie</option><option value="derecha">Derecha</option><option value="izquierda">Izquierda</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label>Altura</label><select data-campo="sheriffAlto_${k}" aria-label="Altura del sheriff (${t.nombre})"><option value="">Abajo (de pie)</option><option value="medio">En medio</option><option value="arriba">Arriba</option></select></div>
+          <div><label>Tamaño</label><select data-campo="sheriffTam_${k}" aria-label="Tamaño del sheriff (${t.nombre})"><option value="60">Pequeño</option><option value="80">Mediano</option><option value="">Normal</option><option value="130">Grande</option><option value="170">Muy grande</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input type="file" accept="image/png,image/webp,image/gif" data-sheriff-subir="${k}" aria-label="Subir dibujo de sheriff (${t.nombre})"><button type="button" class="secundario oscuro" data-sheriff-quitar="${k}" style="padding:6px 10px">Usar el de serie</button></div>`;
+      g.appendChild(sh);
+      const materia = t.metal ? "Color del metal" : "Color del papel";
+      [["tituloColor_", "Color del título"], ["tinta_", "Color de las demás letras"], ["fondo_", materia], ["marco_", "Color del marco de la foto"]].forEach(([c, texto]) => {
+        const fila = document.createElement("div");
+        fila.className = "color";
+        const et = document.createElement("span");
+        et.textContent = texto;
+        const inp = document.createElement("input");
+        inp.type = "color";
+        inp.dataset.campo = c + k;
+        inp.dataset.opcional = "1";
+        inp.setAttribute("aria-label", `${texto} (${t.nombre})`);
+        const r = document.createElement("button");
+        r.type = "button"; r.textContent = "↺"; r.title = "Volver al color original";
+        r.onclick = () => { inp.dataset.cambiado = ""; inp.value = colorOriginal(k, c); guardarYa(); };
+        fila.append(et, inp, r);
+        g.appendChild(fila);
+      });
+      // Tamaño y tipografía del título de este cartel.
+      const lt = document.createElement("label");
+      lt.textContent = "Tamaño del título";
+      const sp = document.createElement("span");
+      sp.className = "valor-tam";
+      lt.appendChild(sp);
+      const tam = document.createElement("input");
+      tam.type = "range"; tam.min = 40; tam.max = 160; tam.step = 5;
+      tam.dataset.campo = "tituloTam_" + k;
+      tam.dataset.opcional = "1";
+      tam.setAttribute("aria-label", `Tamaño del título (${t.nombre})`);
+      const pintarTam = () => { sp.textContent = tam.dataset.cambiado === "1" ? `: ${tam.value} %` : ": automático"; };
+      tam.addEventListener("input", () => { tam.dataset.cambiado = "1"; pintarTam(); });
+      tam.pintar = pintarTam;
+      const lf = document.createElement("label");
+      lf.textContent = "Tipografía del título";
+      const fu = document.createElement("select");
+      fu.dataset.campo = "tituloFuente_" + k;
+      fu.setAttribute("aria-label", `Tipografía del título (${t.nombre})`);
+      fu.appendChild(new Option("La misma que los demás carteles", ""));
+      T.FUENTES_TITULO.forEach((f) => { const o = new Option(f, f); o.style.fontFamily = f; fu.appendChild(o); });
+      const rt = document.createElement("div");
+      rt.className = "botones izquierda";
+      const bt = document.createElement("button");
+      bt.type = "button"; bt.className = "secundario oscuro"; bt.textContent = "↺ Título automático";
+      bt.title = "El título vuelve a su tamaño y letra originales y se encoge solo si no cabe";
+      bt.onclick = () => { tam.dataset.cambiado = ""; tam.value = 100; fu.value = ""; pintarTam(); guardarYa(); };
+      rt.appendChild(bt);
+      g.append(lt, tam, lf, fu, rt);
+
+      const tex = document.createElement("div");
+      tex.className = "textura";
+      tex.innerHTML = "<b>Textura o fondo propio</b> <small>Sube una foto (JPG o PNG, máx. 1,5 MB) para usarla como fondo del cartel. Tapa el color del papel o del metal.</small>";
+      const fila = document.createElement("div");
+      fila.className = "fila";
+      const marca = document.createElement("input");
+      marca.type = "hidden";
+      marca.dataset.campo = "textura_" + k;
+      const archivo = document.createElement("input");
+      archivo.type = "file"; archivo.accept = "image/*";
+      archivo.setAttribute("aria-label", `Textura (${t.nombre})`);
+      const quitar = document.createElement("button");
+      quitar.type = "button"; quitar.className = "secundario oscuro mini-boton"; quitar.textContent = "Quitar imagen";
+      quitar.style.padding = "6px 10px";
+      quitar.onclick = () => { DZ.guardarTextura(k, ""); marca.value = ""; archivo.value = ""; guardarYa(); };
+      archivo.addEventListener("change", () => {
+        const f = archivo.files[0];
+        if (!f) return;
+        if (f.size > 1.5 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 1,5 MB)."; return; }
+        const lector = new FileReader();
+        lector.onload = () => {
+          try {
+            DZ.guardarTextura(k, lector.result);
+            marca.value = "si";
+            guardarYa();
+          } catch (_e) {
+            $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña.";
+          }
+        };
+        lector.readAsDataURL(f);
+      });
+      fila.append(archivo, quitar);
+      tex.append(marca, fila);
+      g.appendChild(tex);
+      const rest = document.createElement("div");
+      rest.className = "botones izquierda";
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "secundario oscuro"; b.textContent = `Restablecer el diseño de «${t.nombre}»`;
+      b.onclick = () => restablecerDiseno([k]);
+      rest.appendChild(b);
+      g.appendChild(rest);
+      $("grupos-diseno").appendChild(g);
+    });
+    function verGrupo() {
+      document.querySelectorAll("[data-grupo]").forEach((g) => { g.hidden = g.dataset.grupo !== $("tipo-diseno").value; });
+    }
+    $("tipo-diseno").addEventListener("change", () => {
+      verGrupo();
+      // Muestra en la vista previa el cartel que se está pintando.
+      mostrar({ papel: "nuevo", prime: "prime", plata: "plata", oro: "oro", follow: "follow", castigo: "castigo", novas: "novas", raid: "raid", duelo: "duelo", vip: "vip" }[$("tipo-diseno").value]);
+    });
+    verGrupo();
+    POSICIONES.forEach(([v, n]) => { $("rankingPosicion").appendChild(new Option(n, v)); $("objetivoPosicion").appendChild(new Option(n, v)); });
+    document.querySelectorAll('#posicion, #rankingPosicion, #objetivoPosicion, [data-campo^="posicion_"]').forEach(rejilla);
+    function restablecerDiseno(tipos) {
+      tipos.forEach((k) => {
+        DZ.guardarTextura(k, "");
+        ["tituloColor_", "tinta_", "fondo_", "marco_"].forEach((c) => {
+          const el = document.querySelector(`[data-campo="${c + k}"]`);
+          el.dataset.cambiado = ""; el.value = colorOriginal(k, c);
+        });
+        const tam = document.querySelector(`[data-campo="tituloTam_${k}"]`);
+        tam.dataset.cambiado = ""; tam.value = 100; tam.pintar();
+        document.querySelector(`[data-campo="tituloFuente_${k}"]`).value = "";
+        document.querySelector(`[data-campo="textura_${k}"]`).value = "";
+        document.querySelector(`[data-campo="posicion_${k}"]`).value = "";
+        document.querySelector(`[data-campo="tamano_${k}"]`).value = "";
+        ["sheriff_", "sheriffLado_", "sheriffAlto_", "sheriffTam_"].forEach((c) => { document.querySelector(`[data-campo="${c + k}"]`).value = ""; });
+      });
+      document.querySelectorAll("select").forEach((el) => { if (el.pintarRejilla) el.pintarRejilla(); });
+      guardarYa();
+      $("estado").textContent = "✔ Diseño original restablecido.";
+    }
+    $("restaurar-diseno").addEventListener("click", () => {
+      restablecerDiseno(Object.keys(DZ.TIPOS));
+      $("tamano").dataset.cambiado = ""; $("posicion").value = "";
+      rellenarTamano();
+      guardarYa();
+    });
+    function rellenarTamano() {
+      const g = T.leerGuardados();
+      $("tamano").value = g.tamano || 60;
+      $("tamano-valor").textContent = g.tamano ? `${g.tamano} %` : "el del instalador";
+    }
+    $("tamano").addEventListener("input", () => {
+      $("tamano").dataset.cambiado = "1";
+      $("tamano-valor").textContent = `${$("tamano").value} %`;
+    });
+    document.querySelectorAll('input[type="color"]').forEach((el) => el.addEventListener("input", () => { el.dataset.cambiado = "1"; }));
+
+    function opciones(sel, lista) {
+      lista.forEach((f) => { const o = new Option(f, f); o.style.fontFamily = f; sel.appendChild(o); });
+    }
+    opciones($("fuenteTitulo"), T.FUENTES_TITULO);
+    opciones($("fuenteTexto"), T.FUENTES_TEXTO);
+    opciones($("mensajeFuente"), [...T.FUENTES_TEXTO, ...T.FUENTES_TITULO]);
+    $("mensajeColor").addEventListener("input", () => { $("mensajeColor").dataset.cambiado = "1"; });
+    $("mensajeColor-reset").onclick = () => { $("mensajeColor").dataset.cambiado = ""; $("mensajeColor").value = "#131a37"; guardarYa(); };
+
+    // ----- Emotes -----
+    const EM = KitAlertas.emotes;
+    function todosLosEmotes() {
+      const vistos = new Set();
+      return [...EM.leerPropios().map((e) => ({ ...e, propio: true })), ...EM.leerCanal()]
+        .filter((e) => !vistos.has(e.nombre) && vistos.add(e.nombre));
+    }
+    function botonEmote(e) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "emote-boton"; b.title = e.nombre;
+      const img = document.createElement("img");
+      img.src = e.url; img.alt = e.nombre; img.loading = "lazy";
+      b.appendChild(img);
+      return b;
+    }
+    function pintarEmotes() {
+      const lista = todosLosEmotes();
+      const gal = $("galeria-emotes");
+      gal.replaceChildren();
+      if (!lista.length) gal.innerHTML = '<span class="vacia">Todavía no hay emotes. Sube uno abajo o abre OBS con la alerta conectada.</span>';
+      lista.forEach((e) => {
+        const b = botonEmote(e);
+        b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(e.nombre).catch(() => {}); $("estado").textContent = `«${e.nombre}»${e.propio ? " (subido por ti)" : ""}`; };
+        if (e.propio) {
+          const x = document.createElement("span");
+          x.className = "quitar"; x.textContent = "✕"; x.title = "Quitar este emote";
+          x.onclick = (ev) => {
+            ev.stopPropagation();
+            EM.guardarPropios(EM.leerPropios().filter((p) => p.nombre !== e.nombre));
+            pintarEmotes();
+            $("estado").textContent = `✔ Emote «${e.nombre}» quitado.`;
+          };
+          b.appendChild(x);
+        }
+        gal.appendChild(b);
+      });
+      document.querySelectorAll("[data-para-emotes]").forEach((g) => {
+        const oculto = document.querySelector(`[data-campo="${g.dataset.paraEmotes}"]`);
+        const elegidos = oculto.value.split(/\s+/).filter(Boolean);
+        g.replaceChildren();
+        if (!lista.length) g.innerHTML = '<span class="vacia">Sin emotes todavía (mira la sección «Emotes»).</span>';
+        lista.forEach((e) => {
+          const b = botonEmote(e);
+          b.classList.toggle("elegido", elegidos.includes(e.nombre));
+          b.setAttribute("aria-pressed", String(elegidos.includes(e.nombre)));
+          b.onclick = () => {
+            let act = oculto.value.split(/\s+/).filter(Boolean);
+            act = act.includes(e.nombre) ? act.filter((n) => n !== e.nombre) : [...act, e.nombre].slice(-6);
+            oculto.value = act.join(" ");
+            pintarEmotes();
+            guardarYa();
+          };
+          g.appendChild(b);
+        });
+      });
+    }
+    $("emote-subir").addEventListener("click", () => {
+      const nombre = $("emote-nombre").value.trim().replace(/\s+/g, "");
+      const f = $("emote-archivo").files[0];
+      if (!nombre) { $("estado").textContent = "✘ Escribe un nombre para el emote (una sola palabra)."; return; }
+      if (!f) { $("estado").textContent = "✘ Elige la imagen o el GIF del emote."; return; }
+      if (f.size > EM.MAX_PROPIO) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 600 KB)."; return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          EM.guardarPropios([...EM.leerPropios().filter((p) => p.nombre !== nombre), { nombre, url: lector.result }]);
+          $("emote-nombre").value = ""; $("emote-archivo").value = "";
+          pintarEmotes();
+          $("estado").textContent = `✔ Emote «${nombre}» añadido. Si alguien lo escribe en un mensaje, saldrá como imagen.`;
+        } catch (_e) {
+          $("estado").textContent = "✘ No cabe más: quita algún emote o usa imágenes más pequeñas.";
+        }
+      };
+      lector.readAsDataURL(f);
+    });
+    globalThis.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("kitAlertas.emotes")) pintarEmotes(); });
+
+    // ----- Diligencia propia (!lurk) -----
+    // Dibujos de Lapoblet sheriff (uno por tipo de cartel).
+    document.querySelectorAll("[data-sheriff-subir]").forEach((inp) => inp.addEventListener("change", () => {
+      const k = inp.dataset.sheriffSubir, f = inp.files[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 2 MB)."; return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          localStorage.setItem("kitAlertas.sheriff." + k, lector.result);
+          $("estado").textContent = "✔ Dibujo de sheriff guardado. Ya sale en la vista previa.";
+          guardarYa();
+        } catch (_e) { $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña."; }
+      };
+      lector.readAsDataURL(f);
+    }));
+    document.querySelectorAll("[data-sheriff-quitar]").forEach((b) => b.addEventListener("click", () => {
+      localStorage.removeItem("kitAlertas.sheriff." + b.dataset.sheriffQuitar);
+      $("estado").textContent = "✔ Vuelve el dibujo de sheriff de serie.";
+      guardarYa();
+    }));
+
+    $("lurk-imagen").addEventListener("change", () => {
+      const f = $("lurk-imagen").files[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 2 MB)."; return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          localStorage.setItem("kitAlertas.lurkImagen", lector.result);
+          $("estado").textContent = "✔ Diligencia propia guardada. Pulsa «Ver diligencia» para verla.";
+          mostrar("lurk");
+        } catch (_e) { $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña."; }
+      };
+      lector.readAsDataURL(f);
+    });
+    $("lurk-quitar").addEventListener("click", () => {
+      localStorage.removeItem("kitAlertas.lurkImagen");
+      $("lurk-imagen").value = "";
+      $("estado").textContent = "✔ Vuelve la diligencia de serie.";
+      mostrar("lurk");
+    });
+    [...T.FUENTES_TITULO, ...T.FUENTES_TEXTO].forEach((f) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(f).replace(/%20/g, "+") + "&display=swap";
+      document.head.appendChild(l);
+    });
+
+    function rellenar() {
+      const g = T.leerGuardados();
+      rellenarTamano();
+      document.querySelectorAll("[data-campo]").forEach((el) => {
+        const k = el.dataset.campo;
+        if (k === "mensajeColor") {
+          el.value = g[k] || "#131a37";
+          el.dataset.cambiado = g[k] ? "1" : "";
+        } else if (el.type === "color") {
+          const [c, tipo] = k.split("_");
+          el.value = g[k] || colorOriginal(tipo, c + "_");
+          el.dataset.cambiado = g[k] ? "1" : "";
+        } else if (k.startsWith("tituloTam_")) {
+          el.value = g[k] || 100;
+          el.dataset.cambiado = g[k] ? "1" : "";
+          if (el.pintar) el.pintar();
+        } else if (k === "tamano") {
+          el.dataset.cambiado = g[k] ? "1" : "";
+        } else if (el.type === "hidden") el.value = g[k] || "";
+        else if (el.tagName === "SELECT" || el.type === "range" || el.type === "number") el.value = g[k] || D[k];
+        else { el.value = g[k] || ""; el.placeholder = D[k]; }
+        if (el.classList && el.parentElement.classList.contains("sonido")) {
+          const archivo = el.parentElement.querySelector(".archivo");
+          if (archivo && el.tagName === "SELECT") archivo.hidden = el.value !== "propio";
+        }
+      });
+      document.querySelectorAll("select").forEach((el) => { if (el.pintarRejilla) el.pintarRejilla(); });
+      pintarEmotes();
+      document.querySelectorAll("[data-lista]").forEach((el) => {
+        const lista = g[el.dataset.lista] || [];
+        el.value = lista[el.dataset.indice] || "";
+        el.placeholder = D[el.dataset.lista][el.dataset.indice];
+      });
+    }
+
+    function recoger() {
+      const t = {};
+      document.querySelectorAll("[data-campo]").forEach((el) => {
+        if (el.dataset.opcional && el.dataset.cambiado !== "1") return;
+        const v = el.value.trim();
+        if (v && v !== D[el.dataset.campo]) t[el.dataset.campo] = v;
+      });
+      for (const lista of ["rangos", "rangosRegalo", "rangosBits"]) {
+        const vals = [...document.querySelectorAll(`[data-lista="${lista}"]`)].map((el) => el.value.trim());
+        if (vals.some(Boolean)) t[lista] = vals;
+      }
+      return t;
+    }
+
+    // ----- Vista previa -----
+    function escalar() {
+      const c = $("caja");
+      const e = Math.min(c.clientWidth / 1920, c.clientHeight / 1080) * ($("ver-real").checked ? 1 : 1.6);
+      $("lienzo").style.transform = `scale(${e})`;
+      $("lienzo").style.left = `${(c.clientWidth - 1920 * e) / 2}px`;
+      $("lienzo").style.top = `${(c.clientHeight - 1080 * e) / 2}px`;
+    }
+    addEventListener("resize", escalar);
+    escalar();
+    $("ver-real").addEventListener("change", () => { escalar(); mostrar(); });
+
+    const EJEMPLOS = {
+      nuevo: { tipo: "nuevo", tier: "1000", usuario: "Recien_Llegado", plus: { suma: 1, antes: 120, despues: 121, objetivo: 300 } },
+      plata: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Plata_Fiel", plus: { suma: 2, antes: 240, despues: 242, objetivo: 300 } },
+      oro: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "OroPuro", plus: { suma: 6, antes: 296, despues: 302, objetivo: 300, alcanzado: true } },
+      regalo: { tipo: "regalo", tier: "1000", cantidad: 20, anonimo: true, plus: { suma: 0, antes: 302, despues: 302, objetivo: 300 } },
+      prime: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
+      bits: { tipo: "bits", bits: 1500, usuario: "Lluvia_De_Bits", mensaje: "¡Yeehaw, sheriff!" },
+      follow: { tipo: "follow", usuario: "Recien_Llegado" },
+      castigo: { tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" },
+      novas: { tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" },
+      raid: { tipo: "raid", usuario: "BandaDelSur", viewers: 87 },
+      duelo: { tipo: "duelo", usuario: "Pistolera_Rapida", rival: "Vaquero_Lento" },
+      hito: { tipo: "renovacion", tier: "2000", meses: 12, usuario: "Plata_Fiel" },
+      fianza: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" },
+      vip: { tipo: "vip", usuario: "Estrella_Fiel" },
+      resubMensaje: { tipo: "renovacion", tier: "1000", meses: 8, usuario: "ElViajero", mensaje: "¡8 meses en la banda! {e1} Gracias por cada directo {e2}" },
+      bitsLargo: { tipo: "bits", bits: 500, usuario: "Lluvia_De_Bits", mensaje: "{e1} Lapoblet, esto es para que te compres un caballo nuevo, que el de ayer se escapó del saloon otra vez y nadie lo encuentra. ¡Yeehaw! {e2} {e1} Y que viva el pueblo entero, sheriff incluido, aunque nos castigue cada dos por tres {e2}" },
+      primero: { tipo: "primero", usuario: "Madrugador_77" },
+      aniversario: { tipo: "aniversario", usuario: "Vecina_Fiel", anos: 2 },
+      apuestainicio: { tipo: "apuestainicio", pregunta: "¿Saldrá viva de la partida?", opciones: ["Sí, como siempre", "Ni de broma"] },
+      apuesta: { tipo: "apuesta", pregunta: "¿Saldrá viva de la partida?", resultado: "Ni de broma", usuario: "Apostador_Loco", puntos: 25000 },
+      lurk: { tipo: "lurk", usuario: "Sombra_Silenciosa" },
+    };
+    // Pone en los mensajes de ejemplo emotes que existan de verdad (si hay).
+    function conEmotes(ev) {
+      if (!ev || !ev.mensaje) return ev;
+      const n = todosLosEmotes().map((e) => e.nombre);
+      const e1 = n[0] || "", e2 = n[1] || n[0] || "";
+      return { ...ev, mensaje: ev.mensaje.replaceAll("{e1}", e1).replaceAll("{e2}", e2).replace(/\s+/g, " ").trim() };
+    }
+    let ultimo = "plata";
+    function mostrar(nombre) {
+      ultimo = nombre || ultimo;
+      const w = $("lienzo").contentWindow;
+      const forzar = $("ver-real").checked ? {} : { escala: 1, posicion: "centro" };
+      w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos: recoger() }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 60, ...forzar, textos: recoger(), evento: conEmotes({ ...EJEMPLOS[ultimo] }) }, "*");
+    }
+    $("lienzo").addEventListener("load", () => mostrar());
+
+    // ----- Probar en OBS: la alerta escucha este aviso en el mismo equipo -----
+    $("probar-obs").addEventListener("click", () => {
+      const evento = conEmotes({ ...EJEMPLOS[ultimo] });
+      delete evento.plus;
+      localStorage.setItem("kitAlertas.prueba", JSON.stringify({ evento, t: Date.now() }));
+      $("estado").textContent = "✔ Enviado a OBS. Si no aparece, abre este panel desde OBS (Paneles → Paneles de navegador personalizados).";
+    });
+    document.querySelectorAll("[data-ejemplo]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.ejemplo)));
+
+    // ----- Guardado automático -----
+    let temporizador = null;
+    // ----- Lista de privacidad -----
+    const PRIV = KitAlertas.privacidad;
+    function pintarPrivacidad() {
+      const lista = PRIV.leer();
+      const ul = $("priv-lista");
+      ul.replaceChildren();
+      const nombres = Object.keys(lista).sort();
+      if (!nombres.length) {
+        const li = document.createElement("li");
+        li.className = "vacia";
+        li.textContent = "Nadie en la lista todavía.";
+        ul.appendChild(li);
+      }
+      nombres.forEach((n) => {
+        const li = document.createElement("li");
+        const nom = document.createElement("b");
+        nom.textContent = n;
+        const fuera = document.createElement("label");
+        const chk = document.createElement("input");
+        chk.type = "checkbox"; chk.checked = lista[n].fuera === true; chk.style.width = "auto";
+        chk.onchange = () => { PRIV.anadir(n, { fuera: chk.checked }); $("estado").textContent = "✔ Guardado."; };
+        fuera.append(chk, " Fuera de rankings y créditos");
+        const quitar = document.createElement("button");
+        quitar.type = "button"; quitar.className = "secundario oscuro"; quitar.textContent = "Quitar de la lista";
+        quitar.onclick = () => { PRIV.quitar(n); pintarPrivacidad(); $("estado").textContent = `✔ ${n} vuelve a salir con su foto.`; };
+        li.append(nom, fuera, quitar);
+        ul.appendChild(li);
+      });
+    }
+    $("priv-anadir").addEventListener("click", () => {
+      const n = $("priv-nombre").value;
+      if (!PRIV.anadir(n, { fuera: $("priv-fuera").checked })) {
+        $("estado").textContent = "✘ Escribe un nombre de usuario de Twitch válido (letras, números y _).";
+        return;
+      }
+      $("priv-nombre").value = ""; $("priv-fuera").checked = false;
+      pintarPrivacidad();
+      $("estado").textContent = "✔ Añadido: ya no sale su foto.";
+    });
+    $("priv-nombre").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("priv-anadir").click(); } });
+    // Cambios desde el chat (!nofoto) o desde otra ventana.
+    addEventListener("storage", (e) => { if (e.key === PRIV.CLAVE || e.key === null) pintarPrivacidad(); });
+    pintarPrivacidad();
+
+    function guardarYa() {
+      clearTimeout(temporizador);
+      T.guardar(recoger());
+      $("estado").textContent = "✔ Guardado. La alerta ya usa los cambios.";
+      mostrar();
+    }
+    $("formulario").addEventListener("input", () => {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        T.guardar(recoger());
+        $("estado").textContent = "✔ Guardado. La alerta ya usa los cambios.";
+        mostrar();
+      }, 400);
+    });
+    // Doble pulsación en vez de confirm(): los docks de OBS no muestran diálogos.
+    let confirmando = null;
+    const TEXTO_RESTAURAR = $("restaurar").textContent;
+    $("restaurar").addEventListener("click", () => {
+      if (!confirmando) {
+        $("restaurar").textContent = "¿Seguro? Pulsa otra vez para restaurar";
+        confirmando = setTimeout(() => { confirmando = null; $("restaurar").textContent = TEXTO_RESTAURAR; }, 4000);
+        return;
+      }
+      clearTimeout(confirmando); confirmando = null;
+      $("restaurar").textContent = TEXTO_RESTAURAR;
+      T.restaurar();
+      Object.keys(DZ.TIPOS).forEach((k) => DZ.guardarTextura(k, ""));
+      S.CLAVES.forEach((k) => S.guardarArchivo(k, ""));
+      rellenar();
+      $("estado").textContent = "✔ Todo vuelve a estar como al principio.";
+      mostrar();
+    });
+    rellenar();
+
+    // ----- Cumpleaños (se guarda en los ajustes de la carpeta cumple/) -----
+    function ajustesCumple() {
+      try { return JSON.parse(localStorage.getItem("cumple.ajustes") || "{}") || {}; } catch (_e) { return {}; }
+    }
+    $("cumple-activo").value = ajustesCumple().activo === false ? "no" : "si";
+    $("cumple-activo").addEventListener("change", () => {
+      const a = ajustesCumple();
+      a.activo = $("cumple-activo").value === "si";
+      localStorage.setItem("cumple.ajustes", JSON.stringify(a));
+      $("estado").textContent = a.activo ? "✔ Cumpleaños activados." : "✔ Cumpleaños desactivados.";
+    });
+  </script>
+<footer style="margin:24px 0 12px;text-align:center;font:12px system-ui,sans-serif;opacity:.6">© 2026 Cb21.IA</footer>
+</body>
+</html>

@@ -1,0 +1,4 @@
+/* Tema «Lejano Oeste»: es el aspecto de serie de estilos.css (papel antiguo,
+   plata y oro). Aquí solo van los colores de los créditos, el ranking y el
+   saco del objetivo, que ya tienen el Oeste como valor por defecto. */
+.tema-oeste { --tema: "oeste"; }

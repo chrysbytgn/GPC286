@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Tema «Cyberpunk»: Tier 1 orden de neón (magenta), Tier 2 placa de cromo
+   (cian), Tier 3 holograma de oro. Entrada con glitch.
+   ========================================================================== */
+.tema-cyberpunk {
+  --c-texto: #e6f9ff; --c-fondo: #07010f radial-gradient(ellipse at center, #2a0a45 0%, #12031f 60%, #050008 100%);
+  --c-titulo: #20f0ff; --c-sombra: #ff2bd6; --c-acento: #ff2bd6; --c-nombre: #ffffff;
+  --c-foto: #14082b; --c-borde: #20f0ff; --f-foto: contrast(1.2) saturate(1.3); --grano: 0.06;
+  --r-fondo: linear-gradient(180deg, rgba(20, 8, 43, 0.95), rgba(10, 2, 20, 0.95)); --r-borde: #ff2bd6;
+  --saco: #14082b; --saco-borde: #20f0ff; --saco-cuello: #2a1450; --saco-cuerda: #ff2bd6; --relleno-1: #ff2bd6; --relleno-2: #20f0ff;
+}
+.tema-cyberpunk .clavo { display: none; }
+.tema-cyberpunk .cuerpo { clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 36px 100%, 0 calc(100% - 36px)); }
+.tema-cyberpunk .titulo { letter-spacing: 4px; }
+.tema-cyberpunk .delito { border-style: solid; border-width: 1px 0; }
+.tema-cyberpunk .papel .cuerpo {
+  color: #ffd6f6;
+  background:
+    linear-gradient(rgba(255, 43, 214, 0.08) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, rgba(32, 240, 255, 0.06) 1px, transparent 1px) 0 0 / 22px 100%,
+    linear-gradient(160deg, #1a0633, #0b0218 70%);
+  box-shadow: inset 0 0 0 3px #ff2bd6, inset 0 0 36px rgba(255, 43, 214, 0.45);
+}
+.tema-cyberpunk .papel .titulo { color: #ff2bd6; text-shadow: 3px 0 0 rgba(32, 240, 255, 0.8), -3px 0 0 rgba(255, 0, 80, 0.6), 0 0 14px #ff2bd6; }
+.tema-cyberpunk .papel .marco { background: #0b0218; box-shadow: 0 0 0 3px #20f0ff, 0 0 18px #20f0ff; }
+.tema-cyberpunk .marco img { filter: contrast(1.2) saturate(1.3) !important; }
+.tema-cyberpunk .papel .recompensa { color: #20f0ff; text-shadow: 0 0 12px #20f0ff; }
+.tema-cyberpunk .papel.entrando .cuerpo { animation: glitch-quieto 4s steps(1) 1.4s infinite; }
+@keyframes glitch-quieto { 0%, 94%, 100% { transform: none; } 95% { transform: translateX(4px) skewX(-4deg); } 97% { transform: translateX(-3px); } }
+.tema-cyberpunk .prime .cuerpo { box-shadow: inset 0 0 0 3px #b78bff, inset 0 0 36px rgba(145, 70, 255, 0.5); }
+.tema-cyberpunk .prime .titulo, .tema-cyberpunk .prime .nombre { color: #c9a7ff; }
+.tema-cyberpunk .plata .cuerpo {
+  color: #021015;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px), linear-gradient(135deg, #5ad8e6 0%, #e9fdff 20%, #7fd3de 40%, #ffffff 52%, #48b8c8 72%, #c8f6fb 100%);
+  box-shadow: inset 0 0 0 3px #20f0ff, inset 0 0 0 7px #021015, inset 0 0 30px rgba(0, 0, 0, 0.3);
+}
+.tema-cyberpunk .plata .titulo { color: #021015; text-shadow: 2px 0 0 #ff2bd6; }
+.tema-cyberpunk .oro .cuerpo {
+  color: #2b1400;
+  background: linear-gradient(120deg, #ffcf4a, #ff2bd6 30%, #ffe27a 50%, #20f0ff 75%, #ffcf4a);
+  background-size: 300% 100%;
+  animation: holograma 4s linear infinite;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 7px #2b1400, inset 0 0 40px rgba(255, 255, 255, 0.5);
+}
+@keyframes holograma { to { background-position: 300% 0; } }
+.tema-cyberpunk .oro .titulo, .tema-cyberpunk .oro .nombre, .tema-cyberpunk .oro .recompensa { text-shadow: 0 0 8px rgba(255, 255, 255, 0.9); }
+.tema-cyberpunk .remache { display: none; }
+.tema-cyberpunk .plata .marco { background: #021015; box-shadow: 0 0 0 3px #ff2bd6, 0 0 14px #ff2bd6; }
+.tema-cyberpunk .oro .marco { background: #2b1400; box-shadow: 0 0 0 3px #fff, 0 0 26px #ff2bd6; }
+.tema-cyberpunk .banda-prime, .tema-cyberpunk .banda-bits { border-radius: 0; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); box-shadow: 0 0 12px #ff2bd6; }
+.tema-cyberpunk .icono-vip { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6 L90 28 V72 L50 94 L10 72 V28 Z' fill='%2314082b' stroke='%2320f0ff' stroke-width='5'/><path d='M34 52 L46 64 L68 38' stroke='%23ff2bd6' stroke-width='9' fill='none' stroke-linecap='round'/></svg>"); filter: drop-shadow(0 0 10px #20f0ff); }
+.tema-cyberpunk .plus-barra { border-radius: 0; }
+.tema-cyberpunk .plus-barra span { background: linear-gradient(90deg, #ff2bd6, #20f0ff) !important; box-shadow: 0 0 10px #ff2bd6 !important; }
+.tema-cyberpunk .estrella { background: radial-gradient(circle, #fff 0 25%, #ff2bd6 50%, #20f0ff 80%); }
+.tema-cyberpunk .chispa { background: radial-gradient(circle, #fff 0 15%, #20f0ff 22%, transparent 60%); }
+.tema-cyberpunk .cinta-objetivo { color: #07010f; background: linear-gradient(90deg, #20f0ff, #ff2bd6); text-shadow: none; box-shadow: 0 0 30px #ff2bd6; }
+.tema-cyberpunk .cinta-hito { background: linear-gradient(90deg, #ffcf4a, #ff2bd6); color: #07010f; }
+.tema-cyberpunk .castigo .titulo, .tema-cyberpunk .novas .titulo { color: #ff3355; text-shadow: 0 0 14px #ff3355; }
+.tema-cyberpunk .castigo .marco::after { background: repeating-linear-gradient(0deg, rgba(255, 51, 85, 0.75) 0 3px, transparent 3px 9px); }
+.tema-cyberpunk .raid .titulo, .tema-cyberpunk .duelo .titulo, .tema-cyberpunk .apuesta .titulo, .tema-cyberpunk .primero .titulo { color: #20f0ff; text-shadow: 0 0 12px #20f0ff; }
+.tema-cyberpunk .aniversario .titulo { color: #021015; }
+.tema-cyberpunk .duelista .marco { background: #0b0218; box-shadow: 0 0 0 3px #20f0ff, 0 0 14px #20f0ff; }
+.tema-cyberpunk .vs { color: #ff2bd6; text-shadow: 0 0 12px #ff2bd6; }
+.tema-cyberpunk .cartel.entrando { animation: glitch-entra 0.9s steps(12) both; }
+.tema-cyberpunk .cartel.saliendo { animation: glitch-sale 0.6s steps(8) forwards; }
+@keyframes glitch-entra { 0% { opacity: 0; transform: translateX(-30px) skewX(20deg); filter: hue-rotate(90deg); } 20% { opacity: 1; transform: translateX(20px) skewX(-10deg); } 40% { transform: translateX(-10px); clip-path: inset(30% 0 40% 0); } 60% { transform: translateX(6px); clip-path: inset(0 0 0 0); filter: none; } 100% { transform: none; } }
+@keyframes glitch-sale { 0% { opacity: 1; } 50% { transform: translateX(18px) skewX(-12deg); clip-path: inset(20% 0 50% 0); } 100% { opacity: 0; transform: translateX(-40px); clip-path: inset(50% 0 50% 0); } }
+.tema-cyberpunk .diligencia .texto-lurk { color: #e6f9ff; background: #14082b; border-color: #ff2bd6; border-radius: 0; box-shadow: 0 0 14px #ff2bd6; }

@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Tema «Piratas»: Tier 1 cartel de la Armada en papel mojado, Tier 2 placa
+   de plata de galeón, Tier 3 cofre de oro. Entrada con oleaje.
+   ========================================================================== */
+.tema-piratas {
+  --c-texto: #e8dcc0; --c-fondo: #06141d radial-gradient(ellipse at center, #13384d 0%, #0a2130 60%, #030a10 100%);
+  --c-titulo: #f2e6c8; --c-sombra: #0a2130; --c-acento: #e0b23c; --c-nombre: #fff6e0;
+  --c-foto: #d9c9a3; --c-borde: #1f2b33; --f-foto: sepia(0.7) contrast(1.15) saturate(0.8); --grano: 0.1;
+  --r-fondo: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 110px), linear-gradient(180deg, #5a3a22, #3d2614); --r-borde: #1f2b33;
+  --saco: #5a3a22; --saco-borde: #1f140b; --saco-cuello: #3d2614; --saco-cuerda: #d9c9a3; --relleno-1: #ffe27a; --relleno-2: #b8860b;
+}
+.tema-piratas .clavo { width: 26px; height: 26px; margin-left: -13px; background: radial-gradient(circle at 35% 30%, #c9c9c9, #5a5a5a 50%, #1a1a1a 80%); }
+.tema-piratas .clavo::after { content: ""; position: absolute; top: 18px; left: 11px; width: 4px; height: 26px; background: #2b2b2b; }
+.tema-piratas .papel .cuerpo {
+  color: #1f2b33;
+  background:
+    radial-gradient(ellipse at 15% 85%, rgba(60, 80, 90, 0.35), transparent 35%),
+    radial-gradient(ellipse at 80% 20%, rgba(110, 80, 40, 0.3), transparent 40%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.25 0 0 0 0 0.22 0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 50%, #ece2c8 0%, #d9c9a3 55%, #a8936a 90%, #5c4a2e 100%);
+  box-shadow: inset 0 0 60px rgba(30, 40, 45, 0.6);
+}
+.tema-piratas .papel .titulo { color: #1f2b33; }
+.tema-piratas .papel .marco { background: #1f2b33; box-shadow: 0 0 0 3px #ece2c8, 0 0 0 6px #1f2b33; }
+.tema-piratas .papel .marco img { filter: sepia(0.7) contrast(1.15) saturate(0.8); }
+.tema-piratas .papel .recompensa { color: #b3261e; }
+.tema-piratas .papel .subtitulo::before, .tema-piratas .papel .subtitulo::after { content: " ☠ "; }
+.tema-piratas .prime .titulo, .tema-piratas .prime .nombre { color: #4b1f8a; }
+.tema-piratas .plata .cuerpo {
+  color: #1a2228;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 6px), linear-gradient(135deg, #6c7880 0%, #e4eaee 18%, #9aa6ae 34%, #f7f9fa 50%, #8e9aa2 66%, #d7dee2 82%, #66727a 100%);
+}
+.tema-piratas .oro .cuerpo {
+  color: #3d2603;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 58px, rgba(60, 30, 0, 0.35) 58px 66px),
+    linear-gradient(135deg, #8a5d10 0%, #f7dc7c 17%, #c08d2a 33%, #fff3bf 50%, #b9861f 66%, #f3d36a 83%, #7c520c 100%);
+  box-shadow: inset 0 0 0 6px #5a3a22, inset 0 0 0 10px #e0b23c, inset 0 0 0 14px #5a3a22, inset 0 0 50px rgba(80, 40, 0, 0.45);
+}
+.tema-piratas .plata .cuerpo, .tema-piratas .oro .cuerpo { border-radius: 8px; }
+.tema-piratas .remache { background: radial-gradient(circle at 35% 30%, #c9c9c9, #3a3a3a 70%) !important; }
+.tema-piratas .icono-vip { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%235a3a22' stroke-width='8'/><path d='M50 6 V94 M6 50 H94 M19 19 L81 81 M81 19 L19 81' stroke='%235a3a22' stroke-width='7' stroke-linecap='round'/><circle cx='50' cy='50' r='14' fill='%23e0b23c' stroke='%235a3a22' stroke-width='4'/></svg>"); }
+.tema-piratas .cinta-objetivo { background: linear-gradient(90deg, #0a2130, #13384d 20%, #13384d 80%, #0a2130); color: #f2e6c8; }
+.tema-piratas .cinta-hito { background: linear-gradient(90deg, #5c0b06, #b3261e 20%, #b3261e 80%, #5c0b06); }
+.tema-piratas .castigo .titulo, .tema-piratas .novas .titulo, .tema-piratas .raid .titulo { color: #b3261e; }
+.tema-piratas .duelo .titulo, .tema-piratas .apuesta .titulo, .tema-piratas .primero .titulo { color: #13384d; }
+.tema-piratas .duelista .marco { background: #1f2b33; box-shadow: 0 0 0 3px #ece2c8, 0 0 0 5px #1f2b33; }
+.tema-piratas .vs { color: #b3261e; }
+.tema-piratas .cartel.entrando { animation: oleaje 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.tema-piratas .papel.entrando .cuerpo { animation: balanceo 3s ease-in-out 1.4s infinite; }
+@keyframes oleaje { 0% { transform: translateY(110vh) rotate(10deg); } 45% { transform: translateY(-20px) rotate(-5deg); } 65% { transform: translateY(8px) rotate(3deg); } 82% { transform: translateY(-3px) rotate(-1.5deg); } 100% { transform: none; } }
+.tema-piratas .diligencia .texto-lurk { color: #1f2b33; background: #ece2c8; border-color: #5a3a22; }

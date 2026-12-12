@@ -1,0 +1,16 @@
+# Ajustes del actualizador (ACTUALIZAR-WINDOWS.bat / ACTUALIZAR-MAC.command)
+#
+# De dónde se descarga la versión nueva. Por defecto, del repositorio de GitHub.
+repositorio=chrysbytgn/GPC286
+rama=main
+#
+# Repositorio PRIVADO: crea un token de solo lectura y pégalo después de "token=".
+#   1. Entra en https://github.com/settings/personal-access-tokens/new
+#   2. Repository access: "Only select repositories" → GPC286
+#   3. Permissions → Repository permissions → Contents: "Read-only"
+#   4. Pulsa "Generate token", cópialo y pégalo aquí. No lo compartas.
+token=
+#
+# Alternativa: descargar un .zip de tu propio sitio (Drive con enlace directo,
+# tu hosting, etc.). Si rellenas "zip=", se ignoran las líneas de GitHub.
+zip=

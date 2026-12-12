@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Instalar la alerta «Alertas Temáticas» · Lapoblet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #101429;
+      background: #1c2239 radial-gradient(ellipse at top, #2f3966, #121728 70%);
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; color: #c1c4ef; margin-bottom: 18px; }
+    header h1 { margin: 0; font: 46px/1.1 "Fredoka", system-ui, sans-serif; letter-spacing: 1px; }
+    header p { margin: 6px 0 0; opacity: 0.85; }
+
+    .progreso { display: flex; gap: 6px; margin: 0 0 16px; }
+    .progreso span { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.18); }
+    .progreso span.hecho { background: #4855d4; }
+
+    .paso {
+      display: none;
+      padding: 26px 28px;
+      border-radius: 14px;
+      background: #c8caf0 linear-gradient(180deg, #d5d7f5, #a5a9e4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 0 40px rgba(28, 43, 113, 0.25);
+    }
+    .paso.activo { display: block; }
+    .paso h2 { margin: 0 0 4px; font: 30px/1.2 "Fredoka", system-ui, sans-serif; }
+    .paso .numero { color: #243282; font-weight: 700; text-transform: uppercase; font-size: 13px; letter-spacing: 2px; }
+    ol.lista { padding-left: 22px; }
+    ol.lista > li { margin: 12px 0; }
+
+    .dato {
+      display: flex; align-items: center; gap: 8px;
+      margin: 6px 0; padding: 8px 10px;
+      background: #e8e9fd; border: 2px dashed #4e5aaf; border-radius: 8px;
+    }
+    .dato b { min-width: 170px; }
+    .dato code { flex: 1; font-size: 15px; word-break: break-all; }
+
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; font: inherit; font-size: 18px;
+      color: #101429; background: #f1f2fe; border: 2px solid #4e5aaf; border-radius: 10px;
+    }
+    textarea { min-height: 96px; font: 14px/1.4 ui-monospace, monospace; word-break: break-all; }
+    label { display: block; margin: 16px 0 6px; font-weight: 700; }
+
+    button, .boton {
+      display: inline-block; padding: 12px 20px; font: inherit; font-weight: 700; text-decoration: none;
+      color: #fff; background: #243282; border: 0; border-radius: 10px; cursor: pointer;
+    }
+    button:hover, .boton:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .twitch { background: #9146ff; font-size: 20px; padding: 16px 26px; }
+    .grande { font-size: 20px; padding: 16px 26px; }
+    .pequeno { padding: 6px 12px; font-size: 14px; background: #222c67; }
+    .secundario { background: transparent; color: #222c67; border: 2px solid #222c67; }
+    .navegacion { display: flex; justify-content: space-between; margin-top: 24px; gap: 10px; }
+
+    /* Dibujos de las ventanas de OBS (esquemas, no capturas reales) */
+    .obs { max-width: 560px; margin: 14px auto; border-radius: 10px; overflow: hidden; font: 14px system-ui, sans-serif; color: #e8e8e8; background: #272a33; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+    .obs .barra { padding: 7px 12px; font-weight: 600; background: #1b1d23; color: #cfd2da; }
+    .obs .cuerpo { padding: 12px 14px; display: grid; gap: 8px; }
+    .obs .campo { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: center; }
+    .obs .caja { padding: 5px 8px; border-radius: 4px; background: #3b3f4b; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .obs .casilla { display: flex; gap: 8px; align-items: center; }
+    .obs .casilla i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; background: #3b3f4b; font-style: normal; font-size: 12px; }
+    .obs .si i { background: #3c7be0; }
+    .obs .marca { outline: 3px solid #404ce4; outline-offset: 2px; border-radius: 4px; }
+    .obs .globo { margin-left: auto; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #1b1d23; background: #404ce4; }
+    .obs .fila-tabla { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
+    .pie-dibujo { text-align: center; font-size: 13px; opacity: .7; margin-top: -6px; }
+    details.problema { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #e8e9fd; }
+    details.problema summary { cursor: pointer; font-weight: 700; }
+    .nota { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #d3d4fb; border-left: 6px solid #4855d4; }
+    .error { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #ffe0dc; border-left: 6px solid #c0392b; }
+    .ok { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #def5d9; border-left: 6px solid #2e8b3a; }
+    .cuenta { display: flex; align-items: center; gap: 14px; }
+    .cuenta img { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #243282; }
+
+    .vista { position: relative; height: 420px; margin-top: 14px; overflow: hidden; border-radius: 10px; background: linear-gradient(160deg, #304a5e, #495385 60%, #1c2239); }
+    .vista iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    details { margin-top: 18px; }
+    summary { cursor: pointer; font-weight: 700; color: #222c67; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .monedas { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+    .opcion { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 14px 8px; text-align: center; font-weight: 400; cursor: pointer; background: #e8e9fd; border: 3px solid #8b91d3; border-radius: 12px; }
+    .opcion.elegida { border-color: #243282; background: #cdcffb; box-shadow: 0 0 0 3px rgba(36, 50, 130, 0.25); }
+    .opcion input { display: none; }
+    .opcion small { font-size: 12px; color: #222c67; }
+    .icono-opcion { display: grid; place-items: center; width: 56px; height: 56px; font-size: 38px; }
+    .icono-opcion img { width: 56px; height: 56px; object-fit: contain; }
+    .vista-cifra { margin-top: 18px; padding: 16px; text-align: center; color: #131a37; border-radius: 10px; background: radial-gradient(ellipse at 50% 50%, #b9bcec, #9298dc 60%, #525fb1); box-shadow: inset 0 0 30px rgba(10, 21, 65, 0.5); }
+    .vista-cifra .etiqueta { font: 22px "Fredoka", sans-serif; letter-spacing: 3px; }
+    .vista-cifra .cifra-moneda { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; font: 46px "Fredoka", sans-serif; }
+    .vista-cifra .numero { font: 46px "Fredoka", sans-serif; color: inherit; letter-spacing: 0; text-transform: none; }
+    .vista-cifra .moneda img { height: 40px; width: auto; display: block; }
+    .vista-cifra .nombre-moneda { flex-basis: 100%; font: 15px ui-monospace, monospace; letter-spacing: 4px; text-transform: uppercase; }
+    kbd { padding: 1px 6px; border: 1px solid #243282; border-bottom-width: 3px; border-radius: 5px; background: #f1f2fe; font: 14px ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>SE BUSCA</h1>
+    <p>Instalador de la alerta de suscripciones de Lapoblet · 5 minutos</p>
+  </header>
+  <div class="progreso" id="progreso"></div>
+
+  <!-- PASO 1 -->
+  <section class="paso" data-paso="1">
+    <div class="numero">Paso 1 de 6</div>
+    <h2>Antes de empezar</h2>
+    <p>Este asistente te guía paso a paso; no hace falta saber nada técnico. Solo necesitas:</p>
+    <ol class="lista">
+      <li>Iniciar sesión en Twitch con la <b>cuenta de Lapoblet</b> en este navegador.</li>
+      <li>Tener activada la <b>verificación en dos pasos</b> en esa cuenta, porque Twitch la exige para el paso 2. Si no la tienes, actívala en <a href="https://www.twitch.tv/settings/security" target="_blank" rel="noopener">Ajustes → Seguridad y privacidad</a>.</li>
+      <li>Tener <b>OBS</b> a mano para el último paso.</li>
+    </ol>
+    <div id="aviso-archivo" class="error" hidden>
+      Has abierto este archivo con doble clic y, así, Twitch no puede devolverte aquí. Elige una opción:<br>
+      • <b>En tu PC:</b> cierra esto y haz doble clic en <b>INSTALAR-WINDOWS.bat</b> (o <b>INSTALAR-MAC.command</b>).<br>
+      • <b>En internet:</b> abre <a href="https://gpc286.netlify.app/kit-alertas/configurar.html"><b>gpc286.netlify.app/kit-alertas/configurar.html</b></a>
+    </div>
+    <div id="aviso-local" class="ok" hidden>
+      💻 <b>Modo local:</b> la alerta se cargará desde la carpeta de tu PC:<br><code id="carpeta-local"></code>
+    </div>
+    <div class="navegacion"><span></span><button class="grande" data-ir="2">Empezar →</button></div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="paso" data-paso="2">
+    <div class="numero">Paso 2 de 6 · solo la primera vez</div>
+    <h2>Crear la «llave» de Twitch</h2>
+    <ol class="lista">
+      <li><a class="boton" href="https://dev.twitch.tv/console/apps/create" target="_blank" rel="noopener">Abrir Twitch Developers ↗</a><br>
+        Si te lo pide, pulsa <b>Log in with Twitch</b> y acepta.</li>
+      <li>Rellena el formulario <b>copiando</b> estos datos: pulsa «Copiar» y pega con <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+        <div class="dato"><b>Nombre</b><code id="nombre-app"></code><button class="pequeno" data-copiar="nombre-app">Copiar</button></div>
+        <div class="dato"><b>URL de redirección OAuth</b><code id="redireccion"></code><button class="pequeno" data-copiar="redireccion">Copiar</button></div>
+        <div class="dato"><b>Categoría</b><code>Broadcaster Suite</code></div>
+        <div class="dato"><b>Tipo de cliente</b><code>Público</code></div>
+      </li>
+      <li>Marca la casilla «No soy un robot» y pulsa <b>Crear</b>.</li>
+      <li>En la lista, pulsa <b>Administrar</b> junto a tu aplicación. Copia el <b>ID de cliente</b> y pégalo aquí:
+        <input id="client-id" placeholder="Por ejemplo: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5" autocomplete="off" spellcheck="false">
+      </li>
+    </ol>
+    <p class="nota">¿Ya la habías creado? No hace falta crearla otra vez: busca tu aplicación en <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">la lista</a> y pulsa «Administrar». Si la URL de redirección de arriba no está, pulsa <b>Añadir</b> y pégala (puede tener varias). Después pulsa <b>Guardar</b> y copia el ID de cliente.</p>
+    <div class="navegacion">
+      <button class="secundario" data-ir="1">← Atrás</button>
+      <button class="grande" id="ir-3" data-ir="3" disabled>Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="paso" data-paso="3">
+    <div class="numero">Paso 3 de 6</div>
+    <h2>Conectar con Twitch</h2>
+    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i>: suscripciones, follows, bits, el chat (para Prime, castigos y duelos), los canjes de puntos (fianza), quién es VIP y las predicciones (apuestas). No puede escribir ni cambiar nada.</p>
+    <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
+    <div id="resultado-conexion"></div>
+    <div class="navegacion">
+      <button class="secundario" data-ir="2">← Atrás</button>
+      <button class="grande" id="ir-4" data-ir="4" disabled>Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="paso" data-paso="4">
+    <div class="numero">Paso 4 de 6</div>
+    <h2>Comprobación</h2>
+    <div id="resultado-prueba" class="nota">Comprobando la conexión con Twitch…</div>
+    <p>Pulsa un botón para ver cómo quedan los carteles:</p>
+    <p>
+      <button class="pequeno" data-demo="1">Tier 1 · papel</button>
+      <button class="pequeno" data-demo="5">Prime</button>
+      <button class="pequeno" data-demo="2">Tier 2 · plata</button>
+      <button class="pequeno" data-demo="3">Tier 3 · oro</button>
+      <button class="pequeno" data-demo="4">Regalo de subs</button>
+    </p>
+    <div class="vista" id="vista"><iframe id="lienzo" src="index.html?demo=1" title="Vista previa"></iframe></div>
+    <div class="navegacion">
+      <button class="secundario" data-ir="3">← Atrás</button>
+      <button class="grande" data-ir="5">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 5 -->
+  <!-- PASO 5 -->
+  <section class="paso" data-paso="5">
+    <div class="numero">Paso 5 de 6</div>
+    <h2>Tu moneda</h2>
+    <p>¿Con qué se paga la recompensa de los carteles? Elige una opción o sube tu propia imagen.</p>
+    <div class="monedas" id="opciones-moneda">
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="propia"><span class="icono-opcion" data-icono="propia"></span><b>Poblets</b><small>Moneda propia de Lapoblet</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="puntos"><span class="icono-opcion" data-icono="puntos"></span><b>Puntos del canal</b><small>Icono genérico</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="bits"><span class="icono-opcion" data-icono="bits"></span><b>Bits</b><small>Gema morada</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="texto"><span class="icono-opcion texto">€</span><b>Un símbolo</b><small>€, 🪙, ★, 🤠…</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="imagen"><span class="icono-opcion" id="icono-subido">📤</span><b>Mi propia imagen</b><small>PNG o JPG, cuadrada</small></label>
+    </div>
+    <div id="campo-simbolo" hidden>
+      <label for="simbolo">Escribe el símbolo</label>
+      <input id="simbolo" placeholder="€" maxlength="4">
+    </div>
+    <div id="campo-imagen" hidden>
+      <label for="archivo-icono">Sube la imagen (por ejemplo, el icono de tus puntos del canal)</label>
+      <input id="archivo-icono" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <p class="nota">La imagen se reduce y se guarda dentro de la dirección de OBS: no se sube a ningún sitio. Si la cambias, vuelve a copiar la dirección.</p>
+    </div>
+    <label for="nombre-moneda">Nombre que aparece bajo la cifra</label>
+    <input id="nombre-moneda" placeholder="poblets">
+    <input type="hidden" id="moneda" value="propia">
+    <input type="hidden" id="icono" value="">
+    <div class="vista-cifra" id="vista-moneda"></div>
+    <div class="navegacion">
+      <button class="secundario" data-ir="4">← Atrás</button>
+      <button class="grande" data-ir="6">Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- PASO 6 -->
+  <section class="paso" data-paso="6">
+    <div class="numero">Paso 6 de 6</div>
+    <h2>Ponerla en OBS</h2>
+    <h3>🤠 La alerta</h3>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-url">📋 Copiar la dirección de la alerta</button></p>
+    <ol class="lista">
+      <li>En OBS, en el cuadro <b>Fuentes</b> (abajo), pulsa el <b>+</b>.</li>
+      <li>Elige <b>Navegador</b>, escribe el nombre <b>Alertas Temáticas</b> y pulsa <b>Aceptar</b>.</li>
+      <li>Borra lo que haya en <b>URL</b> y pega la dirección con <kbd>Ctrl</kbd>+<kbd>V</kbd>. La casilla «Archivo local» debe quedar <b>sin marcar</b>.</li>
+      <li>Pon <b>Ancho 1920</b> y <b>Alto 1080</b> y pulsa <b>Aceptar</b>.</li>
+      <li>Marca <b>«Controlar el audio a través de OBS»</b>: así el sonido de los carteles llega al directo y aparece en el mezclador de audio de OBS.</li>
+      <li>Deja <b>sin marcar</b> «Apagar la fuente cuando no sea visible» y «Actualizar el navegador cuando la escena se active». Pulsa <b>Aceptar</b>.</li>
+      <li>Para oír tú también el sonido: en el <b>Mezclador de audio</b>, pulsa ⚙ junto a «Alertas Temáticas» → <b>Propiedades avanzadas de audio</b> → «Monitorización de audio»: <b>Monitorizar y emitir</b>.</li>
+      <li>¡Listo! La alerta no se ve hasta que llega algo. Para tenerla en todas las escenas: clic derecho en la fuente → <b>Copiar</b>, y en cada escena clic derecho → <b>Pegar (referencia)</b>.</li>
+    </ol>
+    <div class="obs" aria-label="Dibujo de la ventana Propiedades de la fuente Navegador en OBS">
+      <div class="barra">Propiedades de «Alertas Temáticas»</div>
+      <div class="cuerpo">
+        <div class="casilla"><i></i> Archivo local <span class="globo">SIN marcar</span></div>
+        <div class="campo"><span>URL</span><span class="caja marca">pega aquí la dirección (Ctrl+V)</span></div>
+        <div class="campo"><span>Ancho</span><span class="caja marca">1920</span></div>
+        <div class="campo"><span>Alto</span><span class="caja marca">1080</span></div>
+        <div class="casilla si marca"><i>✓</i> Controlar el audio a través de OBS <span class="globo">MARCAR</span></div>
+        <div class="campo"><span>CSS personalizado</span><span class="caja">déjalo como está</span></div>
+        <div class="casilla"><i></i> Apagar la fuente cuando no sea visible <span class="globo">SIN marcar</span></div>
+        <div class="casilla"><i></i> Actualizar el navegador cuando la escena se active <span class="globo">SIN marcar</span></div>
+      </div>
+    </div>
+    <p class="pie-dibujo">Dibujo de la ventana de OBS: lo amarillo es lo que tienes que tocar.</p>
+
+
+    <h3>🎬 Créditos de final de directo</h3>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-creditos">📋 Copiar la dirección de los créditos</button></p>
+    <ol class="lista">
+      <li>Crea una escena nueva llamada <b>Créditos</b> (o usa tu escena de despedida).</li>
+      <li>Añade una fuente <b>Navegador</b> con esa dirección, <b>1920 × 1080</b>.</li>
+      <li>Marca <b>«Actualizar el navegador cuando la escena se active»</b>: así, cada vez que pases a esa escena, los créditos empiezan desde el principio con las subs de ese directo.</li>
+      <li>Marca también <b>«Controlar el audio a través de OBS»</b> si quieres poner música en esa escena aparte.</li>
+    </ol>
+
+    <h3>💰 Saco del objetivo de subs (opcional)</h3>
+    <p>Un saco de monedas que se llena con tus subs hasta el objetivo que pongas en Ajustes → «Saco del objetivo de subs». Ponlo en las escenas donde quieras tenerlo siempre a la vista.</p>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-objetivo">📋 Copiar la dirección del saco</button></p>
+    <ol class="lista">
+      <li>Añade una fuente <b>Navegador</b> llamada <b>Saco</b> con esa dirección, <b>1920 × 1080</b>.</li>
+      <li>Deja sin marcar «Apagar la fuente cuando no sea visible» y «Actualizar el navegador cuando la escena se active».</li>
+      <li>El sitio y el tamaño se eligen en Ajustes (o arrastrándolo en OBS).</li>
+    </ol>
+
+    <h3>🏆 Ranking del mes (opcional)</h3>
+    <p>Un tablón de madera con los 5 más buscados del mes. Ponlo en la escena que quieras (por ejemplo, en la de «Volvemos enseguida»).</p>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-ranking">📋 Copiar la dirección del ranking</button></p>
+    <ol class="lista">
+      <li>Añade una fuente <b>Navegador</b> con esa dirección, <b>1920 × 1080</b>.</li>
+      <li>En Ajustes → «Créditos del final» eliges si se ordena por recompensa, antigüedad o bits, y en qué sitio de la pantalla y con qué tamaño sale el tablón.</li>
+    </ol>
+
+    <h3>🧩 Paneles dentro de OBS: ajustes, castigos y álbum</h3>
+    <p>Son ventanitas que se quedan pegadas dentro de OBS para manejarlo todo sin salir. Se añaden las tres a la vez:</p>
+    <p style="text-align:center;margin:12px 0">
+      <button class="grande" id="copiar-ajustes">📋 Copiar «Ajustes»</button>
+      <button class="grande" id="copiar-castigos">📋 Copiar «Castigos»</button>
+      <button class="grande" id="copiar-album">📋 Copiar «Álbum»</button>
+    </p>
+    <ol class="lista">
+      <li>En OBS, menú de arriba <b>Paneles → Paneles de navegador personalizados</b> (en versiones antiguas: <b>Ver → Paneles</b>).</li>
+      <li>En la primera fila vacía escribe el nombre <b>Ajustes</b>, pulsa «Copiar Ajustes» aquí arriba y pega en la casilla URL.</li>
+      <li>Repite con <b>Castigos</b> y con <b>Álbum</b>. Pulsa <b>Aplicar</b>.</li>
+      <li>Aparecen como ventanas flotantes: arrástralas por el título hasta el borde de OBS para dejarlas encajadas.</li>
+    </ol>
+    <div class="obs" aria-label="Dibujo de la ventana Paneles de navegador personalizados">
+      <div class="barra">Paneles de navegador personalizados</div>
+      <div class="cuerpo">
+        <div class="fila-tabla"><b>Nombre del panel</b><b>URL</b></div>
+        <div class="fila-tabla"><span class="caja marca">Ajustes</span><span class="caja marca">…/ajustes.html</span></div>
+        <div class="fila-tabla"><span class="caja marca">Castigos</span><span class="caja marca">…/castigos.html</span></div>
+        <div class="fila-tabla"><span class="caja marca">Álbum</span><span class="caja marca">…/album.html</span></div>
+        <div style="text-align:right"><span class="caja marca" style="display:inline-block">Aplicar</span></div>
+      </div>
+    </div>
+    <p class="pie-dibujo">Dibujo de la ventana de OBS con los tres paneles añadidos.</p>
+    <ul class="lista">
+      <li><b>⚙️ Ajustes:</b> textos, letras, colores, tamaño y <b>sitio de la pantalla</b> de cada cartel, sonidos, emotes, mensajes, cumpleaños (pestaña 🎂) y castigos (pestaña 🔒). Tiene vista previa y el botón «Probar este cartel en OBS».</li>
+      <li><b>🔒 Castigos:</b> escribe un usuario (o pulsa uno de los que acaban de hablar en el chat) y pulsa CASTIGADO o NO VAS.</li>
+      <li><b>📖 Álbum:</b> todos los carteles guardados, por días. Desde ahí puedes <b>Exportar copia</b> para guardarla en tu Drive.</li>
+    </ul>
+    <p class="nota">💡 Abre estos paneles siempre <b>desde OBS</b>: si los abres en Chrome, los cambios se quedan en Chrome y la alerta no los ve.</p>
+
+    <h3>🖥️ Centro de mando (fuera de OBS)</h3>
+    <p>Para ver los <b>rankings del día, del mes y del año</b>, el <b>álbum</b>, los <b>ajustes</b> y la <b>guía</b> sin abrir OBS.</p>
+    <ol class="lista">
+      <li>Haz doble clic en el icono <b>«Alertas Temáticas - Centro de mando»</b> del escritorio (lo crea el instalador <code>.exe</code>). Si instalaste con el ZIP, haz doble clic en <b>CENTRO-DE-MANDO-WINDOWS.bat</b> dentro de la carpeta.</li>
+      <li>Se abre en tu navegador. Arriba a la derecha verás <b>«Conectado»</b>: todo lo que pasa en OBS llega solo, y lo que cambies aquí llega a OBS en unos segundos.</li>
+      <li>Arranca solo al encender el ordenador y guarda una <b>copia diaria</b> de todo en tu PC (se guardan las 7 últimas). Si algún día reinstalas OBS, al abrirlo con la alerta todo vuelve solo.</li>
+      <li>Los rankings del chat empiezan a contar desde que instalas esta versión.</li>
+    </ol>
+
+    <h3>🎛️ Stream Deck (opcional)</h3>
+    <ol class="lista">
+      <li>En la app de Stream Deck instala el complemento <b>Twitch</b> de Elgato (en la tienda «Marketplace») e inicia sesión con tu cuenta.</li>
+      <li>Arrastra la acción <b>«Chat Message»</b> (Mensaje de chat) a un botón.</li>
+      <li>En el texto escribe <code>!castigo</code> (o <code>!novas</code>). Al pulsarlo castiga a la última persona que habló en el chat. Para alguien concreto: <code>!castigo @usuario</code>.</li>
+      <li>Haz lo mismo con <code>!duelo @usuario</code> si quieres un botón de duelo.</li>
+    </ol>
+
+    <h3>🎂 Cumpleaños y 🔒 castigos</h3>
+    <p>Ya vienen <b>dentro de la alerta</b>: no hay que añadir nada más en OBS.</p>
+    <ol class="lista">
+      <li><b>Cumpleaños:</b> en el panel de Ajustes, pestaña <b>🎂 Cumpleaños</b>, carga el Excel con los usuarios y sus fechas. Cuando alguien que cumple años escribe en el chat, sale su cartel (una vez al día).</li>
+      <li><b>Extras:</b> el <b>primer forajido</b> del directo, los <b>aniversarios de follow</b>, las <b>apuestas</b> (predicciones de Twitch) y la <b>diligencia de <code>!lurk</code></b> salen solos. Se encienden, se apagan y se editan en Ajustes → «Extras del directo».</li>
+      <li><b>Duelos:</b> en el chat, <code>!duelo @usuario</code>. <b>Raids</b>, <b>VIP</b> e <b>hitos de antigüedad</b> salen solos. La <b>fianza</b> necesita una recompensa de puntos del canal (los pasos están en Ajustes → «Fianza»).</li>
+      <li><b>Privacidad:</b> quien no quiera salir con su foto escribe <code>!nofoto</code> en el chat (o tú o tus mods <code>!nofoto @usuario</code>). La lista está en Ajustes → «Privacidad».</li>
+      <li><b>Castigos:</b> tú o tus mods escribís en el chat <code>!castigo @usuario</code> o <code>!novas @usuario</code>. También desde la pestaña <b>🔒 Castigos</b> o desde el <b>Stream Deck</b> (los pasos están en esa pestaña).</li>
+    </ol>
+
+    <h3>🧯 Si algo falla</h3>
+    <details class="problema"><summary>No sale nada cuando alguien se suscribe</summary>
+      <ol class="lista"><li>Comprueba que la fuente «Alertas Temáticas» está en la escena que estás emitiendo y que tiene el ojo 👁 encendido.</li>
+      <li>En el panel de Ajustes pulsa un ejemplo y «📺 Probar este cartel en OBS». Si sale, la alerta funciona: el problema es la conexión con Twitch.</li>
+      <li>Si no sale: clic derecho en la fuente → Propiedades → <b>Actualizar la caché de la página actual</b>.</li>
+      <li>Sigue sin salir: vuelve a este asistente, repite el <b>paso 3</b> (conectar con Twitch), copia la dirección nueva y pégala en la fuente.</li></ol></details>
+    <details class="problema"><summary>No se oye el sonido</summary>
+      <ol class="lista"><li>En las propiedades de la fuente, marca <b>«Controlar el audio a través de OBS»</b>.</li>
+      <li>Mira en el <b>Mezclador de audio</b> que «Alertas Temáticas» no está silenciado (altavoz rojo) ni con el volumen a cero.</li>
+      <li>Para oírlo tú: ⚙ → Propiedades avanzadas de audio → «Monitorizar y emitir».</li>
+      <li>En Ajustes → Sonidos, comprueba que el cartel no tiene «Sin sonido» y que el volumen no está a 0.</li></ol></details>
+    <details class="problema"><summary>Cambio algo en Ajustes y la alerta no cambia</summary>
+      <p>Abre los Ajustes <b>desde el panel de OBS</b>, no desde Chrome. Si ya lo hacías: clic derecho en la fuente → Propiedades → «Actualizar la caché de la página actual».</p></details>
+    <details class="problema"><summary>El cartel sale muy grande, muy pequeño o en mal sitio</summary>
+      <p>En Ajustes → «Diseño del cartel» pulsa en la pantalla pequeña el sitio que quieras y mueve «Tamaño en pantalla». Comprueba también que la fuente mide <b>1920 × 1080</b> y que no la has estirado en OBS (clic derecho → Transformar → <b>Ajustar a la pantalla</b>).</p></details>
+    <details class="problema"><summary>No salen los emotes del canal en Ajustes</summary>
+      <p>Se cargan solos cuando la alerta está puesta en OBS y conectada a Twitch. Espera un minuto con OBS abierto. Mientras, puedes subir los tuyos en Ajustes → «Emotes».</p></details>
+    <details class="problema"><summary>No funcionan Prime, follows, bits, raids, VIP, la fianza, las apuestas o los aniversarios</summary>
+      <p>Esos avisos necesitan permisos nuevos de Twitch. Repite el <b>paso 3</b> de este asistente, acepta los permisos, copia la dirección nueva y pégala en la fuente.</p></details>
+    <details class="problema"><summary>El Centro de mando dice «Sin conexión» o no abre</summary>
+      <ol class="lista"><li>Haz doble clic otra vez en <b>«Alertas Temáticas - Centro de mando»</b> del escritorio y espera 5 segundos.</li>
+      <li>Si Windows pregunta por el <b>Firewall</b>, pulsa «Permitir»: solo se usa dentro de tu ordenador.</li>
+      <li>Los datos de OBS llegan cuando OBS está abierto con la alerta puesta. Lo que cambies con OBS cerrado le llega al abrirlo.</li>
+      <li>El botón «Probar en OBS» de los Ajustes solo funciona desde el panel dentro de OBS.</li></ol></details>
+    <details class="problema"><summary>Después de actualizar no veo los cambios</summary>
+      <p>Clic derecho en la fuente → Propiedades → «Actualizar la caché de la página actual» (o cierra y abre OBS). Tus ajustes, álbum, castigos, cumpleaños y emotes no se pierden.</p></details>
+
+    <p class="error">🔒 Trata esa dirección como una contraseña: no la enseñes en directo ni se la pases a nadie.</p>
+    <p class="ok" id="actualizar-web">🔄 <b>Actualizaciones automáticas.</b> Cuando haya una versión nueva, OBS la cargará sola; no tienes que reinstalar nada. Para verla al momento: clic derecho en la fuente → <b>Propiedades</b> → <b>Actualizar la caché de la página actual</b>.</p>
+    <p class="ok" id="actualizar-local" hidden>🔄 <b>Actualizar:</b> cuando te pasen una versión nueva, haz doble clic en el instalador nuevo (<b>AlertasTematicas-Instalador.exe</b>), o guarda el <b>.zip</b> en Descargas sin descomprimirlo y haz doble clic en <b>ACTUALIZAR-WINDOWS.bat</b> (o <b>ACTUALIZAR-MAC.command</b>) dentro de la carpeta. No se pierde nada: ajustes, álbum, castigos, cumpleaños, sonidos, imágenes, emotes y la conexión con Twitch se quedan como estaban.</p>
+
+    <details>
+      <summary>Ajustes opcionales</summary>
+      <div class="fila">
+        <div>
+          <label for="duracion">Segundos en pantalla</label>
+          <input id="duracion" type="number" min="4" max="60" value="9">
+        </div>
+
+        <div>
+          <label for="regalos">Regalos de subs</label>
+          <select id="regalos">
+            <option value="agrupado">Un cartel para quien regala</option>
+            <option value="individual">Un cartel por cada sub regalada</option>
+          </select>
+        </div>
+        <div>
+          <label for="base">Recompensa por mes</label>
+          <input id="base" type="number" min="1" value="1000">
+        </div>
+        <div>
+          <label for="escala">Tamaño del cartel</label>
+          <select id="escala">
+            <option value="0.4">Muy pequeño (40 %)</option>
+            <option value="0.5">Pequeño (50 %)</option>
+            <option value="0.6" selected>Normal (60 %)</option>
+            <option value="0.75">Grande (75 %)</option>
+            <option value="1">Enorme (100 %)</option>
+          </select>
+        </div>
+        <div>
+          <label for="posicion">Posición en pantalla</label>
+          <select id="posicion">
+            <option value="derecha" selected>Derecha</option>
+            <option value="izquierda">Izquierda</option>
+            <option value="centro">Centro</option>
+            <option value="arriba-derecha">Arriba a la derecha</option>
+            <option value="arriba-izquierda">Arriba a la izquierda</option>
+            <option value="abajo-derecha">Abajo a la derecha</option>
+            <option value="abajo-izquierda">Abajo a la izquierda</option>
+          </select>
+        </div>
+        <div>
+          <label for="objetivo">Objetivo Plus (puntos)</label>
+          <select id="objetivo">
+            <option value="300" selected>300 · Plus nivel 2</option>
+            <option value="100">100 · Plus nivel 1</option>
+            <option value="0">No mostrar</option>
+          </select>
+        </div>
+      </div>
+      <p>Si cambias algo, vuelve a copiar la dirección y pégala en OBS (doble clic en la fuente «Alertas Temáticas»).</p>
+    </details>
+
+    <details>
+      <summary>Avanzado: ver la dirección o pegar un token a mano</summary>
+      <label for="token">Token de acceso</label>
+      <input id="token" autocomplete="off" spellcheck="false">
+      <label for="url-obs">Dirección para OBS</label>
+      <textarea id="url-obs" readonly></textarea>
+    </details>
+
+    <div class="navegacion">
+      <button class="secundario" data-ir="5">← Atrás</button>
+      <span></span>
+    </div>
+  </section>
+</main>
+
+<script src="js/temas.js"></script>
+<script src="js/temas-serie.js"></script>
+<script src="js/recompensa.js"></script>
+<script src="js/moneda.js"></script>
+<script src="js/twitch.js"></script>
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const PASOS = 6;
+  // Ver subs, avisos del chat (para distinguir Prime), follows y bits. Solo lectura.
+  const ALCANCE = "channel:read:subscriptions user:read:chat moderator:read:followers bits:read channel:read:redemptions channel:read:vips channel:read:predictions";
+  const esArchivo = location.protocol === "file:";
+  const aqui = location.origin + location.pathname;
+  const guardado = (k, v) => (v === undefined ? localStorage.getItem("kitAlertas." + k) || "" : localStorage.setItem("kitAlertas." + k, v));
+
+  // ---------- Navegación ----------
+  for (let i = 0; i < PASOS; i++) $("progreso").appendChild(document.createElement("span"));
+  function ir(n) {
+    document.querySelectorAll(".paso").forEach((p) => p.classList.toggle("activo", Number(p.dataset.paso) === n));
+    [...$("progreso").children].forEach((s, i) => s.classList.toggle("hecho", i < n));
+    guardado("paso", n);
+    scrollTo(0, 0);
+    if (n === 4) { escalar(); comprobarEventSub(); }
+    if (n === 6) generarUrl();
+  }
+  document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(Number(b.dataset.ir))));
+
+  // ---------- Copiar ----------
+  async function copiar(texto, boton) {
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch (_e) {
+      const t = document.createElement("textarea");
+      t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    const antes = boton.textContent;
+    boton.textContent = "✔ ¡Copiado!";
+    setTimeout(() => (boton.textContent = antes), 1600);
+  }
+  document.querySelectorAll("[data-copiar]").forEach((b) =>
+    b.addEventListener("click", () => copiar($(b.dataset.copiar).textContent, b)));
+
+  // ---------- Modo local (INSTALAR-WINDOWS.bat / INSTALAR-MAC.command) ----------
+  const paramCarpeta = new URLSearchParams(location.search).get("carpeta");
+  if (paramCarpeta) guardado("carpeta", paramCarpeta);
+  const esLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && guardado("carpeta");
+  if (esLocal) {
+    $("aviso-local").hidden = false;
+    $("carpeta-local").textContent = guardado("carpeta");
+    $("actualizar-web").hidden = true;
+    $("actualizar-local").hidden = false;
+  }
+
+  // ---------- Pasos 1 y 2 ----------
+  $("aviso-archivo").hidden = !esArchivo;
+  if (!guardado("nombreApp")) guardado("nombreApp", "Alertas Tematicas " + Math.floor(1000 + Math.random() * 9000));
+  $("nombre-app").textContent = guardado("nombreApp");
+  $("redireccion").textContent = esArchivo ? "https://gpc286.netlify.app/kit-alertas/configurar.html" : aqui;
+  $("client-id").value = guardado("clientId");
+  const validarId = () => {
+    const id = $("client-id").value.trim();
+    guardado("clientId", id);
+    $("ir-3").disabled = !/^[a-z0-9]{20,40}$/i.test(id);
+  };
+  $("client-id").addEventListener("input", validarId);
+  validarId();
+
+  // ---------- Paso 3: OAuth ----------
+  $("conectar").addEventListener("click", () => {
+    if (esArchivo) {
+      aviso("resultado-conexion", "error", "Abre el instalador desde gpc286.netlify.app (mira el paso 1).");
+      return;
+    }
+    const estado = crypto.getRandomValues(new Uint32Array(2)).join("-");
+    sessionStorage.setItem("kitAlertas.estado", estado);
+    const url = new URL("https://id.twitch.tv/oauth2/authorize");
+    url.search = new URLSearchParams({
+      client_id: guardado("clientId"),
+      redirect_uri: aqui,
+      response_type: "token",
+      scope: ALCANCE,
+      state: estado,
+      force_verify: "true",
+    });
+    location.href = url;
+  });
+
+  function aviso(id, clase, texto) {
+    $(id).className = clase;
+    $(id).textContent = texto;
+  }
+
+  async function verificarToken() {
+    const token = $("token").value.trim().replace(/^oauth:/, "");
+    const clientId = guardado("clientId");
+    $("ir-4").disabled = true;
+    if (!token || !clientId) return false;
+    try {
+      const r = await fetch("https://api.twitch.tv/helix/users", {
+        headers: { "Client-Id": clientId, "Authorization": `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error(r.status === 401 ? "el permiso ha caducado o no es válido" : `Twitch respondió ${r.status}`);
+      const u = (await r.json()).data[0];
+      guardado("canal", u.login);
+      const esLapoblet = u.login.toLowerCase() === "lapoblet";
+      const caja = $("resultado-conexion");
+      caja.className = esLapoblet ? "ok" : "nota";
+      caja.replaceChildren();
+      const fila = document.createElement("div");
+      fila.className = "cuenta";
+      const img = document.createElement("img");
+      img.src = u.profile_image_url; img.alt = "";
+      const txt = document.createElement("div");
+      txt.textContent = esLapoblet
+        ? `✔ Conectado como ${u.display_name}. ¡Perfecto!`
+        : `Conectado como ${u.display_name}. Ojo: la alerta escuchará el canal de ${u.display_name}. Si querías el de Lapoblet, vuelve a pulsar el botón y entra con esa cuenta.`;
+      fila.append(img, txt);
+      caja.appendChild(fila);
+      $("ir-4").disabled = false;
+      return true;
+    } catch (e) {
+      aviso("resultado-conexion", "error", `No se pudo conectar: ${e.message}. Vuelve a pulsar «Conectar con Twitch».`);
+      return false;
+    }
+  }
+  $("token").addEventListener("change", () => { guardado("token", $("token").value.trim()); verificarToken(); generarUrl(); });
+
+  // Vuelta desde Twitch con #access_token=…
+  const retorno = new URLSearchParams(location.hash.slice(1));
+  let pasoInicial = Number(guardado("paso")) || 1;
+  if (retorno.has("access_token") || retorno.has("error")) {
+    history.replaceState(null, "", location.pathname);
+    pasoInicial = 3;
+    if (retorno.get("error")) {
+      aviso("resultado-conexion", "error", `Twitch no dio permiso (${retorno.get("error_description") || retorno.get("error")}). Inténtalo de nuevo.`);
+    } else if (retorno.get("state") !== sessionStorage.getItem("kitAlertas.estado")) {
+      aviso("resultado-conexion", "error", "Algo no cuadra con la respuesta de Twitch. Vuelve a pulsar el botón.");
+    } else {
+      $("token").value = retorno.get("access_token");
+      guardado("token", $("token").value);
+    }
+  } else {
+    $("token").value = guardado("token");
+  }
+  if (pasoInicial > 3 && !$("token").value) pasoInicial = 3;
+
+  // ---------- Paso 4: comprobación real ----------
+  let cliente = null;
+  function comprobarEventSub() {
+    if (cliente) cliente.detener();
+    aviso("resultado-prueba", "nota", "Comprobando la conexión con Twitch…");
+    cliente = KitAlertas.crearClienteTwitch({
+      clientId: guardado("clientId"),
+      token: $("token").value.trim().replace(/^oauth:/, ""),
+      canal: guardado("canal"),
+      onEvento() {},
+      onEstado(texto, error) {
+        if (error) {
+          aviso("resultado-prueba", "error", `✘ ${texto}`);
+        } else if (texto.startsWith("Escuchando")) {
+          aviso("resultado-prueba", "ok", `✔ Todo funciona: la alerta recibe las suscripciones de ${cliente.canal}.`);
+          setTimeout(() => cliente && cliente.detener(), 1500);
+        }
+      },
+    });
+    cliente.iniciar();
+  }
+
+  function escalar() {
+    const v = $("vista");
+    const e = Math.min(v.clientWidth / 1920, v.clientHeight / 1080);
+    $("lienzo").style.transform = `scale(${e})`;
+    $("lienzo").style.left = `${(v.clientWidth - 1920 * e) / 2}px`;
+  }
+  addEventListener("resize", escalar);
+
+  const DEMOS = {
+    1: { tipo: "nuevo", tier: "1000", usuario: "Recien_Llegado" },
+    2: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Plata_Fiel" },
+    3: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "OroPuro" },
+    4: { tipo: "regalo", tier: "1000", cantidad: 5, usuario: "Generoso_Joe" },
+    5: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
+  };
+  document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", async () => {
+    const ev = { ...DEMOS[b.dataset.demo] };
+    if (cliente && guardado("canal")) ev.avatar = await cliente.obtenerAvatar(guardado("canal"));
+    $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
+    $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 6, evento: ev }, "*");
+  }));
+
+  // ---------- Paso 5: URL de OBS ----------
+  ["duracion", "moneda", "regalos", "base", "escala", "posicion", "objetivo", "nombre-moneda", "simbolo", "icono"].forEach((id) => {
+    if (!$(id)) return;
+    if (guardado(id)) $(id).value = guardado(id);
+    $(id).addEventListener("change", () => { guardado(id, $(id).value); generarUrl(); });
+  });
+  // Carpeta base de la alerta: la de tu PC (modo local) o esta misma web.
+  function baseAlerta() {
+    if (esLocal) {
+      const ruta = guardado("carpeta").replace(/\\/g, "/").replace(/\/+$/, "").replace(/^\/+/, "");
+      return `file:///${encodeURI(ruta)}/`;
+    }
+    return esArchivo
+      ? location.href.replace(/configurar\.html.*$/, "")
+      : aqui.replace(/configurar\.html$/, "");
+  }
+
+  function credenciales() {
+    return new URLSearchParams({
+      canal: guardado("canal") || "lapoblet",
+      client_id: guardado("clientId"),
+      token: $("token").value.trim().replace(/^oauth:/, ""),
+    });
+  }
+
+  const POR_DEFECTO = { duracion: "9", regalos: "agrupado", base: "1000", escala: "0.6", posicion: "derecha", objetivo: "300" };
+  function monedaElegida() {
+    const tipo = $("moneda").value;
+    if (tipo === "texto") return $("simbolo").value.trim() || "€";
+    if (tipo === "imagen") return "propia";
+    return tipo;
+  }
+  function iconoElegido() {
+    return $("moneda").value === "imagen" ? $("icono").value : "";
+  }
+  function vistaMoneda() {
+    const tipo = $("moneda").value;
+    $("campo-simbolo").hidden = tipo !== "texto";
+    $("campo-imagen").hidden = tipo !== "imagen";
+    document.querySelectorAll('[name="tipo-moneda"]').forEach((r) => {
+      r.checked = r.value === tipo;
+      r.closest(".opcion").classList.toggle("elegida", r.checked);
+    });
+    if ($("icono").value) {
+      $("icono-subido").replaceChildren();
+      const im = document.createElement("img");
+      im.src = $("icono").value;
+      $("icono-subido").appendChild(im);
+    }
+    const porDefecto = tipo === "imagen" || tipo === "texto" ? "" : KitAlertas.resolverMoneda(tipo).nombre;
+    $("nombre-moneda").placeholder = porDefecto || "(sin nombre)";
+    const m = KitAlertas.resolverMoneda(monedaElegida(), iconoElegido(), $("nombre-moneda").value.trim() || (porDefecto ? "" : "-"));
+    const caja = $("vista-moneda");
+    caja.replaceChildren();
+    const r = document.createElement("div");
+    r.className = "etiqueta";
+    r.textContent = "RECOMPENSA";
+    caja.append(r, KitAlertas.crearCifra(m, "12.000").el);
+  }
+  document.querySelectorAll(".icono-opcion[data-icono]").forEach((s) => {
+    const im = document.createElement("img");
+    im.src = KitAlertas.ICONOS_MONEDA[s.dataset.icono];
+    s.appendChild(im);
+  });
+  document.querySelectorAll('[name="tipo-moneda"]').forEach((r) => r.addEventListener("change", () => {
+    $("moneda").value = r.value;
+    guardado("moneda", r.value);
+    vistaMoneda();
+  }));
+  ["simbolo", "nombre-moneda"].forEach((id) => $(id).addEventListener("input", () => { guardado(id, $(id).value); vistaMoneda(); }));
+
+  // Reduce la imagen subida a 96 px y la guarda como data URL.
+  $("archivo-icono").addEventListener("change", (e) => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const img = new Image();
+    img.onload = () => {
+      const lado = 96;
+      const lienzo = document.createElement("canvas");
+      lienzo.width = lienzo.height = lado;
+      const ctx = lienzo.getContext("2d");
+      const k = Math.min(lado / img.width, lado / img.height);
+      const w = img.width * k, h = img.height * k;
+      ctx.drawImage(img, (lado - w) / 2, (lado - h) / 2, w, h);
+      let datos = lienzo.toDataURL("image/png");
+      if (datos.length > 30000) datos = lienzo.toDataURL("image/webp", 0.85);
+      $("icono").value = datos;
+      guardado("icono", datos);
+      URL.revokeObjectURL(img.src);
+      vistaMoneda();
+    };
+    img.onerror = () => alert("No se pudo leer esa imagen. Prueba con un PNG o JPG.");
+    img.src = URL.createObjectURL(archivo);
+  });
+  if (guardado("moneda") === "texto" || guardado("moneda") === "imagen" || ["propia", "puntos", "bits"].includes(guardado("moneda"))) {
+    $("moneda").value = guardado("moneda");
+  }
+  vistaMoneda();
+
+  function generarUrl() {
+    const p = credenciales();
+    for (const [id, defecto] of Object.entries(POR_DEFECTO)) {
+      if ($(id).value !== defecto) p.set(id, $(id).value);
+    }
+    if (monedaElegida() !== "propia") p.set("moneda", monedaElegida());
+    const nombre = $("nombre-moneda").value.trim();
+    if (nombre) p.set("nombre_moneda", nombre);
+    else if ($("moneda").value === "imagen" || $("moneda").value === "texto") p.set("nombre_moneda", "-");
+    if (iconoElegido()) p.set("icono", iconoElegido());
+    $("url-obs").value = `${baseAlerta()}index.html#${p}`;
+  }
+  $("copiar-url").addEventListener("click", () => { generarUrl(); copiar($("url-obs").value, $("copiar-url")); });
+  $("copiar-creditos").addEventListener("click", () =>
+    copiar(`${baseAlerta()}creditos.html#${credenciales()}`, $("copiar-creditos")));
+  $("copiar-album").addEventListener("click", () => copiar(`${baseAlerta()}album.html`, $("copiar-album")));
+  $("copiar-ajustes").addEventListener("click", () => copiar(`${baseAlerta()}ajustes.html`, $("copiar-ajustes")));
+  $("copiar-objetivo").addEventListener("click", () => copiar(`${baseAlerta()}objetivo.html#${credenciales()}`, $("copiar-objetivo")));
+  $("copiar-castigos").addEventListener("click", () => copiar(`${baseAlerta()}castigos.html`, $("copiar-castigos")));
+  $("copiar-ranking").addEventListener("click", () => copiar(`${baseAlerta()}ranking.html`, $("copiar-ranking")));
+
+  ir(pasoInicial);
+  if ($("token").value) verificarToken();
+</script>
+<footer style="margin:24px 0 12px;text-align:center;font:12px system-ui,sans-serif;opacity:.6">© 2026 Cb21.IA</footer>
+</body>
+</html>
