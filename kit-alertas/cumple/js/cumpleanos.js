@@ -211,7 +211,32 @@
     return `${e.dia} de ${MESES_TEXTO[e.mes - 1]}${e.anio ? ` de ${e.anio}` : ""}`;
   }
 
+  /**
+   * Autoinscripción desde el chat. «!cumple 15/03» apunta (solo día y mes:
+   * aunque se escriba el año, no se guarda); «!cumple borrar» quita.
+   * Devuelve {accion:"apuntar", dia, mes} | {accion:"borrar"} | null.
+   */
+  function comandoCumple(texto, comando) {
+    const c = String(comando || "!cumple").toLowerCase();
+    const t = String(texto || "").trim();
+    if (t.toLowerCase().split(/\s+/)[0] !== c) return null;
+    const resto = t.slice(c.length).trim();
+    if (/^(borrar|quitar|olvidar|no|fuera)$/i.test(resto)) return { accion: "borrar" };
+    const f = parsearFecha(resto);
+    return f ? { accion: "apuntar", dia: f.dia, mes: f.mes } : null;
+  }
+  /** Aplica un comando a la lista: devuelve la lista nueva (o null si no cambia). */
+  function aplicarComando(lista, usuario, cmd) {
+    const u = limpiarUsuario(usuario);
+    if (!u || !cmd) return null;
+    const sin = (lista || []).filter((e) => e.usuario !== u);
+    if (cmd.accion === "borrar") return sin.length === (lista || []).length ? null : sin;
+    return [...sin, { usuario: u, dia: cmd.dia, mes: cmd.mes, anio: null, origen: "chat" }];
+  }
+
   global.Cumple = Object.assign(global.Cumple || {}, {
+    comandoCumple,
+    aplicarComando,
     parsearFecha,
     limpiarUsuario,
     detectarColumnas,

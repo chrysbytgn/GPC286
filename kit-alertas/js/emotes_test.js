@@ -3,10 +3,10 @@ import "./emotes.js";
 const { trocear, desdeHelix } = globalThis.KitAlertas.emotes;
 
 Deno.test("trocear: emotes por nombre y por posición de Twitch", () => {
-  const tabla = new Map([["pobletHype", "propio.gif"]]);
-  const r = trocear("hola pobletHype adiós Kappa", [{ begin: 22, end: 26, id: "25" }], tabla);
+  const tabla = new Map([["miCanalHype", "propio.gif"]]);
+  const r = trocear("hola miCanalHype adiós Kappa", [{ begin: 23, end: 27, id: "25" }], tabla);
   const emotes = r.filter((t) => t.emote).map((t) => t.nombre);
-  if (JSON.stringify(emotes) !== JSON.stringify(["pobletHype", "Kappa"])) throw new Error(JSON.stringify(r));
+  if (JSON.stringify(emotes) !== JSON.stringify(["miCanalHype", "Kappa"])) throw new Error(JSON.stringify(r));
   if (!r.find((t) => t.nombre === "Kappa").emote.includes("/emoticons/v2/25/")) throw new Error("url de Twitch");
   if (r[0].texto !== "hola ") throw new Error("texto inicial");
 });

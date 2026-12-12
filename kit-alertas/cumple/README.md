@@ -1,18 +1,19 @@
-# Alerta de cumpleaños · Lapoblet
+# Alerta de cumpleaños · Alertas Temáticas
 
-Cuando alguien que **cumple años hoy** escribe en el chat de Twitch, aparece en OBS un cartel del Oeste con su foto de perfil, banderines, confeti, tarta con velas y la cinta «¡FELIZ CUMPLEAÑOS!».
+Cuando alguien que **cumple años hoy** escribe en el chat de Twitch, aparece en OBS una felicitación **con el estilo del tema elegido** (Oeste, espacio, piratas…), su foto de perfil, banderines, confeti, tarta con velas y una cinta de «¡FELIZ CUMPLEAÑOS!».
 
-![Cartel de cumpleaños](ejemplos/cartel.png)
+Forma parte de Alertas Temáticas: se instala con todo lo demás y se ajusta en la pestaña **🎂 Cumpleaños** del panel.
 
 - **Una sola felicitación por persona y día**, aunque escriba muchas veces o reinicies OBS.
 - **Cuándo sale:** con su primer mensaje del día (recomendado) o solo cuando saluda («hola», «buenas», «holiii»…). Opcional: también al entrar en el chat.
-- **Edad:** si el Excel tiene el año de nacimiento, el cartel dice «Acusado de cumplir 31 años». Si no, una frase sin edad.
+- **Edad:** si el Excel tiene el año de nacimiento, el cartel la dice (por ejemplo «Acusado de cumplir 31 años» en el Oeste). Si no, una frase sin edad.
+- **Cada persona se puede apuntar sola** escribiendo en el chat `!cumple 15/03` (y quitarse con `!cumple borrar`). Solo se guarda el día y el mes, nunca el año. Se puede apagar en el panel.
 - **Los nacidos el 29 de febrero** se felicitan el 28 en los años no bisiestos.
 - **No necesita contraseñas ni permisos de Twitch:** lee el chat como un espectador invitado.
 
 ## Instalación (10 minutos, solo la primera vez)
 
-1. Descarga la carpeta `alerta-cumple` y descomprímela donde quieras (por ejemplo, en Documentos). No la muevas después.
+1. Viene dentro de la carpeta de Alertas Temáticas (subcarpeta `cumple`). Si usaste el instalador, ya está en tu PC.
 2. Haz **doble clic en `panel.html`**. Se abre en tu navegador con dos direcciones y un botón **Copiar** en cada una.
 3. **La alerta:** en OBS, en la escena donde quieras verla: **+** → **Navegador** → nombre «Cumpleaños» → Aceptar. Desmarca «Archivo local», pega la **primera** dirección en **URL**, pon **Ancho 1920** y **Alto 1080**, y Aceptar.
 4. **El panel:** en OBS, menú **Docks** (en versiones antiguas, **Ver → Paneles**) → **Paneles de navegador personalizados…**. Nombre «Cumpleaños», pega la **segunda** dirección en URL y pulsa **Aplicar**. El panel aparece dentro de OBS.
@@ -26,9 +27,9 @@ Solo hacen falta **dos columnas**: el usuario de Twitch y la fecha. El orden, lo
 
 | Usuario de Twitch | Fecha de cumpleaños |
 | --- | --- |
-| lapoblet | 12/12/1995 |
-| vaquero_veloz | 15/03 |
-| don_pistolas | 7 de julio |
+| mi_canal | 12/12/1995 |
+| ana_gamer | 15/03 |
+| pepe_streams | 7 de julio |
 
 - Fechas válidas: `15/03`, `15/03/1995`, `15-3-95`, `1995-03-15`, `15 de marzo`, `15 mar 1995` o una fecha normal de Excel.
 - El usuario puede llevar `@`, mayúsculas o ser el enlace `twitch.tv/usuario`.
@@ -44,8 +45,8 @@ Solo hacen falta **dos columnas**: el usuario de Twitch y la fecha. El orden, lo
 | Apartado | Qué ajusta |
 | --- | --- |
 | 1 · Lista | Cargar el Excel, ver quién cumple hoy, probar con una persona, añadir o quitar. |
-| 2 · Cuándo sale | Canal, primer mensaje o solo saludos, palabras de saludo, al entrar. |
-| 3 · Textos | Título, subtítulo, cinta, frase con y sin edad, recompensa y pie. Admiten `{usuario}`, `{edad}` y `{canal}`. |
+| 2 · Cuándo sale | Canal, primer mensaje o solo saludos, palabras de saludo, al entrar, autoinscripción con `!cumple`. |
+| 3 · Textos | Título, subtítulo, cinta, frase con y sin edad, recompensa y pie. Vacíos = los del tema. Admiten `{usuario}`, `{edad}` y `{canal}`. |
 | 4 · Aspecto | Tamaño, posición, segundos en pantalla y sonido. |
 | 5 · Felicitados hoy | Quién ha salido hoy y botón para permitir que salga otra vez. |
 | Opcional | Pegar la dirección de la alerta «Alertas Temáticas» para usar la foto oficial de Twitch. |
@@ -57,7 +58,7 @@ La vista previa de la derecha cambia al momento con cada ajuste.
 - **«No encuentro la alerta en OBS»:** la fuente «Cumpleaños» tiene que estar en la escena actual y el panel abierto dentro de OBS (paso 4).
 - **No sale la foto:** se busca sola en servicios públicos; si alguno falla, sale una silueta. Para usar la foto oficial, pega la dirección de la alerta «Alertas Temáticas» en el apartado opcional.
 - **Ver el estado de la conexión:** añade `?depurar=1` al final de la dirección de la alerta.
-- **Letras distintas:** la alerta usa Google Fonts (Rye y Special Elite), así que OBS necesita internet.
+- **Letras distintas:** las letras de cada tema vienen de Google Fonts, así que OBS necesita internet.
 
 ## Archivos
 

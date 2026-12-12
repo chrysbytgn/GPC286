@@ -103,7 +103,7 @@
         <details>
           <summary>¿No puedes elegir el archivo? Cópialo y pégalo</summary>
           <p class="ayuda">En Excel, selecciona las dos columnas, pulsa <b>Ctrl+C</b>, haz clic aquí abajo y pulsa <b>Ctrl+V</b>.</p>
-          <textarea id="pegado" placeholder="tu_usuario	12/12/1995&#10;otra_persona	15/03"></textarea>
+          <textarea id="pegado" placeholder="mi_canal	12/12/1995&#10;otra_persona	15/03"></textarea>
           <button id="usar-pegado">Usar lo pegado</button>
         </details>
         <p class="ayuda">¿No tienes lista todavía? Descarga la plantilla, rellénala y cárgala:
@@ -135,6 +135,9 @@
           <textarea id="saludos" data-ajuste="saludos" style="min-height:60px"></textarea>
         </div>
         <label class="linea"><input type="checkbox" id="entrada" data-ajuste="entrada"> <span>También <b>al entrar</b> en el chat, aunque no escriba. <span class="ayuda">Twitch avisa de las entradas con varios minutos de retraso y no en canales muy grandes: úsalo como extra.</span></span></label>
+        <label class="linea"><input type="checkbox" id="autoinscripcion" data-ajuste="autoinscripcion"> <span><b>Que cada persona se apunte sola</b> desde el chat. <span class="ayuda">Escribe <code>!cumple 15/03</code> para apuntarse y <code>!cumple borrar</code> para quitarse. Solo se guarda <b>el día y el mes</b> (nunca el año), y cada cual solo puede apuntarse o quitarse a sí mismo. Las personas apuntadas así salen en la lista con 💬.</span></span></label>
+        <label for="comandoCumple">Comando del chat</label>
+        <input type="text" id="comandoCumple" data-ajuste="comandoCumple">
         <p class="aviso">🔒 Cada persona recibe <b>una sola felicitación al día</b>, aunque escriba muchas veces o reinicies OBS.</p>
       </section>
 

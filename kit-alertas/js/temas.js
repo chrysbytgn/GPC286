@@ -68,14 +68,21 @@
   }
   function idActivo() {
     if (fijado) return fijado;
+    let id = "";
+    try { id = localStorage.getItem(CLAVE_TEMA) || ""; } catch (_e) { /* nada */ }
+    if (id && (DE_SERIE[id] || propios().some((t) => t.id === id))) return id;
+    // Sin tema guardado: el que se eligió en el instalador (va en la
+    // dirección de OBS). Se guarda para que el panel de ajustes lo vea;
+    // a partir de ahí manda lo que se elija en el panel.
     try {
       const h = new URLSearchParams(location.hash.replace(/^#/, "")).get("tema") ||
         new URLSearchParams(location.search).get("tema");
-      if (h && (DE_SERIE[h] || propios().some((t) => t.id === h))) return h;
+      if (h && DE_SERIE[h]) {
+        try { localStorage.setItem(CLAVE_TEMA, h); } catch (_e) { /* nada */ }
+        return h;
+      }
     } catch (_e) { /* sin location */ }
-    let id = POR_DEFECTO;
-    try { id = localStorage.getItem(CLAVE_TEMA) || POR_DEFECTO; } catch (_e) { /* nada */ }
-    return DE_SERIE[id] || propios().some((t) => t.id === id) ? id : POR_DEFECTO;
+    return POR_DEFECTO;
   }
   function activo() {
     return obtener(idActivo());

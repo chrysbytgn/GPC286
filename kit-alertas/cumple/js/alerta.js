@@ -316,6 +316,15 @@
       canal: ajustes.canal,
       onEstado: mostrarEstado,
       onMensaje: (m) => {
+        if (ajustes.autoinscripcion !== false) {
+          const cmd = C.comandoCumple(m.texto, ajustes.comandoCumple);
+          if (cmd) {
+            const datos = almacen.lista();
+            const nueva = C.aplicarComando(datos.lista, m.usuario, cmd);
+            if (nueva) { almacen.guardarLista(nueva, datos.archivo); recalcular(); }
+            return;
+          }
+        }
         if (ajustes.modo === "saludo" && !C.esSaludo(m.texto, String(ajustes.saludos).split(","))) return;
         felicitar(m.usuario, m.nombre);
       },

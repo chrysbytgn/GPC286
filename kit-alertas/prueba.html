@@ -85,7 +85,7 @@
       <label for="usuario">Nombre del usuario</label>
       <input id="usuario" value="Forastero_Cowboy">
       <label for="login">Login de Twitch (para el avatar real)</label>
-      <input id="login" placeholder="lapoblet">
+      <input id="login" placeholder="tu_usuario">
       <label for="avatar">URL de avatar (opcional)</label>
       <input id="avatar" placeholder="https://…">
       <label for="mensaje">Mensaje de renovación (opcional)</label>
@@ -97,7 +97,7 @@
     <fieldset>
       <legend>Ajustes</legend>
       <label for="canal">Nombre del canal</label>
-      <input id="canal" value="Lapoblet">
+      <input id="canal" value="MiCanal">
       <div class="rejilla">
         <div>
           <label for="base">Recompensa base</label>
@@ -106,7 +106,7 @@
         <div>
           <label for="moneda">Moneda</label>
           <select id="moneda">
-            <option value="propia">Poblets (propia)</option>
+            <option value="propia">La del tema</option>
             <option value="puntos">Puntos del canal</option>
             <option value="bits">Bits</option>
             <option value="€">€</option>
@@ -219,7 +219,7 @@
       }
       lienzo.contentWindow.postMessage({
         origen: "se-busca-prueba",
-        canal: $("canal").value || "Lapoblet",
+        canal: $("canal").value || "MiCanal",
         base: $("base").value,
         moneda: $("moneda").value,
         nombreMoneda: $("nombre-moneda").value.trim(),

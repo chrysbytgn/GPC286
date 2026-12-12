@@ -1,5 +1,5 @@
 // Emotes en los carteles: los del canal de Twitch (los guarda la alerta al
-// conectarse), los globales de Twitch y los que sube Lapoblet (imágenes o GIF).
+// conectarse), los globales de Twitch y los que sube la persona del canal (imágenes o GIF).
 // Sirven para pintar los emotes de los mensajes de resubs y bits, y como
 // adorno de cada tipo de cartel (Ajustes → Diseño).
 (function (global) {
@@ -19,7 +19,7 @@
     try { localStorage.setItem(CLAVE_CANAL, JSON.stringify(lista || [])); } catch (_e) { /* sin sitio */ }
   }
 
-  /** Emotes subidos por Lapoblet: [{ nombre, url (data:) }]. */
+  /** Emotes subidos desde el panel: [{ nombre, url (data:) }]. */
   function leerPropios() { return leer(CLAVE_PROPIOS); }
   function guardarPropios(lista) {
     localStorage.setItem(CLAVE_PROPIOS, JSON.stringify(lista || []));

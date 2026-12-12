@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Instalar la alerta «Alertas Temáticas» · Lapoblet</title>
+  <title>Instalar Alertas Temáticas</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
   <style>
@@ -104,23 +104,36 @@
     .vista-cifra .moneda img { height: 40px; width: auto; display: block; }
     .vista-cifra .nombre-moneda { flex-basis: 100%; font: 15px ui-monospace, monospace; letter-spacing: 4px; text-transform: uppercase; }
     kbd { padding: 1px 6px; border: 1px solid #243282; border-bottom-width: 3px; border-radius: 5px; background: #f1f2fe; font: 14px ui-monospace, monospace; }
+    .galeria-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+    .tarjeta-tema { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px; border: 2px solid rgba(19, 26, 55, 0.2); border-radius: 12px; background: #fff; color: #131a37; text-align: left; cursor: pointer; font: inherit; }
+    .tarjeta-tema:hover { border-color: #747adf; }
+    .tarjeta-tema.elegido { border-color: #1d2a81; background: #dfe1ff; box-shadow: 0 0 0 3px rgba(116, 122, 223, 0.45); }
+    .tarjeta-tema .emoji { font-size: 28px; line-height: 1; }
+    .tarjeta-tema b { font-size: 15px; }
+    .tarjeta-tema small { font-size: 12px; line-height: 1.35; opacity: 0.8; }
+    .tarjeta-tema .muestras { display: flex; gap: 3px; }
+    .tarjeta-tema .muestras i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); }
   </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>SE BUSCA</h1>
-    <p>Instalador de la alerta de suscripciones de Lapoblet · 5 minutos</p>
+    <h1>Alertas Temáticas</h1>
+    <p>Instalador de las alertas de tu canal de Twitch · 5 minutos</p>
   </header>
   <div class="progreso" id="progreso"></div>
 
   <!-- PASO 1 -->
   <section class="paso" data-paso="1">
     <div class="numero">Paso 1 de 6</div>
-    <h2>Antes de empezar</h2>
+    <h2>Elige tu tema</h2>
+    <p>El tema decide cómo son <b>todas</b> tus alertas: textos, rangos, colores, letras, sonidos, la moneda y el vehículo del <code>!lurk</code>. Pulsa uno para verlo. <b>Tranquilidad:</b> luego puedes cambiarlo, copiarlo o crear el tuyo desde el panel de Ajustes.</p>
+    <div class="galeria-temas" id="galeria-temas"></div>
+    <div class="vista vista-tema" id="vista-tema"><iframe id="lienzo-tema" src="index.html?demo=1" title="Vista previa del tema"></iframe></div>
+    <h3>Antes de empezar</h3>
     <p>Este asistente te guía paso a paso; no hace falta saber nada técnico. Solo necesitas:</p>
     <ol class="lista">
-      <li>Iniciar sesión en Twitch con la <b>cuenta de Lapoblet</b> en este navegador.</li>
+      <li>Iniciar sesión en Twitch con <b>la cuenta de tu canal</b> en este navegador.</li>
       <li>Tener activada la <b>verificación en dos pasos</b> en esa cuenta, porque Twitch la exige para el paso 2. Si no la tienes, actívala en <a href="https://www.twitch.tv/settings/security" target="_blank" rel="noopener">Ajustes → Seguridad y privacidad</a>.</li>
       <li>Tener <b>OBS</b> a mano para el último paso.</li>
     </ol>
@@ -164,7 +177,7 @@
   <section class="paso" data-paso="3">
     <div class="numero">Paso 3 de 6</div>
     <h2>Conectar con Twitch</h2>
-    <p>Pulsa el botón, entra con la <b>cuenta de Lapoblet</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i>: suscripciones, follows, bits, el chat (para Prime, castigos y duelos), los canjes de puntos (fianza), quién es VIP y las predicciones (apuestas). No puede escribir ni cambiar nada.</p>
+    <p>Pulsa el botón, entra con <b>la cuenta de tu canal</b> y pulsa <b>Autorizar</b>. Los permisos solo sirven para <i>ver</i>: suscripciones, follows, bits, el chat (para Prime, castigos y duelos), los canjes de puntos (fianza), quién es VIP y las predicciones (apuestas). No puede escribir ni cambiar nada.</p>
     <p style="text-align:center;margin:26px 0"><button class="twitch" id="conectar">Conectar con Twitch</button></p>
     <div id="resultado-conexion"></div>
     <div class="navegacion">
@@ -200,10 +213,10 @@
     <h2>Tu moneda</h2>
     <p>¿Con qué se paga la recompensa de los carteles? Elige una opción o sube tu propia imagen.</p>
     <div class="monedas" id="opciones-moneda">
-      <label class="opcion"><input type="radio" name="tipo-moneda" value="propia"><span class="icono-opcion" data-icono="propia"></span><b>Poblets</b><small>Moneda propia de Lapoblet</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="propia"><span class="icono-opcion" data-icono="propia"></span><b>La del tema</b><small>Cambia con el tema (doblones, créditos…)</small></label>
       <label class="opcion"><input type="radio" name="tipo-moneda" value="puntos"><span class="icono-opcion" data-icono="puntos"></span><b>Puntos del canal</b><small>Icono genérico</small></label>
       <label class="opcion"><input type="radio" name="tipo-moneda" value="bits"><span class="icono-opcion" data-icono="bits"></span><b>Bits</b><small>Gema morada</small></label>
-      <label class="opcion"><input type="radio" name="tipo-moneda" value="texto"><span class="icono-opcion texto">€</span><b>Un símbolo</b><small>€, 🪙, ★, 🤠…</small></label>
+      <label class="opcion"><input type="radio" name="tipo-moneda" value="texto"><span class="icono-opcion texto">€</span><b>Un símbolo</b><small>€, 🪙, ★, 💎…</small></label>
       <label class="opcion"><input type="radio" name="tipo-moneda" value="imagen"><span class="icono-opcion" id="icono-subido">📤</span><b>Mi propia imagen</b><small>PNG o JPG, cuadrada</small></label>
     </div>
     <div id="campo-simbolo" hidden>
@@ -216,7 +229,7 @@
       <p class="nota">La imagen se reduce y se guarda dentro de la dirección de OBS: no se sube a ningún sitio. Si la cambias, vuelve a copiar la dirección.</p>
     </div>
     <label for="nombre-moneda">Nombre que aparece bajo la cifra</label>
-    <input id="nombre-moneda" placeholder="poblets">
+    <input id="nombre-moneda" placeholder="(el del tema)">
     <input type="hidden" id="moneda" value="propia">
     <input type="hidden" id="icono" value="">
     <div class="vista-cifra" id="vista-moneda"></div>
@@ -230,7 +243,7 @@
   <section class="paso" data-paso="6">
     <div class="numero">Paso 6 de 6</div>
     <h2>Ponerla en OBS</h2>
-    <h3>🤠 La alerta</h3>
+    <h3>🎨 La alerta</h3>
     <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-url">📋 Copiar la dirección de la alerta</button></p>
     <ol class="lista">
       <li>En OBS, en el cuadro <b>Fuentes</b> (abajo), pulsa el <b>+</b>.</li>
@@ -545,18 +558,15 @@
       if (!r.ok) throw new Error(r.status === 401 ? "el permiso ha caducado o no es válido" : `Twitch respondió ${r.status}`);
       const u = (await r.json()).data[0];
       guardado("canal", u.login);
-      const esLapoblet = u.login.toLowerCase() === "lapoblet";
       const caja = $("resultado-conexion");
-      caja.className = esLapoblet ? "ok" : "nota";
+      caja.className = "ok";
       caja.replaceChildren();
       const fila = document.createElement("div");
       fila.className = "cuenta";
       const img = document.createElement("img");
       img.src = u.profile_image_url; img.alt = "";
       const txt = document.createElement("div");
-      txt.textContent = esLapoblet
-        ? `✔ Conectado como ${u.display_name}. ¡Perfecto!`
-        : `Conectado como ${u.display_name}. Ojo: la alerta escuchará el canal de ${u.display_name}. Si querías el de Lapoblet, vuelve a pulsar el botón y entra con esa cuenta.`;
+      txt.textContent = `✔ Conectado como ${u.display_name}. Las alertas escucharán el canal de ${u.display_name}. Si no es tu canal, vuelve a pulsar el botón y entra con la cuenta correcta.`;
       fila.append(img, txt);
       caja.appendChild(fila);
       $("ir-4").disabled = false;
@@ -586,6 +596,44 @@
     $("token").value = guardado("token");
   }
   if (pasoInicial > 3 && !$("token").value) pasoInicial = 3;
+
+  // ---------- Paso 1: tema ----------
+  const TM = KitAlertas.temas;
+  const textosTema = () => ({ ...KitAlertas.textosDelTema(TM.idActivo()), tema: TM.idActivo() });
+  function pintarTemas() {
+    const caja = $("galeria-temas");
+    caja.replaceChildren();
+    Object.values(TM.DE_SERIE).forEach((t) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tarjeta-tema" + (t.id === TM.idActivo() ? " elegido" : "");
+      b.innerHTML = `<span class="emoji">${t.emoji}</span><b></b><small></small><span class="muestras">${(t.colores || []).map((c) => `<i style="background:${c}"></i>`).join("")}</span>`;
+      b.querySelector("b").textContent = t.nombre;
+      b.querySelector("small").textContent = t.descripcion || "";
+      b.addEventListener("click", () => { TM.elegir(t.id); pintarTemas(); verTema(); vistaMoneda(); generarUrl(); });
+      caja.appendChild(b);
+    });
+  }
+  const EJEMPLO_TEMA = [
+    { tipo: "renovacion", tier: "1000", meses: 3, usuario: "Ana_Gamer" },
+    { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Plata_Fiel" },
+    { tipo: "renovacion", tier: "3000", meses: 36, usuario: "OroPuro" },
+  ];
+  let ejemploTema = 0;
+  function verTema() {
+    const v = $("vista-tema"), l = $("lienzo-tema");
+    const e = Math.min(v.clientWidth / 1920, v.clientHeight / 1080) || 0.3;
+    l.style.transform = `scale(${e})`;
+    l.style.left = `${(v.clientWidth - 1920 * e) / 2}px`;
+    const w = l.contentWindow;
+    if (!w) return;
+    w.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
+    w.postMessage({ origen: "se-busca-prueba", canal: "MiCanal", duracion: 60, escala: 1.5, posicion: "centro", textos: textosTema(), evento: EJEMPLO_TEMA[ejemploTema] }, "*");
+  }
+  $("lienzo-tema").addEventListener("load", () => { verTema(); });
+  setInterval(() => { if ($("vista-tema").offsetParent) { ejemploTema = (ejemploTema + 1) % EJEMPLO_TEMA.length; verTema(); } }, 5000);
+  addEventListener("resize", verTema);
+  pintarTemas();
 
   // ---------- Paso 4: comprobación real ----------
   let cliente = null;
@@ -628,7 +676,7 @@
     const ev = { ...DEMOS[b.dataset.demo] };
     if (cliente && guardado("canal")) ev.avatar = await cliente.obtenerAvatar(guardado("canal"));
     $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
-    $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 6, evento: ev }, "*");
+    $("lienzo").contentWindow.postMessage({ origen: "se-busca-prueba", canal: guardado("canal") || "tu canal", duracion: 6, textos: textosTema(), evento: ev }, "*");
   }));
 
   // ---------- Paso 5: URL de OBS ----------
@@ -650,7 +698,7 @@
 
   function credenciales() {
     return new URLSearchParams({
-      canal: guardado("canal") || "lapoblet",
+      canal: guardado("canal"),
       client_id: guardado("clientId"),
       token: $("token").value.trim().replace(/^oauth:/, ""),
     });
@@ -740,6 +788,7 @@
     if (nombre) p.set("nombre_moneda", nombre);
     else if ($("moneda").value === "imagen" || $("moneda").value === "texto") p.set("nombre_moneda", "-");
     if (iconoElegido()) p.set("icono", iconoElegido());
+    p.set("tema", TM.idActivo());
     $("url-obs").value = `${baseAlerta()}index.html#${p}`;
   }
   $("copiar-url").addEventListener("click", () => { generarUrl(); copiar($("url-obs").value, $("copiar-url")); });

@@ -63,7 +63,9 @@
       caja.innerHTML = `<div class="aviso mal">❌ No he encontrado ningún cumpleaños en <b>${escapar(nombreArchivo)}</b>. Comprueba que tiene una columna con el usuario de Twitch y otra con la fecha, o usa la plantilla.</div>`;
       return;
     }
-    almacen.guardarLista(lista, nombreArchivo);
+    // Quien se apuntó desde el chat (!cumple) se conserva si no está en el Excel.
+    const delChat = (almacen.lista().lista || []).filter((e) => e.origen === "chat" && !lista.some((x) => x.usuario === e.usuario));
+    almacen.guardarLista([...lista, ...delChat], nombreArchivo);
     let html = `<div class="aviso ok">✅ <b>${lista.length}</b> cumpleaños cargados de <b>${escapar(nombreArchivo)}</b>. Ya está: la alerta los usa al momento.</div>`;
     if (errores.length) {
       html += `<details class="aviso"><summary>⚠ ${errores.length} ${errores.length === 1 ? "fila no se ha podido leer" : "filas no se han podido leer"} (pulsa para verlas)</summary><ul>` +
@@ -123,7 +125,7 @@
     $("filas").innerHTML = ordenada
       .filter((e) => !filtro || e.usuario.includes(filtro))
       .slice(0, 500)
-      .map((e) => `<tr><td>${escapar(e.usuario)}</td><td>${escapar(C.fechaBonita(e))}</td><td style="text-align:right"><button class="mini claro" data-borrar="${escapar(e.usuario)}" title="Quitar">✕</button></td></tr>`)
+      .map((e) => `<tr><td>${escapar(e.usuario)}${e.origen === "chat" ? " 💬" : ""}</td><td>${escapar(C.fechaBonita(e))}</td><td style="text-align:right"><button class="mini claro" data-borrar="${escapar(e.usuario)}" title="Quitar">✕</button></td></tr>`)
       .join("") || `<tr><td colspan="3" class="ayuda">Todavía no hay ninguna lista cargada.</td></tr>`;
 
     if (!lista.length && !$("resultado").innerHTML) {

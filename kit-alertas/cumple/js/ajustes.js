@@ -14,6 +14,8 @@
     activo: true, // se puede apagar desde el panel
     canal: "",
     modo: "mensaje", // mensaje | saludo
+    autoinscripcion: true, // !cumple 15/03 y !cumple borrar desde el chat
+    comandoCumple: "!cumple",
     entrada: false, // también al entrar en el chat (Twitch lo avisa con retraso)
     saludos: "hola, holi, buenas, buenos, hey, ey, hi, hello, saludos, wenas, holiwi, ola, bon dia, bona tarda, bones, que tal",
     // Textos vacíos = los del tema elegido (Ajustes → Tema).

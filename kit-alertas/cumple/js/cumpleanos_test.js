@@ -19,11 +19,11 @@ t("fechas en muchos formatos", () => {
 });
 
 t("columnas con o sin cabecera y en cualquier orden", () => {
-  const r = C.filasALista([["Fecha nacimiento", "Nombre", "Usuario Twitch"], ["12/12/1995", "Pobi", "@LaPoblet"], ["15/03", "X", "ana_gamer"]]);
-  igual(r.lista.map((e) => e.usuario), ["tu_usuario", "ana_gamer"]);
-  const s = C.filasALista([["tu_usuario", "12/12"], ["otro_user", "1/1"]]);
+  const r = C.filasALista([["Fecha nacimiento", "Nombre", "Usuario Twitch"], ["12/12/1995", "Pepe", "@Pepe_Streams"], ["15/03", "X", "ana_gamer"]]);
+  igual(r.lista.map((e) => e.usuario), ["pepe_streams", "ana_gamer"]);
+  const s = C.filasALista([["pepe_streams", "12/12"], ["otro_user", "1/1"]]);
   igual(s.lista.length, 2);
-  igual(s.lista[0], { usuario: "tu_usuario", dia: 12, mes: 12, anio: null });
+  igual(s.lista[0], { usuario: "pepe_streams", dia: 12, mes: 12, anio: null });
   const e = C.filasALista([["usuario", "fecha"], ["bien", "1/1"], ["mal", "ayer"], ["", "2/2"]]);
   igual(e.lista.length, 1);
   igual(e.errores.length, 2);
@@ -55,4 +55,16 @@ t("saludos", () => {
 
 t("textos con huecos", () => {
   igual(C.rellenar("Cumple {edad} en {canal}", { edad: 30, canal: "MiCanal" }), "Cumple 30 en MiCanal");
+});
+
+t("!cumple: se apunta con día y mes (sin año) y se borra", () => {
+  igual(C.comandoCumple("!cumple 15/03/1990"), { accion: "apuntar", dia: 15, mes: 3 });
+  igual(C.comandoCumple("!CUMPLE 7 de julio"), { accion: "apuntar", dia: 7, mes: 7 });
+  igual(C.comandoCumple("!cumple borrar"), { accion: "borrar" });
+  igual(C.comandoCumple("!cumple mañana"), null);
+  igual(C.comandoCumple("hola !cumple 1/1"), null);
+  const l = C.aplicarComando([{ usuario: "ana", dia: 1, mes: 1, anio: 1990 }], "@Ana", { accion: "apuntar", dia: 2, mes: 2 });
+  igual(l, [{ usuario: "ana", dia: 2, mes: 2, anio: null, origen: "chat" }]);
+  igual(C.aplicarComando(l, "ana", { accion: "borrar" }), []);
+  igual(C.aplicarComando([], "ana", { accion: "borrar" }), null);
 });

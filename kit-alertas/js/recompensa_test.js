@@ -40,12 +40,12 @@ Deno.test("formatea con punto de miles", () => {
 Deno.test("cartel de renovación", () => {
   const c = construirCartel(
     { tipo: "renovacion", usuario: "Pepe", tier: "3000", meses: 24 },
-    { canal: "Lapoblet", moneda: "$" },
+    { canal: "MiCanal", moneda: "$" },
   );
   igual(c.estilo, "oro");
   igual(c.recompensaTexto, "$120.000");
   igual(c.rango, "Leyenda del Oeste");
-  igual(c.delito, "Por 24 meses cabalgando con Lapoblet");
+  igual(c.delito, "Por 24 meses cabalgando con MiCanal");
 });
 
 Deno.test("regalo anónimo", () => {
@@ -67,7 +67,7 @@ Deno.test("textos personalizados en el cartel", () => {
   const c = construirCartel(
     { tipo: "renovacion", usuario: "Pepe", tier: "1000", meses: 12 },
     {
-      canal: "Lapoblet",
+      canal: "MiCanal",
       textos: {
         titulo: "WANTED",
         delitoRenovacion: "{meses} lunas con {canal}",
@@ -76,10 +76,10 @@ Deno.test("textos personalizados en el cartel", () => {
     },
   );
   igual(c.titulo, "WANTED");
-  igual(c.delito, "12 lunas con Lapoblet");
+  igual(c.delito, "12 lunas con MiCanal");
   igual(c.rango, "Pistolero");
   igual(c.subtitulo, "VIVO O EN DIRECTO");
-  igual(c.pie, "Oficina del sheriff de Lapoblet · Cartel de papel");
+  igual(c.pie, "Oficina del sheriff de MiCanal · Cartel de papel");
 });
 
 Deno.test("los textos vacíos vuelven al original", () => {
@@ -91,25 +91,25 @@ Deno.test("los textos vacíos vuelven al original", () => {
 
 Deno.test("cartel Prime propio o como Tier 1", () => {
   const ev = { tipo: "nuevo", usuario: "Pepe", tier: "1000", prime: true };
-  const propio = construirCartel(ev, { canal: "Lapoblet" });
+  const propio = construirCartel(ev, { canal: "MiCanal" });
   igual(propio.estilo, "papel prime");
   igual(propio.etiquetaPrime, "PRIME");
-  igual(propio.delito, "Por unirse a la banda de Lapoblet con Prime");
-  igual(propio.pie, "Oficina del sheriff de Lapoblet · Cartel Prime");
+  igual(propio.delito, "Por unirse a la banda de MiCanal con Prime");
+  igual(propio.pie, "Oficina del sheriff de MiCanal · Cartel Prime");
   igual(propio.recompensa, 1000);
-  const t1 = construirCartel(ev, { canal: "Lapoblet", textos: { cartelPrime: "tier1" } });
+  const t1 = construirCartel(ev, { canal: "MiCanal", textos: { cartelPrime: "tier1" } });
   igual(t1.estilo, "papel");
   igual(t1.etiquetaPrime, "");
-  igual(t1.delito, "Por unirse a la banda de Lapoblet");
+  igual(t1.delito, "Por unirse a la banda de MiCanal");
   igual(puntosPlus(ev), 0);
 });
 
 Deno.test("carteles de follow y de bits", () => {
-  const f = construirCartel({ tipo: "follow", usuario: "Nuevo" }, { canal: "Lapoblet" });
+  const f = construirCartel({ tipo: "follow", usuario: "Nuevo" }, { canal: "MiCanal" });
   igual(f.estilo, "papel follow");
   igual(f.sinRecompensa, true);
-  igual(f.delito, "Acaba de seguir a Lapoblet");
-  const b = construirCartel({ tipo: "bits", usuario: "Pepe", bits: 1500, mensaje: "Cheer1500 ¡yeehaw!" }, { canal: "Lapoblet" });
+  igual(f.delito, "Acaba de seguir a MiCanal");
+  const b = construirCartel({ tipo: "bits", usuario: "Pepe", bits: 1500, mensaje: "Cheer1500 ¡yeehaw!" }, { canal: "MiCanal" });
   igual(b.estilo, "plata bits");
   igual(b.recompensa, 15000);
   igual(b.etiquetaBits, "1.500 BITS");
@@ -131,34 +131,34 @@ Deno.test("comandos de castigo del chat", () => {
   igual(interpretarComando("!castigo", {}, null), "null");
   igual(interpretarComando("hola !castigo", {}, "x"), "null");
   igual(ic("!encierro @ana", { comandoCastigo: "!encierro" }, null).login, "ana");
-  const c = construirCartel({ tipo: "novas", usuario: "Pepe", mensaje: "a la fiesta" }, { canal: "Lapoblet" });
+  const c = construirCartel({ tipo: "novas", usuario: "Pepe", mensaje: "a la fiesta" }, { canal: "MiCanal" });
   igual(c.estilo, "papel novas");
   igual(c.titulo, "NO VAS");
   igual(c.sinRecompensa, true);
 });
 
 Deno.test("raid, duelo, hitos y VIP", () => {
-  const r = construirCartel({ tipo: "raid", usuario: "BandaRival", viewers: 1234 }, { canal: "Lapoblet" });
+  const r = construirCartel({ tipo: "raid", usuario: "BandaRival", viewers: 1234 }, { canal: "MiCanal" });
   igual(r.titulo, "¡LLEGA LA BANDA!");
   igual(r.etiquetaBits, "1.234 FORAJIDOS");
-  igual(r.delito, "BandaRival asalta el pueblo de Lapoblet");
-  const d = construirCartel({ tipo: "duelo", usuario: "Ana", rival: "Luis" }, { canal: "Lapoblet" });
+  igual(r.delito, "BandaRival asalta el pueblo de MiCanal");
+  const d = construirCartel({ tipo: "duelo", usuario: "Ana", rival: "Luis" }, { canal: "MiCanal" });
   igual(d.delito, "Ana gana el duelo a Luis");
   const h = construirCartel({ tipo: "renovacion", usuario: "Pepe", tier: "2000", meses: 12 }, {});
   igual(h.hito, true);
   igual(h.cintaHito, "¡12 MESES EN LA BANDA!");
   igual(construirCartel({ tipo: "renovacion", usuario: "Pepe", tier: "2000", meses: 13 }, {}).hito, false);
   igual(construirCartel({ tipo: "renovacion", usuario: "Pepe", meses: 5 }, { textos: { hitos: "5" } }).hito, true);
-  igual(construirCartel({ tipo: "vip", usuario: "Estrella" }, { canal: "Lapoblet" }).estilo, "oro vip");
+  igual(construirCartel({ tipo: "vip", usuario: "Estrella" }, { canal: "MiCanal" }).estilo, "oro vip");
   igual(construirCartel({ tipo: "fianza", usuario: "Preso", pagador: "Amigo" }, {}).delito, "Amigo ha pagado la fianza de Preso");
 });
 
 Deno.test("extras: primer forajido, aniversario, apuestas", () => {
-  const p = construirCartel({ tipo: "primero", usuario: "Madrugador" }, { canal: "Lapoblet" });
+  const p = construirCartel({ tipo: "primero", usuario: "Madrugador" }, { canal: "MiCanal" });
   if (!p.estilo.includes("follow") || !p.delito.includes("Madrugador")) throw new Error(JSON.stringify(p));
-  const a = construirCartel({ tipo: "aniversario", usuario: "Vecina", anos: 2 }, { canal: "Lapoblet" });
+  const a = construirCartel({ tipo: "aniversario", usuario: "Vecina", anos: 2 }, { canal: "MiCanal" });
   if (a.subtitulo !== "2 AÑOS EN EL PUEBLO" || !a.delito.includes("2 años")) throw new Error(a.subtitulo + " | " + a.delito);
-  const uno = construirCartel({ tipo: "aniversario", usuario: "Vecina", anos: 1 }, { canal: "Lapoblet" });
+  const uno = construirCartel({ tipo: "aniversario", usuario: "Vecina", anos: 1 }, { canal: "MiCanal" });
   if (uno.subtitulo !== "1 AÑO EN EL PUEBLO") throw new Error(uno.subtitulo);
   const r = construirCartel({ tipo: "apuesta", pregunta: "¿Vive?", resultado: "No", usuario: "Ap", puntos: 25000 }, { canal: "L" });
   if (r.subtitulo !== "¿Vive?" || !r.delito.includes("25.000") || r.sinFoto) throw new Error(JSON.stringify(r));
