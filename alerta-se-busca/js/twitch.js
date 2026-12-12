@@ -165,6 +165,7 @@
           tier: ev.tier,
           meses: ev.cumulative_months || 1,
           mensaje: ev.message && ev.message.text,
+          emotesMensaje: (ev.message && ev.message.emotes) || [],
         };
       }
       if (tipo === "channel.raid") {
@@ -272,6 +273,7 @@
                   esEmisor: ev.chatter_user_id === emisor.id || insignias.includes("broadcaster"),
                   esMod: insignias.includes("moderator") || insignias.includes("lead_moderator"),
                   esVip: insignias.includes("vip"),
+                  emotes: ((ev.message && ev.message.fragments) || []).filter((f) => f.type === "emote").length,
                 });
               }
               return;
@@ -359,6 +361,21 @@
       }
     }
 
+    /** Emotes del canal y globales de Twitch: [{ nombre, url }] (sin permisos extra). */
+    async function obtenerEmotes() {
+      try {
+        await identificar();
+        const E = global.SeBusca.emotes;
+        const canal = E.desdeHelix(await helix(`/chat/emotes?broadcaster_id=${emisor.id}`));
+        let globales = [];
+        try { globales = E.desdeHelix(await helix("/chat/emotes/global")); } catch (_e) { /* opcional */ }
+        return [...globales, ...canal];
+      } catch (e) {
+        console.warn("[Se busca] No se pudieron leer los emotes:", e.message);
+        return null;
+      }
+    }
+
     /** Logins de los VIP del canal (en minúsculas), o null si falta permiso. */
     async function obtenerVips() {
       try {
@@ -419,6 +436,7 @@
       obtenerAvatar,
       buscarUsuario,
       obtenerVips,
+      obtenerEmotes,
       obtenerPuntos,
       obtenerInicioDirecto,
       detener() {

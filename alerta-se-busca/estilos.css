@@ -136,13 +136,37 @@ html, body {
 }
 
 .mensaje {
+  --msg-base: 15px;
   margin-top: 8px;
   font-family: var(--fuente-texto);
-  font-size: 15px;
-  line-height: 1.3;
-  opacity: 0.85;
+  font-size: var(--msg-base);
+  line-height: 1.35;
+  opacity: 0.9;
   overflow-wrap: anywhere;
+  /* Los mensajes largos se cortan con «…» tras N líneas (Ajustes → Mensajes). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lineas, 3);
+  overflow: hidden;
 }
+.mensaje.largo { --msg-base: 13.5px; }
+.mensaje.muy-largo { --msg-base: 12.5px; }
+.mensaje .emote { height: 1.9em; vertical-align: middle; margin: -0.3em 1px; }
+
+/* --- Emotes de adorno ------------------------------------------------------ */
+
+.adorno-emotes { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.adorno-emotes img { position: absolute; width: var(--emote); height: var(--emote); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); animation: emote-entra 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.9s both; }
+.adorno-emotes.esquinas img:nth-child(1) { top: -18px; left: -18px; transform: rotate(-14deg); }
+.adorno-emotes.esquinas img:nth-child(2) { top: -18px; right: -18px; transform: rotate(14deg); }
+.adorno-emotes.esquinas img:nth-child(3) { bottom: -18px; left: -18px; transform: rotate(10deg); }
+.adorno-emotes.esquinas img:nth-child(4) { bottom: -18px; right: -18px; transform: rotate(-10deg); }
+.adorno-emotes.fila { inset: auto 0 -26px 0; display: flex; justify-content: center; gap: 6px; }
+.adorno-emotes.fila img { position: static; }
+.adorno-emotes.lluvia { overflow: visible; }
+.adorno-emotes.lluvia img { top: -60px; animation: emote-cae linear both; }
+@keyframes emote-entra { from { opacity: 0; scale: 0; } to { opacity: 1; scale: 1; } }
+@keyframes emote-cae { from { opacity: 0; transform: translateY(0) rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; } to { opacity: 0; transform: translateY(calc(var(--alto, 900px))) rotate(200deg); } }
 
 .etiqueta-recompensa {
   margin-top: 14px;
@@ -312,8 +336,10 @@ html, body {
 .duelista { position: relative; display: flex; flex-direction: column; align-items: center; width: 150px; transition: filter 0.6s, transform 0.6s, opacity 0.6s; }
 .duelista .marco { width: 140px; height: 140px; margin: 0; padding: 6px; background: #3a2410; box-shadow: 0 0 0 3px #e9d3a1, 0 0 0 5px #3a2410; }
 .duelista .marco img { filter: sepia(0.9) contrast(1.15); }
-.duelista-nombre { margin-top: 8px; max-width: 150px; font-family: var(--fuente-titulo); font-size: 20px; line-height: 1.05; overflow-wrap: anywhere; }
-.vs { min-width: 70px; font-family: var(--fuente-titulo); font-size: 40px; color: #8a1a0a; text-align: center; }
+.duelista-nombre { margin-top: 8px; max-width: 150px; font-family: var(--fuente-titulo); font-size: 16px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* En el duelo los nombres ya van bajo cada foto: no se repiten en grande. */
+.duelo .nombre { display: none; }
+.vs { position: relative; z-index: 3; min-width: 70px; font-family: var(--fuente-titulo); font-size: 40px; color: #8a1a0a; text-align: center; }
 .vs.fuego { font-size: 24px; animation: latido 0.3s ease-in-out 2; }
 @keyframes latido { 50% { transform: scale(1.3); } }
 .resuelto .perdedor { filter: grayscale(1) brightness(0.7); transform: rotate(-12deg) translateY(10px); opacity: 0.75; }

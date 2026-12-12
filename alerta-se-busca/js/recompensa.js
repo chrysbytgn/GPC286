@@ -123,6 +123,8 @@
     creditosRaidsSeccion: "si",
     creditosDuelosSeccion: "si",
     rankingCriterio: "recompensa", // recompensa | meses | bits
+    rankingPosicion: "centro",
+    rankingTamano: "100",
     // Sonido por tipo de cartel: campana | monedas | disparo | silbido |
     // espuelas | propio (archivo subido) | ninguno. Volumen de 0 a 100.
     sonido1: "campana",
@@ -153,12 +155,36 @@
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
     ...Object.fromEntries(
       ["papel", "prime", "plata", "oro", "follow", "castigo", "novas", "raid", "duelo", "vip"].flatMap((k) =>
-        ["tinta_", "fondo_", "marco_", "textura_", "tituloColor_", "tituloTam_", "tituloFuente_"].map((c) => [c + k, ""])
+        ["tinta_", "fondo_", "marco_", "textura_", "tituloColor_", "tituloTam_", "tituloFuente_", "posicion_", "tamano_", "emotes_", "emotesModo_"].map((c) => [c + k, ""])
       ),
     ),
     tamano: "",
     posicion: "",
+    // Mensajes que escriben con las resubs y los bits.
+    mensajes: "si", // si | no | subs | bits
+    mensajeTam: "100", // % del tamaño normal
+    mensajeColor: "",
+    mensajeFuente: "",
+    mensajeLineas: "3",
+    // Ranking del chat en los créditos: quién habla más y quién manda más emotes.
+    creditosCharlatanSeccion: "si",
+    creditosCharlatan: "EL MÁS CHARLATÁN DEL SALOON",
+    creditosEmotesSeccion: "si",
+    creditosEmotes: "REY DE LOS EMOTES",
+    creditosChatPuestos: "3",
+    chatBots: "nightbot streamelements streamlabs moobot fossabot wizebot soundalerts sery_bot botrixoficial kofistreambot pokemoncommunitygame",
+    // Emotes de adorno: tamaño en px.
+    emotesTam: "56",
   };
+
+  /** Acorta un mensaje sin partir palabras («…» al final si sobra). */
+  function recortar(texto, max) {
+    const t = String(texto || "").replace(/\s+/g, " ").trim();
+    if (t.length <= max) return t;
+    const corte = t.slice(0, max);
+    const espacio = corte.lastIndexOf(" ");
+    return `${(espacio > max * 0.6 ? corte.slice(0, espacio) : corte).trim()}…`;
+  }
 
   /** Mezcla textos guardados con los de por defecto (ignora vacíos). */
   function mezclarTextos(guardados) {
@@ -307,7 +333,7 @@
       recompensa,
       recompensaTexto: `${moneda}${formatearNumero(recompensa)}`,
       moneda,
-      mensaje: evento.mensaje ? String(evento.mensaje).slice(0, 140) : "",
+      mensaje: recortar(evento.mensaje, 200),
       titulo: textos.titulo,
       subtitulo: textos.subtitulo,
       etiquetaRecompensa: textos.etiquetaRecompensa,
@@ -456,7 +482,7 @@
       recompensa,
       recompensaTexto: `${moneda}${formatearNumero(recompensa)}`,
       moneda,
-      mensaje: evento.mensaje ? String(evento.mensaje).replace(/\b[A-Za-z]+\d+\b/g, "").trim().slice(0, 140) : "",
+      mensaje: recortar(String(evento.mensaje || "").replace(/\b[A-Za-z]+\d+\b/g, ""), 200),
       titulo: textos.titulo,
       subtitulo: textos.subtitulo,
       etiquetaRecompensa: textos.etiquetaRecompensa,

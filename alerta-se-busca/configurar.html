@@ -64,6 +64,21 @@
     .secundario { background: transparent; color: #6d4a1c; border: 2px solid #6d4a1c; }
     .navegacion { display: flex; justify-content: space-between; margin-top: 24px; gap: 10px; }
 
+    /* Dibujos de las ventanas de OBS (esquemas, no capturas reales) */
+    .obs { max-width: 560px; margin: 14px auto; border-radius: 10px; overflow: hidden; font: 14px system-ui, sans-serif; color: #e8e8e8; background: #272a33; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+    .obs .barra { padding: 7px 12px; font-weight: 600; background: #1b1d23; color: #cfd2da; }
+    .obs .cuerpo { padding: 12px 14px; display: grid; gap: 8px; }
+    .obs .campo { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: center; }
+    .obs .caja { padding: 5px 8px; border-radius: 4px; background: #3b3f4b; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .obs .casilla { display: flex; gap: 8px; align-items: center; }
+    .obs .casilla i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; background: #3b3f4b; font-style: normal; font-size: 12px; }
+    .obs .si i { background: #3c7be0; }
+    .obs .marca { outline: 3px solid #f2b632; outline-offset: 2px; border-radius: 4px; }
+    .obs .globo { margin-left: auto; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #1b1d23; background: #f2b632; }
+    .obs .fila-tabla { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
+    .pie-dibujo { text-align: center; font-size: 13px; opacity: .7; margin-top: -6px; }
+    details.problema { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: #fff8e6; }
+    details.problema summary { cursor: pointer; font-weight: 700; }
     .nota { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #fff3cf; border-left: 6px solid #e0a83c; }
     .error { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #ffe0dc; border-left: 6px solid #c0392b; }
     .ok { padding: 12px 14px; margin: 14px 0; border-radius: 10px; background: #def5d9; border-left: 6px solid #2e8b3a; }
@@ -222,8 +237,26 @@
       <li>Elige <b>Navegador</b>, escribe el nombre <b>Se busca</b> y pulsa <b>Aceptar</b>.</li>
       <li>Borra lo que haya en <b>URL</b> y pega la dirección con <kbd>Ctrl</kbd>+<kbd>V</kbd>. La casilla «Archivo local» debe quedar <b>sin marcar</b>.</li>
       <li>Pon <b>Ancho 1920</b> y <b>Alto 1080</b> y pulsa <b>Aceptar</b>.</li>
-      <li>¡Listo! La alerta no se ve hasta que llega una suscripción. Añádela en todas las escenas donde quieras verla.</li>
+      <li>Marca <b>«Controlar el audio a través de OBS»</b>: así el sonido de los carteles llega al directo y aparece en el mezclador de audio de OBS.</li>
+      <li>Deja <b>sin marcar</b> «Apagar la fuente cuando no sea visible» y «Actualizar el navegador cuando la escena se active». Pulsa <b>Aceptar</b>.</li>
+      <li>Para oír tú también el sonido: en el <b>Mezclador de audio</b>, pulsa ⚙ junto a «Se busca» → <b>Propiedades avanzadas de audio</b> → «Monitorización de audio»: <b>Monitorizar y emitir</b>.</li>
+      <li>¡Listo! La alerta no se ve hasta que llega algo. Para tenerla en todas las escenas: clic derecho en la fuente → <b>Copiar</b>, y en cada escena clic derecho → <b>Pegar (referencia)</b>.</li>
     </ol>
+    <div class="obs" aria-label="Dibujo de la ventana Propiedades de la fuente Navegador en OBS">
+      <div class="barra">Propiedades de «Se busca»</div>
+      <div class="cuerpo">
+        <div class="casilla"><i></i> Archivo local <span class="globo">SIN marcar</span></div>
+        <div class="campo"><span>URL</span><span class="caja marca">pega aquí la dirección (Ctrl+V)</span></div>
+        <div class="campo"><span>Ancho</span><span class="caja marca">1920</span></div>
+        <div class="campo"><span>Alto</span><span class="caja marca">1080</span></div>
+        <div class="casilla si marca"><i>✓</i> Controlar el audio a través de OBS <span class="globo">MARCAR</span></div>
+        <div class="campo"><span>CSS personalizado</span><span class="caja">déjalo como está</span></div>
+        <div class="casilla"><i></i> Apagar la fuente cuando no sea visible <span class="globo">SIN marcar</span></div>
+        <div class="casilla"><i></i> Actualizar el navegador cuando la escena se active <span class="globo">SIN marcar</span></div>
+      </div>
+    </div>
+    <p class="pie-dibujo">Dibujo de la ventana de OBS: lo amarillo es lo que tienes que tocar.</p>
+
 
     <h3>🎬 Créditos de final de directo</h3>
     <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-creditos">📋 Copiar la dirección de los créditos</button></p>
@@ -231,37 +264,89 @@
       <li>Crea una escena nueva llamada <b>Créditos</b> (o usa tu escena de despedida).</li>
       <li>Añade una fuente <b>Navegador</b> con esa dirección, <b>1920 × 1080</b>.</li>
       <li>Marca <b>«Actualizar el navegador cuando la escena se active»</b>: así, cada vez que pases a esa escena, los créditos empiezan desde el principio con las subs de ese directo.</li>
+      <li>Marca también <b>«Controlar el audio a través de OBS»</b> si quieres poner música en esa escena aparte.</li>
     </ol>
 
-    <h3>📖 Álbum de forajidos</h3>
-    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-album">📋 Copiar la dirección del álbum</button></p>
+    <h3>🏆 Ranking del mes (opcional)</h3>
+    <p>Un tablón de madera con los 5 más buscados del mes. Ponlo en la escena que quieras (por ejemplo, en la de «Volvemos enseguida»).</p>
+    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-ranking">📋 Copiar la dirección del ranking</button></p>
     <ol class="lista">
-      <li>En OBS, menú <b>Paneles → Paneles de navegador personalizados</b> (en versiones antiguas: <b>Ver → Paneles</b>).</li>
-      <li>Nombre: <b>Álbum</b>. URL: pega la dirección. Pulsa <b>Aplicar</b>.</li>
-      <li>Se abre un panel con todos los carteles guardados, por días. Puedes dejarlo acoplado en OBS.</li>
+      <li>Añade una fuente <b>Navegador</b> con esa dirección, <b>1920 × 1080</b>.</li>
+      <li>En Ajustes → «Créditos del final» eliges si se ordena por recompensa, antigüedad o bits, y en qué sitio de la pantalla y con qué tamaño sale el tablón.</li>
     </ol>
-    <p class="nota">El álbum se guarda dentro de OBS, en este ordenador. Desde el propio álbum puedes <b>Exportar copia</b> para guardarla en tu Drive.</p>
 
-    <h3>⚙️ Ajustes de los carteles</h3>
-    <p>Un panel sencillo para cambiar <b>títulos, frases, letras, colores, tamaño y sonidos</b>, y activar o desactivar <b>Prime, follows, bits, cumpleaños y castigos</b>. Tiene vista previa y un botón para <b>probar el cartel en OBS</b>. Arriba tiene tres pestañas: <b>🤠 Carteles</b>, <b>🎂 Cumpleaños</b> (aquí cargas el Excel) y <b>🔒 Castigos</b>.</p>
-    <p style="text-align:center;margin:12px 0"><button class="grande" id="copiar-ajustes">📋 Copiar la dirección de los ajustes</button></p>
+    <h3>🧩 Paneles dentro de OBS: ajustes, castigos y álbum</h3>
+    <p>Son ventanitas que se quedan pegadas dentro de OBS para manejarlo todo sin salir. Se añaden las tres a la vez:</p>
+    <p style="text-align:center;margin:12px 0">
+      <button class="grande" id="copiar-ajustes">📋 Copiar «Ajustes»</button>
+      <button class="grande" id="copiar-castigos">📋 Copiar «Castigos»</button>
+      <button class="grande" id="copiar-album">📋 Copiar «Álbum»</button>
+    </p>
     <ol class="lista">
-      <li>Igual que el álbum: menú <b>Paneles → Paneles de navegador personalizados</b>.</li>
-      <li>Añade otra fila. Nombre: <b>Ajustes</b>. URL: pega la dirección. Pulsa <b>Aplicar</b>.</li>
-      <li>Cambia lo que quieras: se guarda solo y la alerta lo usa al momento.</li>
+      <li>En OBS, menú de arriba <b>Paneles → Paneles de navegador personalizados</b> (en versiones antiguas: <b>Ver → Paneles</b>).</li>
+      <li>En la primera fila vacía escribe el nombre <b>Ajustes</b>, pulsa «Copiar Ajustes» aquí arriba y pega en la casilla URL.</li>
+      <li>Repite con <b>Castigos</b> y con <b>Álbum</b>. Pulsa <b>Aplicar</b>.</li>
+      <li>Aparecen como ventanas flotantes: arrástralas por el título hasta el borde de OBS para dejarlas encajadas.</li>
     </ol>
-    <p class="nota">💡 Ábrelo siempre <b>desde OBS</b>: si lo abres en Chrome, los cambios se quedan en Chrome y la alerta no los ve.</p>
+    <div class="obs" aria-label="Dibujo de la ventana Paneles de navegador personalizados">
+      <div class="barra">Paneles de navegador personalizados</div>
+      <div class="cuerpo">
+        <div class="fila-tabla"><b>Nombre del panel</b><b>URL</b></div>
+        <div class="fila-tabla"><span class="caja marca">Ajustes</span><span class="caja marca">…/ajustes.html</span></div>
+        <div class="fila-tabla"><span class="caja marca">Castigos</span><span class="caja marca">…/castigos.html</span></div>
+        <div class="fila-tabla"><span class="caja marca">Álbum</span><span class="caja marca">…/album.html</span></div>
+        <div style="text-align:right"><span class="caja marca" style="display:inline-block">Aplicar</span></div>
+      </div>
+    </div>
+    <p class="pie-dibujo">Dibujo de la ventana de OBS con los tres paneles añadidos.</p>
+    <ul class="lista">
+      <li><b>⚙️ Ajustes:</b> textos, letras, colores, tamaño y <b>sitio de la pantalla</b> de cada cartel, sonidos, emotes, mensajes, cumpleaños (pestaña 🎂) y castigos (pestaña 🔒). Tiene vista previa y el botón «Probar este cartel en OBS».</li>
+      <li><b>🔒 Castigos:</b> escribe un usuario (o pulsa uno de los que acaban de hablar en el chat) y pulsa CASTIGADO o NO VAS.</li>
+      <li><b>📖 Álbum:</b> todos los carteles guardados, por días. Desde ahí puedes <b>Exportar copia</b> para guardarla en tu Drive.</li>
+    </ul>
+    <p class="nota">💡 Abre estos paneles siempre <b>desde OBS</b>: si los abres en Chrome, los cambios se quedan en Chrome y la alerta no los ve.</p>
+
+    <h3>🎛️ Stream Deck (opcional)</h3>
+    <ol class="lista">
+      <li>En la app de Stream Deck instala el complemento <b>Twitch</b> de Elgato (en la tienda «Marketplace») e inicia sesión con tu cuenta.</li>
+      <li>Arrastra la acción <b>«Chat Message»</b> (Mensaje de chat) a un botón.</li>
+      <li>En el texto escribe <code>!castigo</code> (o <code>!novas</code>). Al pulsarlo castiga a la última persona que habló en el chat. Para alguien concreto: <code>!castigo @usuario</code>.</li>
+      <li>Haz lo mismo con <code>!duelo @usuario</code> si quieres un botón de duelo.</li>
+    </ol>
 
     <h3>🎂 Cumpleaños y 🔒 castigos</h3>
     <p>Ya vienen <b>dentro de la alerta</b>: no hay que añadir nada más en OBS.</p>
     <ol class="lista">
       <li><b>Cumpleaños:</b> en el panel de Ajustes, pestaña <b>🎂 Cumpleaños</b>, carga el Excel con los usuarios y sus fechas. Cuando alguien que cumple años escribe en el chat, sale su cartel (una vez al día).</li>
+      <li><b>Duelos:</b> en el chat, <code>!duelo @usuario</code>. <b>Raids</b>, <b>VIP</b> e <b>hitos de antigüedad</b> salen solos. La <b>fianza</b> necesita una recompensa de puntos del canal (los pasos están en Ajustes → «Fianza»).</li>
       <li><b>Castigos:</b> tú o tus mods escribís en el chat <code>!castigo @usuario</code> o <code>!novas @usuario</code>. También desde la pestaña <b>🔒 Castigos</b> o desde el <b>Stream Deck</b> (los pasos están en esa pestaña).</li>
     </ol>
 
+    <h3>🧯 Si algo falla</h3>
+    <details class="problema"><summary>No sale nada cuando alguien se suscribe</summary>
+      <ol class="lista"><li>Comprueba que la fuente «Se busca» está en la escena que estás emitiendo y que tiene el ojo 👁 encendido.</li>
+      <li>En el panel de Ajustes pulsa un ejemplo y «📺 Probar este cartel en OBS». Si sale, la alerta funciona: el problema es la conexión con Twitch.</li>
+      <li>Si no sale: clic derecho en la fuente → Propiedades → <b>Actualizar la caché de la página actual</b>.</li>
+      <li>Sigue sin salir: vuelve a este asistente, repite el <b>paso 3</b> (conectar con Twitch), copia la dirección nueva y pégala en la fuente.</li></ol></details>
+    <details class="problema"><summary>No se oye el sonido</summary>
+      <ol class="lista"><li>En las propiedades de la fuente, marca <b>«Controlar el audio a través de OBS»</b>.</li>
+      <li>Mira en el <b>Mezclador de audio</b> que «Se busca» no está silenciado (altavoz rojo) ni con el volumen a cero.</li>
+      <li>Para oírlo tú: ⚙ → Propiedades avanzadas de audio → «Monitorizar y emitir».</li>
+      <li>En Ajustes → Sonidos, comprueba que el cartel no tiene «Sin sonido» y que el volumen no está a 0.</li></ol></details>
+    <details class="problema"><summary>Cambio algo en Ajustes y la alerta no cambia</summary>
+      <p>Abre los Ajustes <b>desde el panel de OBS</b>, no desde Chrome. Si ya lo hacías: clic derecho en la fuente → Propiedades → «Actualizar la caché de la página actual».</p></details>
+    <details class="problema"><summary>El cartel sale muy grande, muy pequeño o en mal sitio</summary>
+      <p>En Ajustes → «Diseño del cartel» pulsa en la pantalla pequeña el sitio que quieras y mueve «Tamaño en pantalla». Comprueba también que la fuente mide <b>1920 × 1080</b> y que no la has estirado en OBS (clic derecho → Transformar → <b>Ajustar a la pantalla</b>).</p></details>
+    <details class="problema"><summary>No salen los emotes del canal en Ajustes</summary>
+      <p>Se cargan solos cuando la alerta está puesta en OBS y conectada a Twitch. Espera un minuto con OBS abierto. Mientras, puedes subir los tuyos en Ajustes → «Emotes».</p></details>
+    <details class="problema"><summary>No funcionan Prime, follows, bits, raids, VIP o la fianza</summary>
+      <p>Esos avisos necesitan permisos nuevos de Twitch. Repite el <b>paso 3</b> de este asistente, acepta los permisos, copia la dirección nueva y pégala en la fuente.</p></details>
+    <details class="problema"><summary>Después de actualizar no veo los cambios</summary>
+      <p>Clic derecho en la fuente → Propiedades → «Actualizar la caché de la página actual» (o cierra y abre OBS). Tus ajustes, álbum, castigos, cumpleaños y emotes no se pierden.</p></details>
+
     <p class="error">🔒 Trata esa dirección como una contraseña: no la enseñes en directo ni se la pases a nadie.</p>
     <p class="ok" id="actualizar-web">🔄 <b>Actualizaciones automáticas.</b> Cuando haya una versión nueva, OBS la cargará sola; no tienes que reinstalar nada. Para verla al momento: clic derecho en la fuente → <b>Propiedades</b> → <b>Actualizar la caché de la página actual</b>.</p>
-    <p class="ok" id="actualizar-local" hidden>🔄 <b>Actualizar:</b> cuando haya una versión nueva, haz doble clic en <b>ACTUALIZAR-WINDOWS.bat</b> (o <b>ACTUALIZAR-MAC.command</b>) dentro de la carpeta. No pierdes la configuración ni el álbum. Si el repositorio es privado, la primera vez pon tu token en <code>herramientas/actualizacion.txt</code> (dentro tienes los pasos).</p>
+    <p class="ok" id="actualizar-local" hidden>🔄 <b>Actualizar:</b> cuando te pasen una versión nueva, haz doble clic en el instalador nuevo (<b>SeBusca-Instalador.exe</b>), o guarda el <b>.zip</b> en Descargas sin descomprimirlo y haz doble clic en <b>ACTUALIZAR-WINDOWS.bat</b> (o <b>ACTUALIZAR-MAC.command</b>) dentro de la carpeta. No se pierde nada: ajustes, álbum, castigos, cumpleaños, sonidos, imágenes, emotes y la conexión con Twitch se quedan como estaban.</p>
 
     <details>
       <summary>Ajustes opcionales</summary>
@@ -635,9 +720,12 @@
     copiar(`${baseAlerta()}creditos.html#${credenciales()}`, $("copiar-creditos")));
   $("copiar-album").addEventListener("click", () => copiar(`${baseAlerta()}album.html`, $("copiar-album")));
   $("copiar-ajustes").addEventListener("click", () => copiar(`${baseAlerta()}ajustes.html`, $("copiar-ajustes")));
+  $("copiar-castigos").addEventListener("click", () => copiar(`${baseAlerta()}castigos.html`, $("copiar-castigos")));
+  $("copiar-ranking").addEventListener("click", () => copiar(`${baseAlerta()}ranking.html`, $("copiar-ranking")));
 
   ir(pasoInicial);
   if ($("token").value) verificarToken();
 </script>
+<footer style="margin:24px 0 12px;text-align:center;font:12px system-ui,sans-serif;opacity:.6">© 2026 Cb21.IA</footer>
 </body>
 </html>

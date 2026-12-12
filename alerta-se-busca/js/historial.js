@@ -60,7 +60,7 @@
       tier: cartel.tier,
       prime: Boolean(cartel.prime),
       meses: evento.tipo === "renovacion" ? cartel.cantidad : 1,
-      cantidad: evento.tipo === "regalo" || evento.tipo === "bits" ? cartel.cantidad : 1,
+      cantidad: ["regalo", "bits", "raid"].includes(evento.tipo) ? cartel.cantidad : 1,
       recompensa: cartel.recompensa,
       moneda: cartel.moneda,
       monedaNombre: cartel.monedaNombre || "",

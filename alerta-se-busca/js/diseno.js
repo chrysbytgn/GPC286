@@ -17,6 +17,14 @@
     duelo: { nombre: "Duelo", selector: ".cartel.duelo", metal: false },
     vip: { nombre: "Sheriff (VIP)", selector: ".cartel.vip", metal: true },
   };
+  /** Grupo de diseño de un cartel a partir de su estilo («papel castigo» -> castigo). */
+  function grupoDe(estilo) {
+    const clases = String(estilo || "").split(/\s+/);
+    for (const k of ["castigo", "novas", "raid", "duelo", "vip", "follow", "prime", "oro", "plata"]) {
+      if (clases.includes(k)) return k;
+    }
+    return "papel";
+  }
   // Colores originales (para rellenar el selector de color del panel).
   const ORIGINALES = {
     papel: { tinta: "#3a2410", fondo: "#e2c68c", marco: "#3a2410" },
@@ -137,6 +145,6 @@
   }
 
   global.SeBusca = Object.assign(global.SeBusca || {}, {
-    diseno: { TIPOS, ORIGINALES, cssDiseno, aplicarDiseno, ajustarTitulo, leerTextura, guardarTextura, tono },
+    diseno: { TIPOS, ORIGINALES, grupoDe, cssDiseno, aplicarDiseno, ajustarTitulo, leerTextura, guardarTextura, tono },
   });
 })(globalThis);

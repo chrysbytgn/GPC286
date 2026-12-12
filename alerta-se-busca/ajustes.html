@@ -33,6 +33,16 @@
     .sonido button { padding: 6px 0; }
     .sonido .archivo { grid-column: 2 / -1; font-size: 12px; }
     #probar-obs { background: #6b2fc4; }
+    .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; width: 192px; aspect-ratio: 16 / 9; margin: 8px 0 4px; padding: 5px; border-radius: 8px; background: #1d1208; box-shadow: inset 0 0 0 2px #6b4a24; }
+    .rejilla button { padding: 0; min-height: 0; border: 1px dashed #8a6a3c; border-radius: 4px; background: transparent; cursor: pointer; }
+    .rejilla button:hover { background: rgba(233, 196, 106, 0.25); }
+    .rejilla button.elegida { border-style: solid; background: #e9c46a; box-shadow: 0 0 8px #e9c46a; }
+    .galeria { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 180px; overflow: auto; }
+    .galeria .emote-boton { position: relative; width: 44px; height: 44px; padding: 3px; border: 2px solid transparent; border-radius: 8px; background: rgba(58, 36, 16, 0.12); cursor: pointer; }
+    .galeria .emote-boton img { width: 100%; height: 100%; object-fit: contain; }
+    .galeria .emote-boton.elegido { border-color: #8a5a14; background: #e9c46a; }
+    .galeria .emote-boton .quitar { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; font-size: 11px; line-height: 18px; color: #fff; background: #a3251b; cursor: pointer; }
+    .galeria .vacia { font-size: 13px; opacity: 0.7; }
     .color { display: grid; grid-template-columns: 1fr 64px 34px; gap: 8px; align-items: center; margin-top: 8px; }
     .color span { font-size: 13px; font-weight: 700; }
     .color input[type=color] { height: 34px; padding: 2px; }
@@ -117,6 +127,58 @@
       </fieldset>
 
       <fieldset>
+        <legend>Raids, duelos y antigüedad</legend>
+        <small>Cada cosa se puede apagar. Las frases admiten {usuario}, {canal}, {viewers}, {ganador}, {perdedor} y {meses}.</small>
+        <div class="doble">
+          <div><label for="raids">Raids</label>
+            <select id="raids" data-campo="raids"><option value="si">Cartel «¡LLEGA LA BANDA!»</option><option value="no">No mostrar</option></select></div>
+          <div><label for="raidsMinimo">Espectadores mínimos</label><input id="raidsMinimo" data-campo="raidsMinimo" type="number" min="1"></div>
+        </div>
+        <label for="delitoRaid">Frase del raid</label><input id="delitoRaid" data-campo="delitoRaid">
+        <div class="doble">
+          <div><label for="duelos">Duelos</label>
+            <select id="duelos" data-campo="duelos"><option value="si">Activados</option><option value="no">Desactivados</option></select></div>
+          <div><label for="duelosQuien">¿Quién puede retar?</label>
+            <select id="duelosQuien" data-campo="duelosQuien"><option value="todos">Todo el chat</option><option value="mods">Solo mods, VIP y yo</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="comandoDuelo">Comando</label><input id="comandoDuelo" data-campo="comandoDuelo"></div>
+          <div><label for="duelosEspera">Segundos entre duelos</label><input id="duelosEspera" data-campo="duelosEspera" type="number" min="0"></div>
+        </div>
+        <small>En el chat: <b>!duelo @usuario</b>. Hay cuenta atrás y el ganador sale al azar.</small>
+        <label for="hitos">Hitos de antigüedad (meses, separados por comas)</label>
+        <input id="hitos" data-campo="hitos">
+        <small>Cuando una renovación llega a uno de estos meses, el cartel lleva una cinta dorada especial.</small>
+        <label for="cintaHito">Texto de la cinta</label><input id="cintaHito" data-campo="cintaHito">
+      </fieldset>
+
+      <fieldset>
+        <legend>Fianza con puntos del canal</legend>
+        <small>Los espectadores pueden sacar a un castigado pagando puntos del canal. Pasos (solo una vez): en Twitch, <b>Panel de control del creador → Recompensas de puntos del canal → Añadir nueva recompensa</b>. Ponle de nombre exactamente el de aquí abajo, marca <b>«Requiere que el espectador escriba texto»</b> (ahí pondrán a quién liberan) y elige el precio.</small>
+        <div class="doble">
+          <div><label for="fianza">Fianza</label>
+            <select id="fianza" data-campo="fianza"><option value="si">Activada</option><option value="no">Desactivada</option></select></div>
+          <div><label for="recompensaFianza">Nombre de la recompensa</label><input id="recompensaFianza" data-campo="recompensaFianza"></div>
+        </div>
+        <label for="delitoFianza">Frase de la fianza</label><input id="delitoFianza" data-campo="delitoFianza">
+      </fieldset>
+
+      <fieldset>
+        <legend>VIP del canal</legend>
+        <small>Los VIP son los «sheriffs del pueblo».</small>
+        <div class="doble">
+          <div><label for="vipSheriff">Al escribir por primera vez en el directo</label>
+            <select id="vipSheriff" data-campo="vipSheriff"><option value="si">Cartel «SHERIFF DEL PUEBLO»</option><option value="no">Nada</option></select></div>
+          <div><label for="vipNuevo">Cuando nombras un VIP nuevo</label>
+            <select id="vipNuevo" data-campo="vipNuevo"><option value="si">Cartel «NUEVO SHERIFF»</option><option value="no">Nada</option></select></div>
+        </div>
+        <label for="vipInsignia">Estrella junto al nombre en sus carteles (subs, duelos…)</label>
+        <select id="vipInsignia" data-campo="vipInsignia"><option value="si">Sí</option><option value="no">No</option></select>
+        <label for="delitoVip">Frase del sheriff</label><input id="delitoVip" data-campo="delitoVip">
+        <label for="delitoVipNuevo">Frase del nuevo sheriff</label><input id="delitoVipNuevo" data-campo="delitoVipNuevo">
+      </fieldset>
+
+      <fieldset>
         <legend>Créditos del final</legend>
         <small>Qué sale en los créditos y cuándo se juntan en una cuadrícula de fotos pequeñas para que no se hagan largos.</small>
         <label for="creditosAgrupar">Juntar en cuadrícula a partir de… personas del mismo tipo</label>
@@ -132,6 +194,38 @@
             <select id="castigosEnCreditos" data-campo="castigosEnCreditos"><option value="no">No</option><option value="si">Sí, en su propia sección</option></select></div>
           <div><label for="creditosCastigos">Título de esa sección</label><input id="creditosCastigos" data-campo="creditosCastigos"></div>
         </div>
+        <div class="doble">
+          <div><label for="creditosVipSeccion">Sheriffs (VIP) del día</label>
+            <select id="creditosVipSeccion" data-campo="creditosVipSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosRaidsSeccion">Raids recibidos</label>
+            <select id="creditosRaidsSeccion" data-campo="creditosRaidsSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div>
+        <label for="creditosDuelosSeccion">Ganadores de duelos</label>
+        <select id="creditosDuelosSeccion" data-campo="creditosDuelosSeccion"><option value="si">Sí</option><option value="no">No</option></select>
+        <b style="display:block;margin-top:12px">Ranking del chat de ese directo</b>
+        <small>La alerta cuenta los mensajes y los emotes que escribe cada persona en el chat mientras estás en directo (tú y los bots no cuentan). En los créditos salen los primeros puestos con su foto.</small>
+        <div class="doble">
+          <div><label for="creditosCharlatanSeccion">Quién ha escrito más</label>
+            <select id="creditosCharlatanSeccion" data-campo="creditosCharlatanSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosCharlatan">Título</label><input id="creditosCharlatan" data-campo="creditosCharlatan"></div>
+        </div>
+        <div class="doble">
+          <div><label for="creditosEmotesSeccion">Quién ha mandado más emotes</label>
+            <select id="creditosEmotesSeccion" data-campo="creditosEmotesSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="creditosEmotes">Título</label><input id="creditosEmotes" data-campo="creditosEmotes"></div>
+        </div>
+        <label for="creditosChatPuestos">¿Cuántos puestos?</label>
+        <select id="creditosChatPuestos" data-campo="creditosChatPuestos"><option value="3">Top 3</option><option value="5">Top 5</option><option value="10">Top 10</option></select>
+        <label for="chatBots">Bots que no cuentan (separados por espacios)</label>
+        <input id="chatBots" data-campo="chatBots">
+        <label for="rankingCriterio">Ranking del mes: ordenar por</label>
+        <select id="rankingCriterio" data-campo="rankingCriterio"><option value="recompensa">Recompensa total del mes</option><option value="meses">Antigüedad (meses de sub)</option><option value="bits">Bits del mes</option></select>
+        <label for="rankingTitulo">Título del ranking</label><input id="rankingTitulo" data-campo="rankingTitulo">
+        <label for="rankingPosicion">Dónde aparece el ranking</label>
+        <select id="rankingPosicion" data-campo="rankingPosicion"></select>
+        <label for="rankingTamano">Tamaño del ranking</label>
+        <select id="rankingTamano" data-campo="rankingTamano"><option value="50">50 %</option><option value="60">60 %</option><option value="70">70 %</option><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 % (normal)</option><option value="120">120 %</option><option value="150">150 %</option></select>
+        <small>Los créditos del final ocupan toda la pantalla, de arriba abajo: no hace falta colocarlos.</small>
       </fieldset>
 
       <fieldset>
@@ -149,13 +243,51 @@
           <option value="arriba-izquierda">Arriba a la izquierda</option>
           <option value="abajo-derecha">Abajo a la derecha</option>
           <option value="abajo-izquierda">Abajo a la izquierda</option>
+          <option value="arriba">Arriba (centro)</option>
+          <option value="abajo">Abajo (centro)</option>
         </select>
+        <small>Pulsa en la pantalla pequeña el sitio donde quieres los carteles. Más abajo, en «¿Qué cartel quieres pintar?», puedes poner un tipo de cartel en otro sitio o con otro tamaño (por ejemplo, los castigos en el centro y grandes). Marca «Ver con el tamaño y la posición reales» debajo de la vista previa para comprobarlo.<br>💡 También puedes mover y agrandar la fuente entera en OBS: haz clic en ella dentro de la escena y arrástrala o tira de sus esquinas rojas.</small>
         <label for="tipo-diseno">¿Qué cartel quieres pintar?</label>
         <select id="tipo-diseno"></select>
         <div id="grupos-diseno"></div>
         <div class="botones izquierda">
           <button type="button" class="secundario oscuro" id="restaurar-diseno">Restablecer todo el diseño</button>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Mensajes de resubs y bits</legend>
+        <small>Cuando alguien renueva o manda bits puede escribir un mensaje. Aquí eliges si sale en el cartel y cómo se ve. Los emotes del mensaje salen como imagen. Si es muy largo, la letra se encoge un poco y lo que no cabe se corta con «…».</small>
+        <div class="doble">
+          <div><label for="mensajes">¿Mostrar el mensaje?</label>
+            <select id="mensajes" data-campo="mensajes"><option value="si">Sí, en resubs y bits</option><option value="subs">Solo en resubs</option><option value="bits">Solo en bits</option><option value="no">No, nunca</option></select></div>
+          <div><label for="mensajeLineas">Líneas como máximo</label>
+            <select id="mensajeLineas" data-campo="mensajeLineas"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="mensajeTam">Tamaño de la letra</label>
+            <select id="mensajeTam" data-campo="mensajeTam"><option value="80">Pequeña (80 %)</option><option value="100">Normal</option><option value="120">Grande (120 %)</option><option value="140">Muy grande (140 %)</option></select></div>
+          <div><label for="mensajeFuente">Tipo de letra</label><select id="mensajeFuente" data-campo="mensajeFuente"><option value="">La de los textos pequeños</option></select></div>
+        </div>
+        <div class="color"><span>Color del mensaje</span><input type="color" id="mensajeColor" data-campo="mensajeColor" data-opcional="1" value="#3a2410" aria-label="Color del mensaje"><button type="button" id="mensajeColor-reset" title="Volver al color original">↺</button></div>
+        <div class="botones izquierda">
+          <button type="button" class="secundario oscuro" data-ejemplo="resubMensaje">Ver resub con mensaje</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="bitsLargo">Ver bits con mensaje largo</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Emotes</legend>
+        <small>Los emotes de tu canal aparecen aquí solos cuando la alerta se conecta a Twitch (si no ves ninguno, abre OBS con la alerta puesta y espera un minuto). También puedes <b>subir los tuyos</b> (PNG, JPG o GIF animado, máx. 600 KB): así no pierdes los que usas ahora en tus alertas. Para ponerlos de adorno en un cartel, ve a «Diseño del cartel» y elige el cartel.</small>
+        <div id="galeria-emotes" class="galeria"></div>
+        <b style="display:block;margin-top:10px">Subir un emote propio</b>
+        <div class="doble">
+          <div><label for="emote-nombre">Nombre (una palabra, como en el chat)</label><input id="emote-nombre" placeholder="pobletHype"></div>
+          <div><label for="emote-archivo">Imagen o GIF</label><input id="emote-archivo" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
+        </div>
+        <div class="botones izquierda"><button type="button" class="secundario oscuro" id="emote-subir">➕ Añadir emote</button></div>
+        <label for="emotesTam">Tamaño de los emotes de adorno</label>
+        <select id="emotesTam" data-campo="emotesTam"><option value="40">Pequeños</option><option value="56">Normales</option><option value="72">Grandes</option><option value="96">Muy grandes</option></select>
       </fieldset>
 
       <fieldset>
@@ -238,6 +370,11 @@
         <button data-ejemplo="follow">Follow</button>
         <button data-ejemplo="castigo">Castigado</button>
         <button data-ejemplo="novas">No vas</button>
+        <button data-ejemplo="raid">Raid</button>
+        <button data-ejemplo="duelo">Duelo</button>
+        <button data-ejemplo="hito">Hito 12 meses</button>
+        <button data-ejemplo="fianza">Fianza</button>
+        <button data-ejemplo="vip">Sheriff VIP</button>
       </div>
       <label class="real"><input type="checkbox" id="ver-real"> Ver con el tamaño y la posición reales</label>
       <div class="botones">
@@ -266,6 +403,7 @@
   </div>
 
   <script src="js/recompensa.js"></script>
+  <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
   <script src="js/sonidos.js"></script>
@@ -295,7 +433,7 @@
 
     // ----- Sonidos -----
     const S = SeBusca.sonidos;
-    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas" };
+    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas", Raid: "Raid", Duelo: "Duelo", Fianza: "Fianza", Vip: "VIP" };
     S.CLAVES.forEach((k) => {
       const fila = document.createElement("div");
       fila.className = "sonido";
@@ -336,6 +474,31 @@
       $("sonidos").appendChild(fila);
     });
 
+    // ----- Pantalla en miniatura para elegir el sitio -----
+    const POSICIONES = [
+      ["arriba-izquierda", "Arriba a la izquierda"], ["arriba", "Arriba (centro)"], ["arriba-derecha", "Arriba a la derecha"],
+      ["izquierda", "Izquierda (centro)"], ["centro", "Centro"], ["derecha", "Derecha (centro)"],
+      ["abajo-izquierda", "Abajo a la izquierda"], ["abajo", "Abajo (centro)"], ["abajo-derecha", "Abajo a la derecha"],
+    ];
+    function rejilla(sel) {
+      const caja = document.createElement("div");
+      caja.className = "rejilla";
+      caja.setAttribute("role", "group");
+      caja.setAttribute("aria-label", "Pantalla del directo: pulsa dónde quieres el cartel");
+      const botones = POSICIONES.map(([v, n]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.title = n; b.setAttribute("aria-label", n);
+        b.onclick = () => { sel.value = v; pintar(); sel.dispatchEvent(new Event("input", { bubbles: true })); };
+        caja.appendChild(b);
+        return [v, b];
+      });
+      const pintar = () => botones.forEach(([v, b]) => b.classList.toggle("elegida", sel.value === v));
+      sel.addEventListener("change", pintar);
+      sel.pintarRejilla = pintar;
+      sel.after(caja);
+      pintar();
+    }
+
     // ----- Diseño -----
     const DZ = SeBusca.diseno;
     const colorOriginal = (k, c) => DZ.ORIGINALES[k][c === "tituloColor_" ? "tinta" : c.slice(0, -1)];
@@ -343,6 +506,37 @@
       $("tipo-diseno").appendChild(new Option(t.nombre, k));
       const g = document.createElement("div");
       g.dataset.grupo = k;
+      // Sitio y tamaño propios de este cartel ("" = como los demás).
+      const lp = document.createElement("label");
+      lp.textContent = "Dónde aparece este cartel";
+      const pos = document.createElement("select");
+      pos.dataset.campo = "posicion_" + k;
+      pos.setAttribute("aria-label", `Dónde aparece (${t.nombre})`);
+      [["", "Donde los demás carteles"], ...POSICIONES].forEach(([v, n]) => pos.appendChild(new Option(n, v)));
+      const lz = document.createElement("label");
+      lz.textContent = "Tamaño de este cartel";
+      const tz = document.createElement("select");
+      tz.dataset.campo = "tamano_" + k;
+      tz.setAttribute("aria-label", `Tamaño (${t.nombre})`);
+      tz.appendChild(new Option("El mismo que los demás carteles", ""));
+      [30, 40, 50, 60, 70, 80, 90, 100, 120, 150].forEach((n) => tz.appendChild(new Option(`${n} %`, String(n))));
+      g.append(lp, pos, lz, tz);
+      // Emotes de adorno de este cartel.
+      const le = document.createElement("label");
+      le.textContent = "Emotes de adorno (pulsa para elegir, hasta 6)";
+      const ocultoEm = document.createElement("input");
+      ocultoEm.type = "hidden";
+      ocultoEm.dataset.campo = "emotes_" + k;
+      const galEm = document.createElement("div");
+      galEm.className = "galeria";
+      galEm.dataset.paraEmotes = "emotes_" + k;
+      const lm = document.createElement("label");
+      lm.textContent = "Cómo se colocan";
+      const modo = document.createElement("select");
+      modo.dataset.campo = "emotesModo_" + k;
+      modo.setAttribute("aria-label", `Cómo se colocan los emotes (${t.nombre})`);
+      [["", "En las esquinas del cartel"], ["fila", "En fila debajo del cartel"], ["lluvia", "Lluvia de emotes"]].forEach(([v, n]) => modo.appendChild(new Option(n, v)));
+      g.append(le, ocultoEm, galEm, lm, modo);
       const materia = t.metal ? "Color del metal" : "Color del papel";
       [["tituloColor_", "Color del título"], ["tinta_", "Color de las demás letras"], ["fondo_", materia], ["marco_", "Color del marco de la foto"]].forEach(([c, texto]) => {
         const fila = document.createElement("div");
@@ -439,9 +633,11 @@
     $("tipo-diseno").addEventListener("change", () => {
       verGrupo();
       // Muestra en la vista previa el cartel que se está pintando.
-      mostrar({ papel: "nuevo", prime: "prime", plata: "plata", oro: "oro", follow: "follow", castigo: "castigo", novas: "novas" }[$("tipo-diseno").value]);
+      mostrar({ papel: "nuevo", prime: "prime", plata: "plata", oro: "oro", follow: "follow", castigo: "castigo", novas: "novas", raid: "raid", duelo: "duelo", vip: "vip" }[$("tipo-diseno").value]);
     });
     verGrupo();
+    POSICIONES.forEach(([v, n]) => $("rankingPosicion").appendChild(new Option(n, v)));
+    document.querySelectorAll('#posicion, #rankingPosicion, [data-campo^="posicion_"]').forEach(rejilla);
     function restablecerDiseno(tipos) {
       tipos.forEach((k) => {
         DZ.guardarTextura(k, "");
@@ -453,7 +649,10 @@
         tam.dataset.cambiado = ""; tam.value = 100; tam.pintar();
         document.querySelector(`[data-campo="tituloFuente_${k}"]`).value = "";
         document.querySelector(`[data-campo="textura_${k}"]`).value = "";
+        document.querySelector(`[data-campo="posicion_${k}"]`).value = "";
+        document.querySelector(`[data-campo="tamano_${k}"]`).value = "";
       });
+      document.querySelectorAll("select").forEach((el) => { if (el.pintarRejilla) el.pintarRejilla(); });
       guardarYa();
       $("estado").textContent = "✔ Diseño original restablecido.";
     }
@@ -479,6 +678,86 @@
     }
     opciones($("fuenteTitulo"), T.FUENTES_TITULO);
     opciones($("fuenteTexto"), T.FUENTES_TEXTO);
+    opciones($("mensajeFuente"), [...T.FUENTES_TEXTO, ...T.FUENTES_TITULO]);
+    $("mensajeColor").addEventListener("input", () => { $("mensajeColor").dataset.cambiado = "1"; });
+    $("mensajeColor-reset").onclick = () => { $("mensajeColor").dataset.cambiado = ""; $("mensajeColor").value = "#3a2410"; guardarYa(); };
+
+    // ----- Emotes -----
+    const EM = SeBusca.emotes;
+    function todosLosEmotes() {
+      const vistos = new Set();
+      return [...EM.leerPropios().map((e) => ({ ...e, propio: true })), ...EM.leerCanal()]
+        .filter((e) => !vistos.has(e.nombre) && vistos.add(e.nombre));
+    }
+    function botonEmote(e) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "emote-boton"; b.title = e.nombre;
+      const img = document.createElement("img");
+      img.src = e.url; img.alt = e.nombre; img.loading = "lazy";
+      b.appendChild(img);
+      return b;
+    }
+    function pintarEmotes() {
+      const lista = todosLosEmotes();
+      const gal = $("galeria-emotes");
+      gal.replaceChildren();
+      if (!lista.length) gal.innerHTML = '<span class="vacia">Todavía no hay emotes. Sube uno abajo o abre OBS con la alerta conectada.</span>';
+      lista.forEach((e) => {
+        const b = botonEmote(e);
+        b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(e.nombre).catch(() => {}); $("estado").textContent = `«${e.nombre}»${e.propio ? " (subido por ti)" : ""}`; };
+        if (e.propio) {
+          const x = document.createElement("span");
+          x.className = "quitar"; x.textContent = "✕"; x.title = "Quitar este emote";
+          x.onclick = (ev) => {
+            ev.stopPropagation();
+            EM.guardarPropios(EM.leerPropios().filter((p) => p.nombre !== e.nombre));
+            pintarEmotes();
+            $("estado").textContent = `✔ Emote «${e.nombre}» quitado.`;
+          };
+          b.appendChild(x);
+        }
+        gal.appendChild(b);
+      });
+      document.querySelectorAll("[data-para-emotes]").forEach((g) => {
+        const oculto = document.querySelector(`[data-campo="${g.dataset.paraEmotes}"]`);
+        const elegidos = oculto.value.split(/\s+/).filter(Boolean);
+        g.replaceChildren();
+        if (!lista.length) g.innerHTML = '<span class="vacia">Sin emotes todavía (mira la sección «Emotes»).</span>';
+        lista.forEach((e) => {
+          const b = botonEmote(e);
+          b.classList.toggle("elegido", elegidos.includes(e.nombre));
+          b.setAttribute("aria-pressed", String(elegidos.includes(e.nombre)));
+          b.onclick = () => {
+            let act = oculto.value.split(/\s+/).filter(Boolean);
+            act = act.includes(e.nombre) ? act.filter((n) => n !== e.nombre) : [...act, e.nombre].slice(-6);
+            oculto.value = act.join(" ");
+            pintarEmotes();
+            guardarYa();
+          };
+          g.appendChild(b);
+        });
+      });
+    }
+    $("emote-subir").addEventListener("click", () => {
+      const nombre = $("emote-nombre").value.trim().replace(/\s+/g, "");
+      const f = $("emote-archivo").files[0];
+      if (!nombre) { $("estado").textContent = "✘ Escribe un nombre para el emote (una sola palabra)."; return; }
+      if (!f) { $("estado").textContent = "✘ Elige la imagen o el GIF del emote."; return; }
+      if (f.size > EM.MAX_PROPIO) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 600 KB)."; return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          EM.guardarPropios([...EM.leerPropios().filter((p) => p.nombre !== nombre), { nombre, url: lector.result }]);
+          $("emote-nombre").value = ""; $("emote-archivo").value = "";
+          pintarEmotes();
+          $("estado").textContent = `✔ Emote «${nombre}» añadido. Si alguien lo escribe en un mensaje, saldrá como imagen.`;
+        } catch (_e) {
+          $("estado").textContent = "✘ No cabe más: quita algún emote o usa imágenes más pequeñas.";
+        }
+      };
+      lector.readAsDataURL(f);
+    });
+    globalThis.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("seBusca.emotes")) pintarEmotes(); });
     [...T.FUENTES_TITULO, ...T.FUENTES_TEXTO].forEach((f) => {
       const l = document.createElement("link");
       l.rel = "stylesheet";
@@ -491,7 +770,10 @@
       rellenarTamano();
       document.querySelectorAll("[data-campo]").forEach((el) => {
         const k = el.dataset.campo;
-        if (el.type === "color") {
+        if (k === "mensajeColor") {
+          el.value = g[k] || "#3a2410";
+          el.dataset.cambiado = g[k] ? "1" : "";
+        } else if (el.type === "color") {
           const [c, tipo] = k.split("_");
           el.value = g[k] || colorOriginal(tipo, c + "_");
           el.dataset.cambiado = g[k] ? "1" : "";
@@ -509,6 +791,8 @@
           if (archivo && el.tagName === "SELECT") archivo.hidden = el.value !== "propio";
         }
       });
+      document.querySelectorAll("select").forEach((el) => { if (el.pintarRejilla) el.pintarRejilla(); });
+      pintarEmotes();
       document.querySelectorAll("[data-lista]").forEach((el) => {
         const lista = g[el.dataset.lista] || [];
         el.value = lista[el.dataset.indice] || "";
@@ -552,20 +836,34 @@
       follow: { tipo: "follow", usuario: "Recien_Llegado" },
       castigo: { tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" },
       novas: { tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" },
+      raid: { tipo: "raid", usuario: "BandaDelSur", viewers: 87 },
+      duelo: { tipo: "duelo", usuario: "Pistolera_Rapida", rival: "Vaquero_Lento" },
+      hito: { tipo: "renovacion", tier: "2000", meses: 12, usuario: "Sheriff_Plateado" },
+      fianza: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" },
+      vip: { tipo: "vip", usuario: "Estrella_Fiel" },
+      resubMensaje: { tipo: "renovacion", tier: "1000", meses: 8, usuario: "ElForastero", mensaje: "¡8 meses en la banda! {e1} Gracias por cada directo {e2}" },
+      bitsLargo: { tipo: "bits", bits: 500, usuario: "Pistolero_Bits", mensaje: "{e1} Lapoblet, esto es para que te compres un caballo nuevo, que el de ayer se escapó del saloon otra vez y nadie lo encuentra. ¡Yeehaw! {e2} {e1} Y que viva el pueblo entero, sheriff incluido, aunque nos castigue cada dos por tres {e2}" },
     };
+    // Pone en los mensajes de ejemplo emotes que existan de verdad (si hay).
+    function conEmotes(ev) {
+      if (!ev || !ev.mensaje) return ev;
+      const n = todosLosEmotes().map((e) => e.nombre);
+      const e1 = n[0] || "", e2 = n[1] || n[0] || "";
+      return { ...ev, mensaje: ev.mensaje.replaceAll("{e1}", e1).replaceAll("{e2}", e2).replace(/\s+/g, " ").trim() };
+    }
     let ultimo = "plata";
     function mostrar(nombre) {
       ultimo = nombre || ultimo;
       const w = $("lienzo").contentWindow;
       const forzar = $("ver-real").checked ? {} : { escala: 1, posicion: "centro" };
       w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos: recoger() }, "*");
-      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 60, ...forzar, textos: recoger(), evento: { ...EJEMPLOS[ultimo] } }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 60, ...forzar, textos: recoger(), evento: conEmotes({ ...EJEMPLOS[ultimo] }) }, "*");
     }
     $("lienzo").addEventListener("load", () => mostrar());
 
     // ----- Probar en OBS: la alerta escucha este aviso en el mismo equipo -----
     $("probar-obs").addEventListener("click", () => {
-      const evento = { ...EJEMPLOS[ultimo] };
+      const evento = conEmotes({ ...EJEMPLOS[ultimo] });
       delete evento.plus;
       localStorage.setItem("seBusca.prueba", JSON.stringify({ evento, t: Date.now() }));
       $("estado").textContent = "✔ Enviado a OBS. Si no aparece, abre este panel desde OBS (Paneles → Paneles de navegador personalizados).";
@@ -620,5 +918,6 @@
       $("estado").textContent = a.activo ? "✔ Cumpleaños activados." : "✔ Cumpleaños desactivados.";
     });
   </script>
+<footer style="margin:24px 0 12px;text-align:center;font:12px system-ui,sans-serif;opacity:.6">© 2026 Cb21.IA</footer>
 </body>
 </html>

@@ -68,6 +68,8 @@
     .castigo .foto::after { content: ""; position: absolute; inset: 6px; background: repeating-linear-gradient(90deg, transparent 0 14%, rgba(40, 40, 40, 0.9) 14% 19%); }
     .castigo .foto img { filter: grayscale(0.8); }
     .castigo .nombre { color: #ff9b8a; }
+    .raidc .foto { background: #e2c68c; box-shadow: 0 0 0 4px #8a1a0a; }
+    .raidc .foto img { filter: sepia(0.6); }
     .vacio { font-size: 34px; text-align: center; max-width: 900px; margin: 60px 0; }
   </style>
 </head>
@@ -75,6 +77,7 @@
   <div id="rodillo"></div>
 
   <script src="js/recompensa.js"></script>
+  <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
   <script src="js/historial.js"></script>
@@ -144,6 +147,10 @@
       if (r.tipo === "cumple") return "cumple";
       if (r.tipo === "follow") return "seguidor";
       if (r.tipo === "castigo" || r.tipo === "novas") return "castigo";
+      if (r.tipo === "vip" || r.tipo === "vipnuevo") return "t3 vipc";
+      if (r.tipo === "raid") return "raidc";
+      if (r.tipo === "duelo") return "t1";
+      if (r.tipo === "chat") return "t2";
       return `t${r.tier}${r.prime ? " prime" : ""}`;
     }
 
@@ -153,8 +160,13 @@
       if (r.tipo === "regalado") return "Capturado con una sub de regalo";
       if (r.tipo === "cumple") return "¡Cumplió años en pleno directo!";
       if (r.tipo === "follow") return "Llegó al pueblo";
+      if (r.tipo === "castigo" && r.liberado) return "Castigado… pero alguien pagó su fianza";
       if (r.tipo === "castigo") return r.mensaje ? `Castigado: ${r.mensaje}` : "Castigado sin salir del saloon";
+      if (r.tipo === "vip" || r.tipo === "vipnuevo") return "★ Sheriff del pueblo";
+      if (r.tipo === "raid") return `Asaltó el pueblo con ${formatearNumero(r.cantidad || 1)} forajidos`;
+      if (r.tipo === "duelo") return `${r.victorias} ${r.victorias === 1 ? "duelo ganado" : "duelos ganados"}`;
       if (r.tipo === "novas") return r.mensaje ? `No va: ${r.mensaje}` : "Encadenado: no va";
+      if (r.tipo === "chat") return r.dato;
       const quien = r.prime ? "Prime" : `Tier ${r.tier}`;
       return r.meses > 1 ? `${quien} · ${r.meses} meses en la banda` : `${quien} · se une a la banda`;
     }
@@ -183,13 +195,17 @@
         if (r.tipo === "bits") el("div", "dato", `${formatearNumero(r.cantidad)} bits`, c);
         else if (r.tipo === "regalo") el("div", "dato", `${r.cantidad} regaladas`, c);
         else if (r.tipo === "novas") el("div", "dato", "no va", c);
+        else if (r.tipo === "raid") el("div", "dato", `${formatearNumero(r.cantidad || 1)} forajidos`, c);
+        else if (r.tipo === "duelo") el("div", "dato", `${r.victorias} ${r.victorias === 1 ? "victoria" : "victorias"}`, c);
+        else if (r.tipo === "chat") el("div", "dato", r.dato, c);
+        else if (r.tipo === "castigo" && r.liberado) el("div", "dato", "liberado", c);
         else if (r.meses > 1) el("div", "dato", `${r.meses} meses`, c);
       });
     }
 
-    function seccion(titulo, lista, padre) {
+    function seccion(titulo, lista, padre, sinCuenta) {
       if (!lista.length) return;
-      el("div", "seccion", `${titulo}${lista.length > 1 ? ` · ${lista.length}` : ""}`, padre);
+      el("div", "seccion", `${titulo}${lista.length > 1 && !sinCuenta ? ` · ${lista.length}` : ""}`, padre);
       if (lista.length >= agruparDesde) cuadricula(lista, padre);
       else lista.forEach((r) => ficha(r, padre));
     }
@@ -214,6 +230,39 @@
       return lista;
     }
 
+    /** Top del chat de este directo: más mensajes y más emotes (lo cuenta la alerta). */
+    async function rankingChat() {
+      let d = null;
+      if (config.demo) {
+        d = { usuarios: {
+          bala_perdida: { nombre: "Bala_Perdida", mensajes: 412, emotes: 96 },
+          saloongirl: { nombre: "SaloonGirl", mensajes: 351, emotes: 233 },
+          coyote_fiel: { nombre: "Coyote_Fiel", mensajes: 298, emotes: 41 },
+          tumbleweed: { nombre: "Tumbleweed", mensajes: 120, emotes: 187 },
+          polvorilla: { nombre: "Polvorilla", mensajes: 87, emotes: 150 },
+        } };
+      } else {
+        try { d = JSON.parse(localStorage.getItem("seBusca.chat.ranking") || "null"); } catch (_e) { d = null; }
+        // Solo vale si es de hoy (menos de 14 horas).
+        if (d && Date.now() - (d.inicio || 0) > 14 * 3600 * 1000) d = null;
+      }
+      if (!d) return { charlatanes: [], emotes: [] };
+      const puestos = Math.max(1, Math.min(10, Number(textos.creditosChatPuestos) || 3));
+      const todos = Object.entries(d.usuarios || {}).map(([login, u]) => ({ ...u, login, usuario: u.nombre, tipo: "chat" }));
+      const medallas = ["🥇", "🥈", "🥉"];
+      const top = (campo, palabra) => todos.filter((u) => u[campo] > 0).sort((a, b) => b[campo] - a[campo]).slice(0, puestos)
+        .map((u, i) => ({ ...u, dato: `${medallas[i] || `${i + 1}.º`} ${formatearNumero(u[campo])} ${u[campo] === 1 ? palabra[0] : palabra[1]}` }));
+      const charlatanes = textos.creditosCharlatanSeccion !== "no" ? top("mensajes", ["mensaje", "mensajes"]) : [];
+      const emotes = textos.creditosEmotesSeccion !== "no" ? top("emotes", ["emote", "emotes"]) : [];
+      if (config.clientId && config.token && (charlatanes.length || emotes.length)) {
+        const cliente = SeBusca.crearClienteTwitch({ clientId: config.clientId, token: config.token, canal: config.canal });
+        const fotos = new Map();
+        await Promise.all([...new Set([...charlatanes, ...emotes].map((u) => u.login))].map(async (l) => fotos.set(l, await cliente.obtenerAvatar(l))));
+        [...charlatanes, ...emotes].forEach((u) => { u.avatar = fotos.get(u.login); });
+      }
+      return { charlatanes, emotes };
+    }
+
     function demoMas() {
       const extra = [];
       ["Cuatrero77", "LaDiligencia", "Tumbleweed", "Polvorilla", "Rio_Grande", "Coyote_Fiel", "Bala_Perdida", "SaloonGirl"].forEach((u, i) =>
@@ -221,13 +270,17 @@
       ["Recien_Llegado", "Forastera_22", "Mirón_del_Pueblo", "Vaquerito"].forEach((u) => extra.push({ tipo: "follow", usuario: u }));
       extra.push({ tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" });
       extra.push({ tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" });
+      extra.push({ tipo: "vip", usuario: "Estrella_Fiel" }, { tipo: "vipnuevo", usuario: "Nueva_Ley" });
+      extra.push({ tipo: "raid", usuario: "BandaDelSur", cantidad: 87 });
+      extra.push({ tipo: "duelo", usuario: "Pistolera_Rapida" }, { tipo: "duelo", usuario: "Pistolera_Rapida" }, { tipo: "duelo", usuario: "Vaquero_Lento" });
       return extra.map((r, i) => ({ ...r, id: "x" + i, moneda: "propia", fecha: new Date().toISOString() }));
     }
 
     async function montar() {
       const desde = config.demo ? new Date(0) : await inicioDelDirecto();
       const todos = config.demo ? [...demoDatos(), ...demoMas()] : historial.desde(desde);
-      const registros = todos.filter((r) => !["follow", "castigo", "novas"].includes(r.tipo))
+      const ESPECIALES = ["follow", "castigo", "novas", "raid", "duelo", "fianza", "vip", "vipnuevo"];
+      const registros = todos.filter((r) => !ESPECIALES.includes(r.tipo))
         .sort((a, b) => (b.tier - a.tier) || ((b.recompensa || 0) - (a.recompensa || 0)));
       const castigados = textos.castigosEnCreditos === "si" || config.demo
         ? todos.filter((r) => r.tipo === "castigo" || r.tipo === "novas") : [];
@@ -256,6 +309,25 @@
       seccion("PISTOLEROS DEL SALOON", bits, rodillo);
       seccion("🎂 CUMPLEAÑOS DEL DÍA", cumples, rodillo);
       seccion("FORASTEROS NUEVOS", seguidores, rodillo);
+      // Sheriffs: cada VIP una vez; raids; ganadores de duelos con sus victorias.
+      const unicos = (lista) => [...new Map(lista.map((r) => [String(r.login || r.usuario).toLowerCase(), r])).values()];
+      if (textos.creditosVipSeccion !== "no") seccion(textos.creditosVip, unicos(todos.filter((r) => r.tipo === "vip" || r.tipo === "vipnuevo")), rodillo);
+      if (textos.creditosRaidsSeccion !== "no") seccion(textos.creditosRaids, todos.filter((r) => r.tipo === "raid"), rodillo);
+      if (textos.creditosDuelosSeccion !== "no") {
+        const victorias = new Map();
+        todos.filter((r) => r.tipo === "duelo").forEach((r) => {
+          const k = String(r.login || r.usuario).toLowerCase();
+          const v = victorias.get(k) || { ...r, victorias: 0 };
+          v.victorias++;
+          victorias.set(k, v);
+        });
+        seccion(textos.creditosDuelos, [...victorias.values()].sort((a, b) => b.victorias - a.victorias), rodillo);
+      }
+      const chat = await rankingChat();
+      seccion(textos.creditosCharlatan, chat.charlatanes, rodillo, true);
+      seccion(textos.creditosEmotes, chat.emotes, rodillo, true);
+      const liberados = new Set(todos.filter((r) => r.tipo === "fianza").map((r) => String(r.login || r.usuario).toLowerCase()));
+      castigados.forEach((r) => { r.liberado = liberados.has(String(r.login || r.usuario).toLowerCase()); });
       seccion(textos.creditosCastigos, castigados, rodillo);
 
       if (registros.length) {

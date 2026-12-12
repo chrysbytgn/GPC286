@@ -59,12 +59,24 @@
   let ultimoEvento = 0;
 
   // Tamaño y posición del cartel dentro de la fuente de 1920×1080.
-  function aplicarDisposicion() {
-    const pos = String(config.posicion).toLowerCase();
+  function aplicarDisposicion(propia) {
+    // propia = tamaño/posición elegidos solo para un tipo de cartel (panel → Diseño).
+    const pos = String((propia && propia.posicion) || config.posicion).toLowerCase();
     const vertical = pos.includes("arriba") ? "start" : pos.includes("abajo") ? "end" : "center";
     const horizontal = pos.includes("izquierda") ? "start" : pos.includes("derecha") ? "end" : "center";
     escenario.style.placeItems = `${vertical} ${horizontal}`;
-    escenario.style.setProperty("--escala", config.escala);
+    escenario.style.setProperty("--escala", (propia && propia.escala) || config.escala);
+  }
+  // Antes de cada cartel: si ese tipo tiene su propio sitio o tamaño, se usa.
+  function disponerPara(datos) {
+    if (forzado && (forzado.escala || forzado.posicion)) return aplicarDisposicion();
+    const t = global.SeBusca.mezclarTextos(textos);
+    const k = global.SeBusca.diseno.grupoDe(datos.estilo);
+    const tam = Number(t["tamano_" + k]);
+    aplicarDisposicion({
+      posicion: t["posicion_" + k] || "",
+      escala: tam >= 20 && tam <= 150 ? tam / 100 : 0,
+    });
   }
   // Diseño del panel de ajustes: colores, textura, tamaño y posición.
   // El tamaño y la posición del panel mandan sobre los de la dirección.
@@ -188,8 +200,22 @@
     }
     if (datos.rango) cuerpo.appendChild(crearElemento("div", "rango", `— ${datos.rango} —`));
     cuerpo.appendChild(crearElemento("div", "delito", datos.delito));
-    if (datos.mensaje) {
-      cuerpo.appendChild(crearElemento("div", "mensaje", `«${datos.mensaje}»`));
+    const tMsg = global.SeBusca.mezclarTextos(textos);
+    const verMensaje = tMsg.mensajes === "si" || (tMsg.mensajes === "subs" && datos.tipo !== "bits") ||
+      (tMsg.mensajes === "bits" && datos.tipo === "bits") || ["castigo", "novas"].includes(datos.tipo);
+    if (datos.mensaje && verMensaje) {
+      // Mensaje de la resub o de los bits, con sus emotes como imagen.
+      const msg = crearElemento("div", "mensaje", "");
+      global.SeBusca.emotes.pintarMensaje(msg, datos.mensaje, datos.emotesMensaje, true);
+      const largo = datos.mensaje.length;
+      if (largo > 70) msg.classList.add("largo");
+      if (largo > 110) msg.classList.add("muy-largo");
+      const tam = Number(tMsg.mensajeTam) || 100;
+      if (tam !== 100) msg.style.fontSize = `calc(var(--msg-base, 15px) * ${tam / 100})`;
+      if (tMsg.mensajeColor) msg.style.color = tMsg.mensajeColor;
+      if (tMsg.mensajeFuente) msg.style.fontFamily = `"${tMsg.mensajeFuente}", var(--fuente-texto)`;
+      msg.style.setProperty("--lineas", String(Number(tMsg.mensajeLineas) || 3));
+      cuerpo.appendChild(msg);
     }
 
     let cifra = null;
@@ -302,6 +328,33 @@
     }, retraso);
   }
 
+  // Emotes de adorno elegidos en Ajustes → Diseño para este tipo de cartel.
+  function ponerEmotes(cartel, datos) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    const k = global.SeBusca.diseno.grupoDe(datos.estilo);
+    const nombres = String(t["emotes_" + k] || "").split(/\s+/).filter(Boolean);
+    if (!nombres.length) return;
+    const tabla = global.SeBusca.emotes.mapa();
+    const urls = nombres.map((n) => tabla.get(n)).filter(Boolean);
+    if (!urls.length) return;
+    const modo = t["emotesModo_" + k] || "esquinas";
+    const caja = crearElemento("div", `adorno-emotes ${modo}`, "");
+    caja.style.setProperty("--emote", `${Number(t.emotesTam) || 56}px`);
+    const cuantos = modo === "lluvia" ? 18 : modo === "esquinas" ? 4 : Math.min(urls.length, 6);
+    for (let i = 0; i < cuantos; i++) {
+      const img = document.createElement("img");
+      img.src = urls[i % urls.length];
+      img.alt = "";
+      if (modo === "lluvia") {
+        img.style.left = `${Math.random() * 100}%`;
+        img.style.animationDelay = `${0.6 + Math.random() * 3}s`;
+        img.style.animationDuration = `${2.5 + Math.random() * 2}s`;
+      }
+      caja.appendChild(img);
+    }
+    cartel.appendChild(caja);
+  }
+
   function reproducirSonido(datos) {
     if (config.mudo) return;
     // Un sonido=... en la URL sustituye a los sonidos por tier del panel.
@@ -326,6 +379,7 @@
       datos.monedaNombre = m.nombre;
       datos.monedaIcono = config.icono || null;
       datos.plus = calcularPlus(evento);
+      datos.emotesMensaje = evento.emotesMensaje || [];
       const tAj = global.SeBusca.mezclarTextos(textos);
       datos.esVip = tAj.vipInsignia !== "no" && Boolean(datos.login) && vips.has(String(datos.login).toLowerCase()) &&
         !["vip", "vipnuevo"].includes(datos.tipo);
@@ -337,7 +391,9 @@
           objetivoAlcanzado: Boolean(datos.plus && datos.plus.alcanzado),
         });
       }
+      disponerPara(datos);
       const { cartel, cifra } = construirDom(datos, evento.avatar);
+      ponerEmotes(cartel, datos);
       if (datos.hito) {
         cartel.appendChild(crearElemento("div", "cinta-objetivo cinta-hito", datos.cintaHito));
         cartel.classList.add("objetivo");
@@ -585,8 +641,31 @@
     procesarCola();
   }
 
+  // Ranking del chat de este directo (mensajes y emotes por persona) para los créditos.
+  let estadisticas = null;
+  let guardarEstadisticas = null;
+  function contarChat(m, t) {
+    const login = String(m.login || "").toLowerCase();
+    const bots = new Set([...BOTS, ...String(t.chatBots || "").toLowerCase().split(/[\s,]+/).filter(Boolean)]);
+    if (!login || m.esEmisor || bots.has(login)) return;
+    if (!estadisticas || estadisticas.sesion !== sesionDirecto) {
+      try { estadisticas = JSON.parse(localStorage.getItem("seBusca.chat.ranking") || "null"); } catch (_e) { estadisticas = null; }
+      if (!estadisticas || estadisticas.sesion !== sesionDirecto) estadisticas = { sesion: sesionDirecto, inicio: Date.now(), usuarios: {} };
+    }
+    const u = estadisticas.usuarios[login] || (estadisticas.usuarios[login] = { nombre: m.nombre || login, mensajes: 0, emotes: 0 });
+    u.mensajes++;
+    u.emotes += Number(m.emotes) || 0;
+    if (!guardarEstadisticas) {
+      guardarEstadisticas = setTimeout(() => {
+        guardarEstadisticas = null;
+        try { localStorage.setItem("seBusca.chat.ranking", JSON.stringify(estadisticas)); } catch (_e) { /* sin sitio */ }
+      }, 3000);
+    }
+  }
+
   function alChat(m) {
     const t = global.SeBusca.mezclarTextos(textos);
+    contarChat(m, t);
     if (m.esVip) saludarVip(m);
     const primera = m.texto.trim().split(/\s+/)[0].toLowerCase();
     if (primera === String(t.comandoDuelo).trim().toLowerCase()) {
@@ -673,5 +752,13 @@
     };
     sincronizarVips();
     setInterval(sincronizarVips, 10 * 60 * 1000);
+
+    // Emotes del canal: se guardan para el panel de ajustes y los mensajes.
+    const sincronizarEmotes = async () => {
+      const lista = await cliente.obtenerEmotes();
+      if (lista) global.SeBusca.emotes.guardarCanal(lista);
+    };
+    sincronizarEmotes();
+    setInterval(sincronizarEmotes, 30 * 60 * 1000);
   }
 })(globalThis);
