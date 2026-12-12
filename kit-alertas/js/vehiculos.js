@@ -99,7 +99,6 @@
       ? `<image href="${url}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hueco-${n})"/>`
       : `<g clip-path="url(#hueco-${n})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c9c4b8"/><circle cx="${x + w / 2}" cy="${y + h * 0.42}" r="${w * 0.2}" fill="#3d3a35"/><ellipse cx="${x + w / 2}" cy="${y + h}" rx="${w * 0.38}" ry="${h * 0.34}" fill="#3d3a35"/></g>`);
   }
-  const sombra = (n, cx, cy, rx) => `<defs><radialGradient id="sombra-${n}"><stop offset="0" stop-color="#000" stop-opacity="0.4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="20" fill="url(#sombra-${n})"/>`;
 
   // Nave espacial con cúpula de cristal y llamas del motor.
   function nave(url) {
