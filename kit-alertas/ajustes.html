@@ -464,6 +464,27 @@
       </fieldset>
 
       <fieldset>
+        <legend>♿ Accesibilidad y anti-spam</legend>
+        <small>Para directos tranquilos y para quien se marea con los destellos. El volumen de cada tipo de cartel está justo arriba, en «Sonidos».</small>
+        <label for="menosMovimiento">Menos movimiento y sin destellos</label>
+        <select id="menosMovimiento" data-campo="menosMovimiento">
+          <option value="auto">Automático (si el equipo lo tiene pedido)</option>
+          <option value="si">Sí: los carteles aparecen y se van suavemente, sin cosas que caigan ni parpadeos</option>
+          <option value="no">No: animaciones completas</option>
+        </select>
+        <label for="colaPrioridad">Si llegan muchos carteles a la vez</label>
+        <select id="colaPrioridad" data-campo="colaPrioridad">
+          <option value="si">Primero subs, regalos y raids; después lo demás</option>
+          <option value="no">En el orden en que llegan</option>
+        </select>
+        <div class="doble">
+          <div><label for="colaMaxima">Máximo de carteles esperando</label><input id="colaMaxima" data-campo="colaMaxima" type="number" min="3" max="50"></div>
+          <div><label for="repeticionSegundos">Segundos sin repetir lo mismo</label><input id="repeticionSegundos" data-campo="repeticionSegundos" type="number" min="0" max="600"></div>
+        </div>
+        <small>Si hay más carteles esperando que el máximo, se saltan los follows, los <code>!lurk</code> y similares (nunca subs, raids ni bits). «Sin repetir»: si la misma persona provoca el mismo cartel (por ejemplo, <code>!lurk</code> o un castigo) antes de esos segundos, no sale otra vez. Pon 0 para no limitar.</small>
+      </fieldset>
+
+      <fieldset>
         <legend>Tipografías</legend>
         <small>Cambia el tipo de letra. Mira la vista previa para ver cómo queda.</small>
         <div class="doble">

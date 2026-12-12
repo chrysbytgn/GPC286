@@ -503,11 +503,55 @@
     };
   }
 
+  // --- Cola: prioridad y anti-spam (Ajustes → Accesibilidad y anti-spam) ---
+  const PRIORIDAD = { nuevo: 3, renovacion: 3, regalo: 3, regalado: 3, raid: 3, hito: 2, bits: 2, vipnuevo: 2, vip: 2, castigo: 2, novas: 2, duelo: 2, fianza: 2, objetivo: 2 };
+  const prioridad = (e) => PRIORIDAD[e.tipo] || 1;
+  /** Siguiente cartel: con la cola llena pasan antes subs y raids. */
+  function sacarSiguiente() {
+    const t = global.KitAlertas.mezclarTextos(textos);
+    if (t.colaPrioridad === "no" || cola.length < 3) return cola.shift();
+    let mejor = 0;
+    cola.forEach((e, i) => { if (prioridad(e) > prioridad(cola[mejor])) mejor = i; });
+    return cola.splice(mejor, 1)[0];
+  }
+  /** Con demasiados carteles esperando se descartan los menos importantes. */
+  function recortarCola() {
+    const t = global.KitAlertas.mezclarTextos(textos);
+    const max = Math.max(3, Number(t.colaMaxima) || 10);
+    while (cola.length > max) {
+      let peor = -1;
+      cola.forEach((e, i) => { if (prioridad(e) === 1 && (peor < 0)) peor = i; });
+      if (peor < 0) break; // nunca se tiran subs, raids ni bits
+      cola.splice(peor, 1);
+    }
+  }
+  const ultimasVeces = new Map();
+  /** Misma persona y mismo tipo de cartel en pocos segundos: no se repite. */
+  function esRepeticion(evento) {
+    if (prioridad(evento) === 3 || evento.tipo === "bits" || evento.prueba) return false;
+    const t = global.KitAlertas.mezclarTextos(textos);
+    const seg = Number(t.repeticionSegundos);
+    if (!(seg > 0)) return false;
+    const clave = evento.tipo + ":" + String(evento.login || evento.usuario || "").toLowerCase();
+    const ahora = Date.now();
+    if (ahora - (ultimasVeces.get(clave) || 0) < seg * 1000) return true;
+    ultimasVeces.set(clave, ahora);
+    return false;
+  }
+  function aplicarAccesibilidad() {
+    if (typeof document === "undefined") return;
+    const t = global.KitAlertas.mezclarTextos(textos);
+    const reducir = t.menosMovimiento === "si" || (t.menosMovimiento !== "no" && global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    document.documentElement.classList.toggle("menos-movimiento", Boolean(reducir));
+  }
+
   async function procesarCola() {
     if (mostrando) return;
     mostrando = true;
     while (cola.length) {
-      await mostrar(cola.shift());
+      aplicarAccesibilidad();
+      recortarCola();
+      await mostrar(sacarSiguiente());
       await new Promise((r) => setTimeout(r, 400));
     }
     mostrando = false;
@@ -542,6 +586,7 @@
     }
     if (evento.tipo === "regalado" && config.regalos !== "individual") return;
     if (evento.tipo === "regalo" && config.regalos === "individual") return;
+    if (esRepeticion(evento)) return;
     cola.push(evento);
     procesarCola();
   }
