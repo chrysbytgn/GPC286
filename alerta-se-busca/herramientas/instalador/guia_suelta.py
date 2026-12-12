@@ -44,6 +44,7 @@ def script(codigo):
 def alerta_suelta():
     html = leer("index.html")
     html = html.replace('<link rel="stylesheet" href="estilos.css">', "<style>\n" + leer("estilos.css") + "\n</style>")
+    html = html.replace('<link rel="stylesheet" href="temporada.css">', "<style>\n" + leer("temporada.css") + "\n</style>")
     imagenes = {f"img/sheriff/{j}-{p}.png": png64(f"img/sheriff/{j}-{p}.png")
                 for j in ("chaleco", "clasica") for p in ("castigo", "raid", "vip", "duelo")}
     imagenes["img/diligencia-coche.png"] = png64("img/diligencia-coche.png")
@@ -68,7 +69,8 @@ def main(salida):
     guia = guia.replace('<link rel="icon" href="herramientas/icono.ico">', "")
     guia = re.sub(r'<script src="([^"]+)"></script>', lambda m: script(leer(m.group(1))), guia)
     for ruta, ancho, jpeg in (("ejemplos/tres-tiers.png", 1100, True), ("ejemplos/sheriff.png", None, False),
-                              ("ejemplos/diligencia.png", None, False)):
+                              ("ejemplos/diligencia.png", None, False),
+                              ("ejemplos/ambientaciones.jpg", None, True)):
         guia = guia.replace(f'src="{ruta}"', f'src="{png64(ruta, ancho, jpeg)}"')
     # Las demos cargan la alerta desde un blob (con #demo=1 para el modo de ejemplo).
     cargar = (

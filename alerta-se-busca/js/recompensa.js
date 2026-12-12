@@ -195,6 +195,12 @@
     volumenNoVas: "60",
     // Lapoblet sheriff junto al cartel: sheriff_<tipo> "" = según el tipo
     // (sí en castigo, no vas, raid, VIP y duelo), "si" o "no".
+    // Ambientación de temporada: auto (por fechas), no, o un tema fijo.
+    temporadaModo: "auto",
+    temporadaIntensidad: "media", // baja | media | alta
+    temporadaParticulas: "si",
+    temporadaCreditos: "si",
+    temporadaFechas: "",
     sheriffJuego: "chaleco", // chaleco (con chaleco y pañuelo) | clasica
     // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.

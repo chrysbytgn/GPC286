@@ -79,7 +79,7 @@
     .placa { font: 22px "Rye", Georgia, serif; text-align: center; padding: 18px; border-radius: 14px; color: #3d2603; background: linear-gradient(135deg, #b88a1e, #f7dc84 40%, #c99a2a 60%, #f5d36b); }
     .solo-imprimir, .portada-imprimir { display: none; }
     /* ----- Versión para imprimir (PDF): compacta, a dos columnas ----- */
-    body.imprimir { background: #fff; font-size: 8.8pt; line-height: 1.33; }
+    body.imprimir { background: #fff; font-size: 8.4pt; line-height: 1.3; }
     body.imprimir .todo { display: block; max-width: none; padding: 0; }
     body.imprimir aside, body.imprimir .navegar, body.imprimir .demo-caja, body.imprimir .no-imprimir,
     body.imprimir button.ver, body.imprimir .botones, body.imprimir td:has(> button.ver), body.imprimir th:empty { display: none !important; }
@@ -99,7 +99,7 @@
     body.imprimir th, body.imprimir td { padding: 1mm 1.2mm; }
     body.imprimir code { padding: 0 1mm; font-size: 8pt; }
     body.imprimir .consejo, body.imprimir .ojo { margin: 1.5mm 0; padding: 1.5mm 2.5mm; font-size: 8.3pt; break-inside: avoid; }
-    body.imprimir .solo-imprimir { display: block; width: 100%; max-height: 44mm; object-fit: contain; margin: 1.5mm 0 2mm; border-radius: 2mm; break-inside: avoid; }
+    body.imprimir .solo-imprimir { display: block; width: 100%; max-height: 38mm; object-fit: contain; margin: 1.5mm 0 2mm; border-radius: 2mm; break-inside: avoid; }
     body.imprimir .pregunta { margin: 1mm 0; padding: 1mm 2mm; break-inside: avoid; background: #faf3e2; }
     body.imprimir .pregunta p { margin: 0 0 1mm; }
     body.imprimir .pregunta button { display: none; }
@@ -258,6 +258,36 @@
         <div class="consejo no-imprimir">💡 Prueba <code data-cmd="comandoNoFoto">!nofoto</code> en el chat de práctica del capítulo «Comandos del chat».</div>
       </section>
 
+      <section class="capitulo" data-id="temporadas" data-para="todos" data-titulo="Ambientación de temporada">
+        <h2>Ambientación de temporada</h2>
+        <p>Los carteles pueden <b>vestirse según la época del año</b> sin dejar de ser del Oeste: adornos en las esquinas y cosas que caen o flotan alrededor (flores, nieve, lluvia, murciélagos, corazones, confeti…). Por defecto cambia <b>sola según la fecha</b>.</p>
+        <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
+        <img class="solo-imprimir" src="ejemplos/ambientaciones.jpg" alt="Los ocho ambientes de temporada">
+        <table>
+          <tr><th>Ambiente</th><th>Fechas (de serie)</th><th>Qué sale</th><th></th></tr>
+          <tr><td>🌸 Primavera</td><td>21/03 – 20/06</td><td>Guirnalda de flores, flores y mariposas</td><td><button class="ver" data-ev="nuevo" data-tema="primavera">Ver</button></td></tr>
+          <tr><td>🏐 Verano</td><td>21/06 – 22/09</td><td>Sol, pelotas de playa, sandías y gafas de sol</td><td><button class="ver" data-ev="plata" data-tema="verano">Ver</button></td></tr>
+          <tr><td>🍂 Otoño</td><td>23/09 – 20/12</td><td>Hojas cayendo y setas</td><td><button class="ver" data-ev="oro" data-tema="otono">Ver</button></td></tr>
+          <tr><td>❄️ Invierno</td><td>21/12 – 20/03</td><td>Nieve, lluvia y muñeco de nieve</td><td><button class="ver" data-ev="nuevo" data-tema="invierno">Ver</button></td></tr>
+          <tr><td>🎃 Halloween</td><td>24/10 – 01/11</td><td>Calabaza, telaraña, fantasmas y murciélagos</td><td><button class="ver" data-ev="nuevo" data-tema="halloween">Ver</button></td></tr>
+          <tr><td>🎄 Navidad</td><td>15/12 – 06/01</td><td>Luces, gorro de Papá Noel, regalos y nieve</td><td><button class="ver" data-ev="plata" data-tema="navidad">Ver</button></td></tr>
+          <tr><td>💘 San Valentín</td><td>12/02 – 15/02</td><td>Corazones y rosas que suben</td><td><button class="ver" data-ev="oro" data-tema="sanvalentin">Ver</button></td></tr>
+          <tr><td>🎆 Año Nuevo</td><td>30/12 – 02/01</td><td>Fuegos artificiales, confeti y brindis</td><td><button class="ver" data-ev="nuevo" data-tema="anonuevo">Ver</button></td></tr>
+        </table>
+        <p>Las fiestas mandan sobre la estación: en Navidad sale Navidad aunque sea invierno.</p>
+        <h3>Cómo se cambia</h3>
+        <span class="para">Para Lapoblet</span>
+        <ol>
+          <li>Ajustes → <b>«Ambientación de temporada»</b>.</li>
+          <li><b>Ambientación:</b> «Automática (según la fecha)», una fija (por ejemplo, Halloween toda la semana) o «Ninguna».</li>
+          <li><b>Cantidad de cosas cayendo:</b> poca, normal o mucha.</li>
+          <li><b>Cosas cayendo en los carteles:</b> sí o no (con «no» solo quedan los adornos de las esquinas).</li>
+          <li><b>También en los créditos:</b> la nieve o las flores caen por toda la pantalla de créditos.</li>
+          <li>Para cambiar las fechas, abre «Cambiar las fechas de la ambientación automática» y edita la línea, por ejemplo <code>halloween 20/10-02/11</code>.</li>
+        </ol>
+        <div class="consejo">💡 La ambientación se ve en todos los carteles: subs, bits, raids, castigos, duelos… y no tapa el nombre ni la recompensa.</div>
+      </section>
+
       <section class="capitulo" data-id="streamdeck" data-para="todos" data-titulo="Stream Deck">
         <h2>Stream Deck</h2>
         <p>Los comandos con un botón, sin escribir:</p>
@@ -284,6 +314,7 @@
           <tr><td>Cambiar sonidos y volumen</td><td>Ajustes → Sonidos</td></tr>
           <tr><td>Añadir mis emotes</td><td>Ajustes → Emotes</td></tr>
           <tr><td>Quitar la foto de alguien que no quiere salir</td><td>Ajustes → Privacidad (o <code>!nofoto @usuario</code>)</td></tr>
+          <tr><td>Poner nieve, flores, Halloween, Navidad…</td><td>Ajustes → Ambientación de temporada</td></tr>
           <tr><td>Encender o apagar extras</td><td>Ajustes → Extras del directo</td></tr>
           <tr><td>Cambiar la moneda (poblets, puntos, bits…)</td><td>Asistente de instalación → paso 5</td></tr>
         </table>
@@ -360,11 +391,13 @@
       fianza: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" },
       lurk: { tipo: "lurk", usuario: "Sombra_Silenciosa" },
     };
-    function enviar(marco, evento) {
+    function enviar(marco, evento, tema) {
       const w = marco.contentWindow;
       const forzar = { escala: 1, posicion: "centro" };
-      w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos: SeBusca.textos.leer() }, "*");
-      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 12, ...forzar, textos: SeBusca.textos.leer(), evento }, "*");
+      const textos = SeBusca.textos.leer();
+      if (tema) Object.assign(textos, { temporadaModo: tema, temporadaParticulas: "si", temporadaIntensidad: "alta" });
+      w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 12, ...forzar, textos, evento }, "*");
     }
     function escalar() {
       document.querySelectorAll(".demo-caja").forEach((c) => {
@@ -375,7 +408,7 @@
     addEventListener("resize", escalar);
     document.querySelectorAll("button.ver").forEach((b) => b.addEventListener("click", () => {
       const marco = b.closest("section").querySelector("iframe.demo");
-      enviar(marco, { ...EV[b.dataset.ev] });
+      enviar(marco, { ...EV[b.dataset.ev] }, b.dataset.tema);
       marco.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }));
 

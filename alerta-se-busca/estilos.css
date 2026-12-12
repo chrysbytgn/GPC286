@@ -654,3 +654,4 @@ html, body {
 @keyframes pata { from { transform: rotate(-24deg); } to { transform: rotate(26deg); } }
 @keyframes latigo { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-18deg); } 90% { transform: rotate(8deg); } }
 @keyframes polvo { from { opacity: 0.9; transform: translate(0, 0) scale(0.4); } to { opacity: 0; transform: translate(-60px, -30px) scale(1.8); } }
+

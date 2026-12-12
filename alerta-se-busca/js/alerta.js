@@ -434,6 +434,7 @@
       const { cartel, cifra } = construirDom(datos, evento.avatar);
       ponerEmotes(cartel, datos);
       ponerSheriff(cartel, datos);
+      if (global.SeBusca.temporada) global.SeBusca.temporada.decorar(cartel, global.SeBusca.mezclarTextos(textos));
       if (datos.hito) {
         cartel.appendChild(crearElemento("div", "cinta-objetivo cinta-hito", datos.cintaHito));
         cartel.classList.add("objetivo");

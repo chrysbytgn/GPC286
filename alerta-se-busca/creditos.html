@@ -72,6 +72,7 @@
     .raidc .foto img { filter: sepia(0.6); }
     .vacio { font-size: 34px; text-align: center; max-width: 900px; margin: 60px 0; }
   </style>
+  <link rel="stylesheet" href="temporada.css">
 </head>
 <body>
   <div id="rodillo"></div>
@@ -83,6 +84,7 @@
   <script src="js/privacidad.js"></script>
   <script src="js/historial.js"></script>
   <script src="js/twitch.js"></script>
+  <script src="js/temporada.js"></script>
   <script>
     "use strict";
     const { historial, formatearNumero } = SeBusca;
@@ -357,6 +359,7 @@
     async function rodar() {
       await document.fonts.ready;
       const rodillo = await montar();
+      if (!document.querySelector(".temporada-pagina")) SeBusca.temporada.ambientarPagina(textos);
       const fin = rodillo.querySelector(".final");
       // Sin repetir, el rodillo se detiene con el agradecimiento en el centro.
       const alto = config.repetir || !fin

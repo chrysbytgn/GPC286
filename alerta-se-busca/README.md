@@ -94,6 +94,12 @@ En **Ajustes → Privacidad** hay una lista de gente que no quiere que salga su 
 
 Desde el chat: `!nofoto` (cada uno para sí mismo), `!sifoto` para deshacerlo, y Lapoblet o sus mods `!nofoto @usuario`. Los comandos se pueden renombrar en Ajustes.
 
+## Ambientación de temporada
+
+Los carteles se visten según la época sin perder el estilo del Oeste: adornos en las esquinas y cosas que caen o flotan (flores y mariposas en primavera; sol y pelotas de playa en verano; hojas en otoño; nieve y lluvia en invierno; calabazas y murciélagos en Halloween; luces, gorro y nieve en Navidad; corazones en San Valentín; confeti en Año Nuevo). Por defecto cambia sola según la fecha; las fiestas mandan sobre la estación.
+
+En **Ajustes → Ambientación de temporada** se elige: automática, una fija o ninguna; cantidad (poca, normal, mucha); si caen cosas o solo adornos; si también sale en los créditos; y las fechas de cada ambiente (una línea por tema, `halloween 24/10-01/11`).
+
 ## Centro de mando (fuera de OBS)
 
 Icono **«Se busca - Centro de mando»** en el escritorio (o `CENTRO-DE-MANDO-WINDOWS.bat` si se instaló con el ZIP). Se abre en el navegador con:

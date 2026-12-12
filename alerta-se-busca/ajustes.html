@@ -159,6 +159,39 @@
       </fieldset>
 
       <fieldset>
+        <legend>🎃 Ambientación de temporada</legend>
+        <small>Adornos y cosas que caen (flores, nieve, hojas, murciélagos…) encima de los carteles, sin cambiar el estilo del Oeste. En automático cambia sola según la fecha; también puedes fijar una.</small>
+        <div class="doble">
+          <div><label for="temporadaModo">Ambientación</label>
+            <select id="temporadaModo" data-campo="temporadaModo">
+              <option value="auto">Automática (según la fecha)</option>
+              <option value="no">Ninguna</option>
+              <option value="primavera">🌸 Primavera</option>
+              <option value="verano">🏖️ Verano</option>
+              <option value="otono">🍂 Otoño</option>
+              <option value="invierno">❄️ Invierno</option>
+              <option value="halloween">🎃 Halloween</option>
+              <option value="navidad">🎄 Navidad</option>
+              <option value="sanvalentin">💘 San Valentín</option>
+              <option value="anonuevo">🎆 Año Nuevo</option>
+            </select></div>
+          <div><label for="temporadaIntensidad">Cantidad de cosas cayendo</label>
+            <select id="temporadaIntensidad" data-campo="temporadaIntensidad"><option value="baja">Poca</option><option value="media">Normal</option><option value="alta">Mucha</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label for="temporadaParticulas">Cosas cayendo en los carteles</label>
+            <select id="temporadaParticulas" data-campo="temporadaParticulas"><option value="si">Sí</option><option value="no">No, solo los adornos</option></select></div>
+          <div><label for="temporadaCreditos">También en los créditos</label>
+            <select id="temporadaCreditos" data-campo="temporadaCreditos"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div>
+        <p id="temporada-hoy" style="margin:8px 0 0;font-size:14px"></p>
+        <details style="margin-top:6px"><summary>Cambiar las fechas de la ambientación automática</summary>
+          <small>Una por línea: <code>tema DD/MM-DD/MM</code>. Si dos coinciden, gana la de más arriba (por eso las fiestas van primero). Temas: anonuevo, navidad, halloween, sanvalentin, primavera, verano, otono, invierno.</small>
+          <textarea id="temporadaFechas" data-campo="temporadaFechas" rows="8" style="width:100%;font-family:monospace"></textarea>
+        </details>
+      </fieldset>
+
+      <fieldset>
         <legend>🙈 Privacidad: gente sin foto</legend>
         <small>Quien esté en esta lista <b>nunca sale con su foto</b>: ni en los carteles, ni en duelos, castigos, la diligencia, cumpleaños, álbum, créditos o rankings. Sale su nombre con una silueta. Si además marcas «Fuera de rankings y créditos», tampoco aparece en ninguna clasificación ni en los créditos del final.</small>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -509,6 +542,7 @@
   <script src="js/privacidad.js"></script>
   <script src="js/sonidos.js"></script>
   <script src="js/diseno.js"></script>
+  <script src="js/temporada.js"></script>
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
@@ -1037,6 +1071,19 @@
 
     // ----- Guardado automático -----
     let temporizador = null;
+    // ----- Ambientación de temporada -----
+    if (!$("temporadaFechas").value.trim()) $("temporadaFechas").value = SeBusca.temporada.FECHAS;
+    function temporadaHoy() {
+      const t = SeBusca.mezclarTextos(recoger());
+      const tema = SeBusca.temporada.temaActivo(t);
+      $("temporada-hoy").textContent = tema
+        ? `Ahora mismo sale: ${SeBusca.temporada.TEMAS[tema].nombre}. Pulsa cualquier ejemplo para verlo.`
+        : "Ahora mismo no sale ninguna ambientación.";
+    }
+    ["temporadaModo", "temporadaFechas"].forEach((id) => $(id).addEventListener("input", temporadaHoy));
+    $("temporadaModo").addEventListener("change", temporadaHoy);
+    temporadaHoy();
+
     // ----- Lista de privacidad -----
     const PRIV = SeBusca.privacidad;
     function pintarPrivacidad() {
