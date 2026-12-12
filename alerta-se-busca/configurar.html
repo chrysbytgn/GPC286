@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Configurar la alerta «Se busca»</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; font: 15px/1.5 system-ui, sans-serif; color: #eee; background: #17171b; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { margin-top: 0; }
+    section { margin-bottom: 18px; padding: 16px 18px; background: #202026; border: 1px solid #333; border-radius: 10px; }
+    h2 { margin: 0 0 8px; font-size: 17px; color: #c9a25f; }
+    label { display: block; margin: 10px 0 4px; color: #bbb; font-size: 13px; }
+    input, textarea, button { width: 100%; padding: 8px 10px; font: inherit; color: #eee; background: #2b2b33; border: 1px solid #44444f; border-radius: 6px; }
+    textarea { min-height: 90px; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+    button { margin-top: 12px; cursor: pointer; background: #9b6b22; border-color: #c9a25f; font-weight: 600; }
+    button.secundario { background: #3b3b46; border-color: #44444f; }
+    code { padding: 1px 5px; background: #2b2b33; border-radius: 4px; }
+    .aviso { padding: 10px 12px; color: #ffd9a0; background: #3a2a12; border-radius: 6px; font-size: 13px; }
+    .ok { color: #9be39b; }
+    .error { color: #ff9a9a; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Configurar la alerta «SE BUSCA»</h1>
+  <p class="aviso">El token permite leer las suscripciones de tu canal. No lo enseñes en directo ni lo subas al repositorio: queda solo en la URL de la fuente de OBS.</p>
+
+  <section>
+    <h2>1 · Client ID de tu aplicación de Twitch</h2>
+    <p>Créala en <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a> y añade esta URL de redirección:</p>
+    <p><code id="redireccion"></code></p>
+    <label for="client-id">Client ID</label>
+    <input id="client-id" autocomplete="off" spellcheck="false">
+    <button id="conectar">Conectar con Twitch (cuenta de Lapoblet)</button>
+    <p id="aviso-file" class="error" hidden>Esta página está abierta como archivo local. Para el botón de conexión sírvela en <code>http://localhost:3000</code> (ver README) o pega el token a mano abajo.</p>
+  </section>
+
+  <section>
+    <h2>2 · Token de acceso</h2>
+    <label for="token">Token (se rellena solo al volver de Twitch)</label>
+    <input id="token" autocomplete="off" spellcheck="false">
+    <p id="resultado"></p>
+  </section>
+
+  <section>
+    <h2>3 · URL para OBS</h2>
+    <label for="carpeta">Carpeta de la alerta en tu PC (donde está <code>index.html</code>)</label>
+    <input id="carpeta" placeholder="C:/Users/Lapoblet/alertas/alerta-se-busca" spellcheck="false">
+    <label for="canal">Canal</label>
+    <input id="canal" value="lapoblet">
+    <label for="url-obs">Pega esta URL en una fuente «Navegador» de OBS (sin marcar «Archivo local»)</label>
+    <textarea id="url-obs" readonly></textarea>
+    <button id="copiar" class="secundario">Copiar URL</button>
+  </section>
+</main>
+
+<script>
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const ALCANCE = "channel:read:subscriptions";
+  function aviso(clase, texto) {
+    const el = $("resultado");
+    el.className = clase;
+    el.textContent = texto;
+  }
+  const esArchivo = location.protocol === "file:";
+  const redireccion = location.origin + location.pathname;
+
+  $("redireccion").textContent = esArchivo ? "http://localhost:3000/configurar.html" : redireccion;
+  $("aviso-file").hidden = !esArchivo;
+  $("client-id").value = localStorage.getItem("seBusca.clientId") || "";
+  $("carpeta").value = localStorage.getItem("seBusca.carpeta") ||
+    (esArchivo ? decodeURIComponent(location.pathname.replace(/\/[^/]*$/, "")).replace(/^\/([A-Za-z]:)/, "$1") : "");
+
+  $("conectar").addEventListener("click", () => {
+    const id = $("client-id").value.trim();
+    if (!id) return alert("Escribe primero el Client ID.");
+    localStorage.setItem("seBusca.clientId", id);
+    const estado = crypto.getRandomValues(new Uint32Array(2)).join("-");
+    sessionStorage.setItem("seBusca.estado", estado);
+    const url = new URL("https://id.twitch.tv/oauth2/authorize");
+    url.search = new URLSearchParams({
+      client_id: id,
+      redirect_uri: redireccion,
+      response_type: "token",
+      scope: ALCANCE,
+      state: estado,
+      force_verify: "true",
+    });
+    location.href = url;
+  });
+
+  // Vuelta desde Twitch con #access_token=…
+  const retorno = new URLSearchParams(location.hash.slice(1));
+  if (retorno.get("access_token")) {
+    if (retorno.get("state") === sessionStorage.getItem("seBusca.estado")) {
+      $("token").value = retorno.get("access_token");
+    } else {
+      aviso("error", "La respuesta de Twitch no coincide con la petición. Vuelve a conectar.");
+    }
+    history.replaceState(null, "", location.pathname);
+  } else if (retorno.get("error")) {
+    aviso("error", `Twitch rechazó la conexión: ${retorno.get("error_description") || retorno.get("error")}`);
+  }
+
+  async function comprobar() {
+    const token = $("token").value.trim().replace(/^oauth:/, "");
+    const id = $("client-id").value.trim();
+    if (!token || !id) return;
+    try {
+      const r = await fetch("https://api.twitch.tv/helix/users", {
+        headers: { "Client-Id": id, "Authorization": `Bearer ${token}` },
+      });
+      if (!r.ok) throw new Error(`Twitch respondió ${r.status}`);
+      const u = (await r.json()).data[0];
+      aviso("ok", `Token válido para ${u.display_name}.`);
+      if (!$("canal").value) $("canal").value = u.login;
+    } catch (e) {
+      aviso("error", `No se pudo validar el token (${e.message}).`);
+    }
+  }
+
+  function generar() {
+    localStorage.setItem("seBusca.carpeta", $("carpeta").value.trim());
+    localStorage.setItem("seBusca.clientId", $("client-id").value.trim());
+    const carpeta = $("carpeta").value.trim().replace(/\\/g, "/").replace(/\/$/, "");
+    const base = carpeta
+      ? `file:///${encodeURI(carpeta.replace(/^\/+/, ""))}/index.html`
+      : "file:///RUTA/A/alerta-se-busca/index.html";
+    const hash = new URLSearchParams({
+      canal: $("canal").value.trim() || "lapoblet",
+      client_id: $("client-id").value.trim(),
+      token: $("token").value.trim().replace(/^oauth:/, ""),
+    });
+    $("url-obs").value = `${base}#${hash}`;
+  }
+
+  ["client-id", "token", "carpeta", "canal"].forEach((id) => $(id).addEventListener("input", generar));
+  $("token").addEventListener("change", comprobar);
+  $("copiar").addEventListener("click", async () => {
+    await navigator.clipboard.writeText($("url-obs").value);
+    $("copiar").textContent = "¡Copiada!";
+    setTimeout(() => ($("copiar").textContent = "Copiar URL"), 1500);
+  });
+  generar();
+  comprobar();
+</script>
+</body>
+</html>
