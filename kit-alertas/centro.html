@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Centro de mando · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="herramientas/icono.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; display: flex; flex-direction: column; font: 15px/1.45 system-ui, sans-serif; color: #101429; background: #121728 radial-gradient(ellipse at top, #232b4a, #0b0f1c 70%) fixed; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 18px; color: #c1c4ef; }
+    header h1 { margin: 0; font: 26px/1.1 "Fredoka", system-ui, sans-serif; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button { padding: 8px 14px; font: inherit; font-weight: 700; color: #c1c4ef; background: rgba(0, 0, 0, 0.3); border: 2px solid transparent; border-radius: 20px; cursor: pointer; }
+    nav button.activa { color: #101429; background: #747adf; }
+    #sinc { margin-left: auto; font-size: 12px; opacity: 0.85; }
+    #sinc.ok::before { content: "●"; color: #6fd36f; margin-right: 5px; }
+    #sinc.mal::before { content: "●"; color: #4855d4; margin-right: 5px; }
+    main { flex: 1; min-height: 0; }
+    .pestana { display: none; height: 100%; }
+    .pestana.activa { display: block; }
+    .pestana iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #rankings { overflow: auto; padding: 0 18px 30px; }
+    .filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0 14px; color: #c1c4ef; }
+    .filtros button, .filtros select { padding: 7px 12px; font: inherit; font-weight: 700; border-radius: 8px; border: 2px solid #717bc2; background: #f1f2fe; color: #101429; cursor: pointer; }
+    .filtros button.activa { background: #243282; color: #fff; border-color: #243282; }
+    .tablones { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .tablon { padding: 12px 14px 14px; border-radius: 12px; background: #c8caf0 linear-gradient(180deg, #d5d7f5, #a5a9e4); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); }
+    .tablon h2 { margin: 0 0 8px; font: 18px "Fredoka", system-ui, sans-serif; }
+    .tablon ol { margin: 0; padding: 0; list-style: none; counter-reset: puesto; }
+    .tablon li { counter-increment: puesto; display: grid; grid-template-columns: 28px 34px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px dashed rgba(19, 26, 55, 0.2); }
+    .tablon li::before { content: counter(puesto); font: 16px "Fredoka", system-ui, sans-serif; text-align: center; color: #243282; }
+    .tablon li:nth-child(1)::before { content: "🥇"; } .tablon li:nth-child(2)::before { content: "🥈"; } .tablon li:nth-child(3)::before { content: "🥉"; }
+    .tablon .foto { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: #9fa3d4; }
+    .tablon .inicial { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; font-weight: 700; color: #c1c4ef; background: #293366; }
+    .tablon .valor { font-family: "Special Elite", monospace; font-weight: 700; }
+    .tablon .vacio { font-size: 13px; opacity: 0.7; }
+    .aviso { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font-size: 13px; color: #101429; background: #d3d4fb; border-left: 6px solid #4855d4; }
+    footer { padding: 6px; text-align: center; font: 12px system-ui, sans-serif; color: #c1c4ef; opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⭐ Centro de mando</h1>
+    <nav id="pestanas">
+      <button data-pestana="vivo">🎙️ En directo</button>
+      <button data-pestana="rankings" class="activa">🏆 Rankings</button>
+      <button data-pestana="album">📖 Álbum</button>
+      <button data-pestana="tablon">🖼️ Tablón</button>
+      <button data-pestana="ajustes">⚙️ Ajustes</button>
+      <button data-pestana="guia">🎓 Guía</button>
+    </nav>
+    <span id="sinc">Comprobando…</span>
+  </header>
+
+  <main>
+    <section class="pestana activa" id="rankings">
+      <div class="filtros">
+        <button data-periodo="dia" class="activa">Día</button>
+        <button data-periodo="mes">Mes</button>
+        <button data-periodo="ano">Año</button>
+        <select id="clave" aria-label="Qué día, mes o año"></select>
+      </div>
+      <p class="aviso" id="aviso-chat" hidden>Los mensajes y emotes del chat se empiezan a contar desde que la alerta tiene esta versión. Los días anteriores no tienen esos datos.</p>
+      <div class="tablones" id="tablones"></div>
+    </section>
+    <section class="pestana" id="vivo"><iframe title="En directo" data-src="vivo.html"></iframe></section>
+    <section class="pestana" id="tablon"><iframe title="Tablón del directo" data-src="tablon.html"></iframe></section>
+    <section class="pestana" id="album"><iframe title="Álbum" data-src="album.html"></iframe></section>
+    <section class="pestana" id="ajustes"><iframe title="Ajustes" data-src="ajustes.html"></iframe></section>
+    <section class="pestana" id="guia"><iframe title="Guía" data-src="guia.html"></iframe></section>
+  </main>
+  <footer>© 2026 Cb21.IA</footer>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/historial.js"></script>
+  <script src="js/rankings.js"></script>
+  <script src="js/sincronizar.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const R = KitAlertas.rankings;
+    const num = KitAlertas.formatearNumero;
+
+    // ----- Pestañas (los paneles se cargan al abrirlos por primera vez) -----
+    function abrir(nombre) {
+      document.querySelectorAll("[data-pestana]").forEach((b) => b.classList.toggle("activa", b.dataset.pestana === nombre));
+      document.querySelectorAll(".pestana").forEach((p) => p.classList.toggle("activa", p.id === nombre));
+      const f = document.querySelector(`#${nombre} iframe`);
+      if (f && !f.src) f.src = f.dataset.src;
+      if (nombre === "rankings") pintar();
+      history.replaceState(null, "", `#${nombre}`);
+    }
+    document.querySelectorAll("[data-pestana]").forEach((b) => b.addEventListener("click", () => abrir(b.dataset.pestana)));
+    // La guía puede pedir abrir otra pestaña («Ábrelo ahora»).
+    addEventListener("message", (e) => {
+      const d = e.data || {};
+      if (d.origen === "se-busca-guia" && ["rankings", "album", "ajustes"].includes(d.abrir)) abrir(d.abrir);
+    });
+
+    // ----- Rankings -----
+    const TABLONES = [
+      ["recompensa", "💰 Más recompensa", (v) => num(v)],
+      ["meses", "🤠 Más antigüedad", (v) => `${v} ${v === 1 ? "mes" : "meses"}`],
+      ["bits", "💎 Más bits", (v) => num(v)],
+      ["regalos", "🎁 Más subs regaladas", (v) => num(v)],
+      ["mensajes", "🗣️ El más charlatán", (v) => `${num(v)} mens.`],
+      ["emotes", "😄 Rey de los emotes", (v) => num(v)],
+      ["duelos", "🔫 Duelos ganados", (v) => num(v)],
+      ["castigos", "🔒 Más castigado", (v) => num(v)],
+    ];
+    let periodo = "dia";
+    const NOMBRE_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    function etiqueta(p, k) {
+      if (p === "ano") return k;
+      const [a, m, d] = k.split("-");
+      if (p === "mes") return `${NOMBRE_MES[Number(m) - 1]} de ${a}`;
+      return new Date(Number(a), Number(m) - 1, Number(d)).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    function rellenarClaves() {
+      const sel = $("clave");
+      const antes = sel.value;
+      const lista = R.periodos(KitAlertas.historial.leer())[periodo];
+      sel.replaceChildren(...lista.map((k) => new Option(etiqueta(periodo, k), k)));
+      if (lista.includes(antes)) sel.value = antes;
+    }
+    function avatares() {
+      const m = new Map();
+      KitAlertas.historial.leer().forEach((r) => { if (r.avatar && r.login && !KitAlertas.privacidad.enLista(r.login, r.usuario)) m.set(String(r.login).toLowerCase(), r.avatar); });
+      return m;
+    }
+    function pintar() {
+      rellenarClaves();
+      const clave = $("clave").value;
+      const datos = R.calcular(KitAlertas.historial.leer(), periodo, clave, 10);
+      const fotos = avatares();
+      const cont = $("tablones");
+      cont.replaceChildren();
+      TABLONES.forEach(([campo, titulo, formato]) => {
+        const t = document.createElement("div");
+        t.className = "tablon";
+        const h = document.createElement("h2");
+        h.textContent = titulo;
+        t.appendChild(h);
+        const ol = document.createElement("ol");
+        datos[campo].forEach((u) => {
+          const li = document.createElement("li");
+          const url = fotos.get(String(u.login).toLowerCase());
+          let foto;
+          if (url) { foto = document.createElement("img"); foto.className = "foto"; foto.src = url; foto.alt = ""; foto.referrerPolicy = "no-referrer"; }
+          else { foto = document.createElement("span"); foto.className = "inicial"; foto.textContent = String(u.nombre || "?").charAt(0).toUpperCase(); }
+          const n = document.createElement("span"); n.textContent = u.nombre;
+          const v = document.createElement("span"); v.className = "valor"; v.textContent = formato(u.valor);
+          li.append(foto, n, v);
+          ol.appendChild(li);
+        });
+        t.appendChild(ol);
+        if (!datos[campo].length) {
+          const v = document.createElement("div"); v.className = "vacio"; v.textContent = "Nadie todavía en este periodo.";
+          t.appendChild(v);
+        }
+        cont.appendChild(t);
+      });
+      const hayChat = Object.keys(R.leerArchivo().dia).length > 0;
+      $("aviso-chat").hidden = hayChat;
+    }
+    document.querySelectorAll("[data-periodo]").forEach((b) => b.addEventListener("click", () => {
+      periodo = b.dataset.periodo;
+      document.querySelectorAll("[data-periodo]").forEach((x) => x.classList.toggle("activa", x === b));
+      $("clave").value = "";
+      pintar();
+    }));
+    $("clave").addEventListener("change", pintar);
+
+    // ----- Sincronización con OBS (programa del PC) -----
+    const dentroDeObs = location.protocol === "file:" || Boolean(globalThis.obsstudio);
+    async function sinc() {
+      if (dentroDeObs) { $("sinc").textContent = "Dentro de OBS"; $("sinc").className = "ok"; return; }
+      const ok = await KitAlertas.sincronizar.sincronizar();
+      $("sinc").className = ok ? "ok" : "mal";
+      $("sinc").textContent = ok
+        ? `Conectado · copia guardada ${new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
+        : "Sin conexión con el programa: abre «Alertas Temáticas - Centro de mando» desde el escritorio";
+    }
+    KitAlertas.sincronizar.alCambiar = () => { if ($("rankings").classList.contains("activa")) pintar(); };
+    sinc();
+    setInterval(sinc, 15000);
+    // Cambios hechos en Ajustes o en el Álbum (dentro de esta página): se mandan enseguida.
+    let espera = null;
+    globalThis.addEventListener("storage", (e) => {
+      if (!e.key || e.key === "kitAlertas.sinc") return;
+      clearTimeout(espera);
+      espera = setTimeout(sinc, 1500);
+    });
+
+    const inicial = (location.hash || "").slice(1);
+    abrir(["rankings", "album", "ajustes", "guia"].includes(inicial) ? inicial : "rankings");
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Hoja rápida para mods · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #101429; background: #121728; }
+    .hoja { max-width: 820px; margin: 0 auto; padding: 22px 26px; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    header { display: flex; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 4px solid var(--acento, #4855d4); }
+    header .emoji { font-size: 40px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 2px 0 0; font-size: 13px; opacity: 0.75; }
+    h2 { margin: 14px 0 6px; font-size: 16px; color: var(--acento, #243282); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 5px 7px; text-align: left; vertical-align: top; border-bottom: 1px solid #dfe1f3; }
+    th { background: #eef0ff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td.cmd { white-space: nowrap; }
+    code { padding: 1px 5px; border-radius: 4px; font: 600 13px ui-monospace, Consolas, monospace; background: #eef0ff; }
+    tr.apagado { opacity: 0.45; }
+    .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    ol, ul { margin: 0; padding-left: 20px; }
+    li { margin: 2px 0; }
+    .alerta { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fff3d6; border-left: 6px solid #e0a106; }
+    .botones { max-width: 820px; margin: 0 auto 12px; display: flex; gap: 8px; justify-content: flex-end; }
+    button { padding: 8px 14px; font: inherit; font-weight: 700; border: 0; border-radius: 8px; color: #fff; background: #4855d4; cursor: pointer; }
+    footer { margin-top: 10px; font-size: 11px; opacity: 0.6; text-align: right; }
+    @media (max-width: 700px) { .dos { grid-template-columns: 1fr; } td.cmd { white-space: normal; } }
+    @media print {
+      body { padding: 0; background: #fff; font-size: 11.5px; }
+      .botones { display: none; }
+      .hoja { box-shadow: none; padding: 0; max-width: none; }
+      @page { size: A4; margin: 12mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="botones"><button id="imprimir">🖨️ Imprimir o guardar en PDF</button></div>
+  <div class="hoja">
+    <header>
+      <span class="emoji" id="emoji">🛡️</span>
+      <div>
+        <h1>Hoja rápida para mods</h1>
+        <p id="subtitulo">Comandos y normas de las alertas del canal</p>
+      </div>
+    </header>
+
+    <h2>💬 Comandos del chat (los que hay puestos ahora)</h2>
+    <table>
+      <thead><tr><th>Comando</th><th>Quién</th><th>Qué hace</th></tr></thead>
+      <tbody id="comandos"></tbody>
+    </table>
+
+    <div class="dos">
+      <div>
+        <h2>✅ Normas</h2>
+        <ol>
+          <li><b>Castigos con gracia</b>, nunca para humillar. Es un juego del canal.</li>
+          <li><b>Pon siempre @usuario</b> y un motivo corto. Sin nombre, se castiga a quien habló justo antes.</li>
+          <li><b>Deja respirar</b>: espera a que se vaya un cartel antes de lanzar otro.</li>
+          <li>Si alguien molesta de verdad, usa la <b>moderación de Twitch</b> (borrar, timeout, ban), no un cartel.</li>
+        </ol>
+        <h2>🙈 Privacidad</h2>
+        <ul>
+          <li>Quien no quiera salir con foto escribe <code id="c-nofoto">!nofoto</code>. Sale con una silueta en todo.</li>
+          <li>Si te lo pide por privado: <code id="c-nofoto2">!nofoto</code> <code>@usuario</code>.</li>
+          <li>Para volver a salir: <code id="c-sifoto">!sifoto</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>🚨 Si aparece algo inapropiado</h2>
+        <ol>
+          <li><b>Borra el mensaje</b> en el chat y, si hace falta, timeout o ban.</li>
+          <li>Si salió una foto que no debía: <code id="c-nofoto3">!nofoto</code> <code>@usuario</code>. Desde ese momento sale con silueta.</li>
+          <li><b>Avisa a quien emite</b> por privado (o por Discord) para que oculte la fuente de alertas en OBS si hace falta.</li>
+          <li>Después del directo, quien emite puede borrar ese cartel del <b>Álbum</b> y ponerle «Fuera de rankings y créditos» en Ajustes → Privacidad.</li>
+        </ol>
+        <h2>🎛️ Stream Deck</h2>
+        <p style="margin:0">Complemento <b>Twitch</b> de Elgato → acción <b>«Chat Message»</b>. Escribe el comando en el texto (por ejemplo <code id="c-castigo">!castigo</code>: castiga a quien habló justo antes). Hay iconos listos en la carpeta <code>streamdeck</code>.</p>
+      </div>
+    </div>
+
+    <div class="alerta">🔒 <b>Nunca pidas ni compartas la dirección de la alerta de OBS</b>: lleva el permiso de Twitch del canal y es como una contraseña.</div>
+    <footer id="pie"></footer>
+  </div>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/comandos.js"></script>
+  <script src="js/version.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    function pintar() {
+      let t;
+      try { t = KitAlertas.mezclarTextos(KitAlertas.textos.leer()); } catch (_e) { t = KitAlertas.mezclarTextos({}); }
+      const tema = KitAlertas.temas.activo();
+      $("emoji").textContent = tema.emoji || "🛡️";
+      document.documentElement.style.setProperty("--acento", (tema.colores && tema.colores[1]) || "#243282");
+      $("subtitulo").textContent = `Comandos y normas de las alertas del canal · tema «${tema.nombre}»`;
+      const filas = KitAlertas.comandos.lista(t).map((c) => {
+        const tr = document.createElement("tr");
+        if (!c.activo) tr.className = "apagado";
+        tr.innerHTML = `<td class="cmd">${c.icono} <code></code> <span class="uso"></span></td><td></td><td></td>`;
+        tr.querySelector("code").textContent = c.comando;
+        tr.querySelector(".uso").textContent = c.uso;
+        tr.children[1].textContent = c.activo ? c.quien : "Apagado ahora";
+        tr.children[2].textContent = c.que;
+        return tr;
+      });
+      $("comandos").replaceChildren(...filas);
+      ["c-nofoto", "c-nofoto2", "c-nofoto3"].forEach((id) => { $(id).textContent = t.comandoNoFoto || "!nofoto"; });
+      $("c-sifoto").textContent = t.comandoSiFoto || "!sifoto";
+      $("c-castigo").textContent = t.comandoCastigo || "!castigo";
+      $("pie").textContent = `Actualizada el ${new Date().toLocaleDateString("es-ES")} · versión ${KitAlertas.version || "-"}`;
+    }
+    pintar();
+    addEventListener("storage", pintar);
+    $("imprimir").onclick = () => print();
+  </script>
+</body>
+</html>

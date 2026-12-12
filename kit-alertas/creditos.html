@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Créditos de final de directo · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <link rel="stylesheet" href="ambientes.css">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      color: var(--c-texto, #f1dfb4);
+      font-family: var(--fuente-texto, "Special Elite"), monospace;
+      background: var(--c-fondo, #140c05 radial-gradient(ellipse at center, #3d2a17 0%, #1c1209 65%, #0b0703 100%));
+    }
+    body.transparente { background: transparent; }
+    /* Grano de película */
+    body::after {
+      content: ""; position: fixed; inset: -50%; pointer-events: none; opacity: var(--grano, 0.12);
+      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      animation: grano 0.4s steps(3) infinite;
+    }
+    body.transparente::after { display: none; }
+    @keyframes grano { 0% { transform: translate(0, 0); } 50% { transform: translate(-3%, 2%); } 100% { transform: translate(2%, -2%); } }
+
+    #rodillo { position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+    .portada { text-align: center; margin-bottom: 120px; }
+    .portada .pre { font-size: 30px; letter-spacing: 10px; }
+    .portada h1 { margin: 10px 0; font: 120px/1 var(--fuente-titulo, "Rye"), Georgia, serif; color: var(--c-titulo, #f6dfa4); text-shadow: 0 6px 0 var(--c-sombra, #5a3410), 0 12px 30px rgba(0, 0, 0, 0.6); }
+    .portada .fecha { font-size: 28px; opacity: 0.85; }
+
+    .seccion { margin: 40px 0 30px; font: 46px var(--fuente-titulo, "Rye"), serif; color: var(--c-acento, #e6b65c); letter-spacing: 3px; }
+    .ficha { display: grid; grid-template-columns: 170px 620px; gap: 34px; align-items: center; margin: 22px 0; }
+    .foto { width: 170px; height: 170px; padding: 8px; box-sizing: border-box; }
+    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .t1 .foto { background: var(--c-foto, #e2c68c); box-shadow: 0 0 0 4px var(--c-borde, #3a2410); }
+    .t1 .foto img { filter: var(--f-foto, sepia(0.9) contrast(1.15)); }
+    .prime .foto { background: #c9a7ff; box-shadow: 0 0 0 4px #4b1f8a; }
+    .prime .foto img { filter: sepia(0.5) hue-rotate(215deg) saturate(1.2); }
+    .t2 .foto { background: linear-gradient(135deg, #7d848b, #f8fafb, #959ca3); box-shadow: 0 0 0 3px #22282e; }
+    .t2 .foto img { filter: grayscale(1) contrast(1.2); }
+    .t3 .foto { background: linear-gradient(135deg, #8a5d10, #fff3bf, #b9861f); box-shadow: 0 0 0 3px #3d2603, 0 0 30px rgba(255, 210, 80, 0.7); }
+    .t3 .foto img { filter: sepia(0.5) saturate(1.5); }
+    .nombre { font: 54px/1.05 var(--fuente-titulo, "Rye"), serif; color: var(--c-nombre, #fff1cf); overflow-wrap: anywhere; }
+    .t2 .nombre { color: #e9edf0; }
+    .t3 .nombre { color: #ffd95a; }
+    .delito { font-size: 26px; margin-top: 6px; }
+    .premio { font: 34px var(--fuente-titulo, "Rye"), serif; color: var(--c-acento, #e6b65c); margin-top: 6px; }
+    .premio .estrellas { color: #ffd54a; font-size: 28px; margin-left: 10px; white-space: nowrap; }
+
+    .final { text-align: center; margin-top: 120px; }
+    .final .total { font: 40px var(--fuente-titulo, "Rye"), serif; color: var(--c-acento, #e6b65c); }
+    .final .cifra { font: 110px/1.1 var(--fuente-titulo, "Rye"), serif; color: var(--c-titulo, #f6dfa4); text-shadow: 0 6px 0 var(--c-sombra, #5a3410); }
+    .final .plus { font-size: 30px; margin-top: 10px; }
+    .final .gracias { font: 64px var(--fuente-titulo, "Rye"), serif; margin-top: 90px; }
+    .final .firma { font-size: 28px; margin-top: 10px; letter-spacing: 6px; }
+    .cifra-moneda { display: inline-flex; align-items: center; gap: 0.2em; vertical-align: middle; }
+    .moneda img { height: 0.9em; width: auto; display: block; }
+    .nombre-moneda { font-size: 0.5em; margin-left: 0.2em; letter-spacing: 2px; }
+    .cuadricula { display: grid; grid-template-columns: repeat(5, 200px); gap: 26px 30px; justify-content: center; margin: 10px 0 20px; max-width: 1300px; }
+    .mini { text-align: center; }
+    .mini .foto { width: 120px; height: 120px; padding: 6px; margin: 0 auto 8px; }
+    .mini .nombre { font-size: 24px; line-height: 1.1; }
+    .mini .dato { font-size: 18px; opacity: 0.85; margin-top: 2px; }
+    .cumple .foto { background: linear-gradient(135deg, #ff7aa8, #ffd36e, #7ad3ff); box-shadow: 0 0 0 4px #3a2410; }
+    .seguidor .foto { background: var(--c-foto, #e2c68c); box-shadow: 0 0 0 3px var(--c-borde, #3a2410); opacity: 0.95; }
+    .seguidor .foto img { filter: var(--f-foto, sepia(0.7)); }
+    .castigo .foto { position: relative; background: var(--c-foto, #e2c68c); box-shadow: 0 0 0 4px #7a1010; }
+    .castigo .foto::after { content: ""; position: absolute; inset: 6px; background: repeating-linear-gradient(90deg, transparent 0 14%, rgba(40, 40, 40, 0.9) 14% 19%); }
+    .castigo .foto img { filter: grayscale(0.8); }
+    .castigo .nombre { color: #ff9b8a; }
+    .raidc .foto { background: var(--c-foto, #e2c68c); box-shadow: 0 0 0 4px #8a1a0a; }
+    .raidc .foto img { filter: var(--f-foto, sepia(0.6)); }
+    .vacio { font-size: 34px; text-align: center; max-width: 900px; margin: 60px 0; }
+  </style>
+</head>
+<body>
+  <div id="rodillo"></div>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/ambientes.js"></script>
+  <script src="js/emotes.js"></script>
+  <script src="js/moneda.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/historial.js"></script>
+  <script src="js/twitch.js"></script>
+  <script>
+    "use strict";
+    const { historial, formatearNumero, plantilla } = KitAlertas;
+    const nombreCanal = () => config.canal || "tu canal";
+    const p = new URLSearchParams(location.search);
+    const h = new URLSearchParams(location.hash.slice(1));
+    const obtener = (k, d) => h.get(k) ?? p.get(k) ?? d;
+    const config = {
+      canal: obtener("canal", ""),
+      clientId: obtener("client_id", ""),
+      token: obtener("token", "").replace(/^oauth:/, ""),
+      horas: Number(obtener("horas", 12)),
+      velocidad: Math.max(10, Number(obtener("velocidad", 70))), // píxeles por segundo
+      repetir: obtener("repetir", "0") === "1",
+      transparente: obtener("fondo", "") === "transparente",
+      demo: obtener("demo", "0") === "1",
+    };
+    if (config.transparente) document.body.classList.add("transparente");
+    const SILUETA = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d9c49a"/><circle cx="50" cy="40" r="18" fill="#3b2a17"/><path d="M14 100c4-24 18-36 36-36s32 12 36 36z" fill="#3b2a17"/></svg>');
+
+    function el(tag, cls, txt, padre) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt != null) e.textContent = txt;
+      if (padre) padre.appendChild(e);
+      return e;
+    }
+
+    function demoDatos() {
+      return [
+        { tipo: "renovacion", usuario: "OroPuro", tier: 3, meses: 36, recompensa: 180000, puntosPlus: 6, objetivoAlcanzado: true },
+        { tipo: "renovacion", usuario: "Plata_Fiel", tier: 2, meses: 14, recompensa: 28000, puntosPlus: 2 },
+        { tipo: "nuevo", usuario: "Recien_Llegado", tier: 1, meses: 1, recompensa: 1000, puntosPlus: 1 },
+        { tipo: "renovacion", usuario: "ElViajero", tier: 1, meses: 8, recompensa: 8000, puntosPlus: 1 },
+        { tipo: "regalo", usuario: "Generoso_Joe", tier: 1, cantidad: 5, recompensa: 5000, puntosPlus: 0 },
+        { tipo: "nuevo", usuario: "Corona_Morada", tier: 1, prime: true, meses: 1, recompensa: 1000, puntosPlus: 0 },
+        { tipo: "bits", usuario: "Lluvia_De_Bits", tier: 2, cantidad: 1500, recompensa: 15000, puntosPlus: 0 },
+      ].map((r, i) => ({ ...r, id: "d" + i, moneda: "propia", fecha: new Date().toISOString() }));
+    }
+
+    async function inicioDelDirecto() {
+      if (config.clientId && config.token) {
+        const cliente = KitAlertas.crearClienteTwitch({ clientId: config.clientId, token: config.token, canal: config.canal });
+        const inicio = await cliente.obtenerInicioDirecto();
+        if (inicio) return new Date(new Date(inicio).getTime() - 10 * 60 * 1000);
+      }
+      return new Date(Date.now() - config.horas * 3600 * 1000);
+    }
+
+    function cifraDe(r, valor) {
+      const m = KitAlertas.resolverMoneda(r.moneda || "propia", KitAlertas.historial.icono(r.monedaIcono), r.monedaNombre);
+      return KitAlertas.crearCifra(m, formatearNumero(valor)).el;
+    }
+
+    function foto(r, padre) {
+      const f = el("div", "foto", null, padre);
+      const img = el("img", null, null, f);
+      img.src = KitAlertas.privacidad.foto(r.avatar, r.login, r.usuario) || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.onerror = () => { img.onerror = null; img.src = SILUETA; };
+      return f;
+    }
+
+    function claseDe(r) {
+      if (r.tipo === "cumple") return "cumple";
+      if (r.tipo === "follow") return "seguidor";
+      if (r.tipo === "castigo" || r.tipo === "novas") return "castigo";
+      if (r.tipo === "vip" || r.tipo === "vipnuevo") return "t3 vipc";
+      if (r.tipo === "raid") return "raidc";
+      if (r.tipo === "duelo") return "t1";
+      if (r.tipo === "chat") return "t2";
+      return `t${r.tier}${r.prime ? " prime" : ""}`;
+    }
+
+    function delitoDe(r) {
+      if (r.tipo === "bits") return plantilla(textos.fraseBits, { bits: formatearNumero(r.cantidad) });
+      if (r.tipo === "regalo") return `Por regalar ${r.cantidad} ${r.cantidad === 1 ? "suscripción" : "suscripciones"}`;
+      if (r.tipo === "regalado") return textos.fraseRegalado;
+      if (r.tipo === "cumple") return "¡Cumplió años en pleno directo!";
+      if (r.tipo === "follow") return textos.fraseFollow;
+      if (r.tipo === "castigo" && r.liberado) return "Castigado… pero alguien pagó su fianza";
+      if (r.tipo === "castigo") return r.mensaje ? `Castigado: ${r.mensaje}` : textos.fraseCastigo;
+      if (r.tipo === "vip" || r.tipo === "vipnuevo") return textos.fraseVip;
+      if (r.tipo === "raid") return plantilla(textos.fraseRaid, { viewers: formatearNumero(r.cantidad || 1) });
+      if (r.tipo === "duelo") return `${r.victorias} ${r.victorias === 1 ? "duelo ganado" : "duelos ganados"}`;
+      if (r.tipo === "novas") return r.mensaje ? `No va: ${r.mensaje}` : "Encadenado: no va";
+      if (r.tipo === "chat") return r.dato;
+      const quien = r.prime ? "Prime" : `Tier ${r.tier}`;
+      return plantilla(r.meses > 1 ? textos.fraseSub : textos.fraseSubNueva, { quien, meses: r.meses });
+    }
+
+    /** Ficha grande: una persona por línea, con foto, frase y recompensa. */
+    function ficha(r, padre) {
+      const f = el("div", `ficha ${claseDe(r)}`, null, padre);
+      foto(r, f);
+      const txt = el("div", null, null, f);
+      el("div", "nombre", r.usuario, txt);
+      el("div", "delito", delitoDe(r), txt);
+      if (!r.recompensa) return;
+      const premio = el("div", "premio", "Recompensa: ", txt);
+      premio.appendChild(cifraDe(r, r.recompensa || 0));
+      if (r.objetivoAlcanzado) el("span", "estrellas", "🏆", premio);
+      else if (r.puntosPlus > 0) el("span", "estrellas", "★".repeat(Math.min(6, r.puntosPlus)), premio);
+    }
+
+    /** Muchas personas: cuadrícula compacta de fotos pequeñas con su nombre. */
+    function cuadricula(lista, padre) {
+      const g = el("div", "cuadricula", null, padre);
+      lista.forEach((r) => {
+        const c = el("div", `mini ${claseDe(r)}`, null, g);
+        foto(r, c);
+        el("div", "nombre", r.usuario, c);
+        if (r.tipo === "bits") el("div", "dato", `${formatearNumero(r.cantidad)} bits`, c);
+        else if (r.tipo === "regalo") el("div", "dato", `${r.cantidad} regaladas`, c);
+        else if (r.tipo === "novas") el("div", "dato", "no va", c);
+        else if (r.tipo === "raid") el("div", "dato", `${formatearNumero(r.cantidad || 1)} ${textos.palabraRaid}`, c);
+        else if (r.tipo === "duelo") el("div", "dato", `${r.victorias} ${r.victorias === 1 ? "victoria" : "victorias"}`, c);
+        else if (r.tipo === "chat") el("div", "dato", r.dato, c);
+        else if (r.tipo === "castigo" && r.liberado) el("div", "dato", "liberado", c);
+        else if (r.meses > 1) el("div", "dato", `${r.meses} meses`, c);
+      });
+    }
+
+    function seccion(titulo, lista, padre, sinCuenta) {
+      if (!lista.length) return;
+      el("div", "seccion", `${titulo}${lista.length > 1 && !sinCuenta ? ` · ${lista.length}` : ""}`, padre);
+      if (lista.length >= agruparDesde) cuadricula(lista, padre);
+      else lista.forEach((r) => ficha(r, padre));
+    }
+
+    const textos = KitAlertas.textos.leer();
+    KitAlertas.textos.aplicarFuentes(textos);
+    if (KitAlertas.ambientes) KitAlertas.ambientes.pantalla(textos);
+    const agruparDesde = Math.max(1, Number(obtener("agrupar", textos.creditosAgrupar)) || 6);
+
+    /** Quién cumplió años hoy (de la alerta de cumpleaños, carpeta cumple/). */
+    async function cumpleanosDeHoy() {
+      if (config.demo) return ["Luna_Feliz", "Tarta_Express"].map((u) => ({ tipo: "cumple", usuario: u }));
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem("cumple.mostrados") || "{}"); } catch (_e) { /* nada */ }
+      const hoy = new Date();
+      const clave = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+      if (d.dia !== clave) return [];
+      const lista = (d.usuarios || []).map((u) => ({ tipo: "cumple", usuario: u.nombre || u.usuario, login: u.usuario }));
+      if (config.clientId && config.token) {
+        const cliente = KitAlertas.crearClienteTwitch({ clientId: config.clientId, token: config.token, canal: config.canal });
+        await Promise.all(lista.map(async (r) => { r.avatar = await cliente.obtenerAvatar(r.login); }));
+      }
+      return lista;
+    }
+
+    /** Top del chat de este directo: más mensajes y más emotes (lo cuenta la alerta). */
+    async function rankingChat() {
+      let d = null;
+      if (config.demo) {
+        d = { usuarios: {
+          pixel_loco: { nombre: "Pixel_Loco", mensajes: 412, emotes: 96 },
+          gamergirl: { nombre: "GamerGirl", mensajes: 351, emotes: 233 },
+          fiel_al_canal: { nombre: "Fiel_Al_Canal", mensajes: 298, emotes: 41 },
+          nube_viajera: { nombre: "Nube_Viajera", mensajes: 120, emotes: 187 },
+          chispita: { nombre: "Chispita", mensajes: 87, emotes: 150 },
+        } };
+      } else {
+        try { d = JSON.parse(localStorage.getItem("kitAlertas.chat.ranking") || "null"); } catch (_e) { d = null; }
+        // Solo vale si es de hoy (menos de 14 horas).
+        if (d && Date.now() - (d.inicio || 0) > 14 * 3600 * 1000) d = null;
+      }
+      if (!d) return { charlatanes: [], emotes: [] };
+      const puestos = Math.max(1, Math.min(10, Number(textos.creditosChatPuestos) || 3));
+      const todos = Object.entries(d.usuarios || {}).map(([login, u]) => ({ ...u, login, usuario: u.nombre, tipo: "chat" }))
+        .filter((u) => !KitAlertas.privacidad.fuera(u.login, u.usuario));
+      const medallas = ["🥇", "🥈", "🥉"];
+      const top = (campo, palabra) => todos.filter((u) => u[campo] > 0).sort((a, b) => b[campo] - a[campo]).slice(0, puestos)
+        .map((u, i) => ({ ...u, dato: `${medallas[i] || `${i + 1}.º`} ${formatearNumero(u[campo])} ${u[campo] === 1 ? palabra[0] : palabra[1]}` }));
+      const charlatanes = textos.creditosCharlatanSeccion !== "no" ? top("mensajes", ["mensaje", "mensajes"]) : [];
+      const emotes = textos.creditosEmotesSeccion !== "no" ? top("emotes", ["emote", "emotes"]) : [];
+      if (config.clientId && config.token && (charlatanes.length || emotes.length)) {
+        const cliente = KitAlertas.crearClienteTwitch({ clientId: config.clientId, token: config.token, canal: config.canal });
+        const fotos = new Map();
+        await Promise.all([...new Set([...charlatanes, ...emotes].map((u) => u.login))].map(async (l) => fotos.set(l, await cliente.obtenerAvatar(l))));
+        [...charlatanes, ...emotes].forEach((u) => { u.avatar = fotos.get(u.login); });
+      }
+      return { charlatanes, emotes };
+    }
+
+    function demoMas() {
+      const extra = [];
+      ["Jugador77", "LaViajera", "Nube_Viajera", "Chispita", "Rio_Grande", "Fiel_Al_Canal", "Pixel_Loco", "GamerGirl"].forEach((u, i) =>
+        extra.push({ tipo: i % 3 ? "nuevo" : "renovacion", usuario: u, tier: 1, meses: i % 3 ? 1 : 3 + i, recompensa: 1000 * (i % 3 ? 1 : 3 + i), puntosPlus: 1 }));
+      ["Recien_Llegado", "Nueva_22", "Mirón_Del_Chat", "Peque_Gamer"].forEach((u) => extra.push({ tipo: "follow", usuario: u }));
+      extra.push({ tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" });
+      extra.push({ tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" });
+      extra.push({ tipo: "vip", usuario: "Estrella_Fiel" }, { tipo: "vipnuevo", usuario: "Nueva_Ley" });
+      extra.push({ tipo: "raid", usuario: "ComunidadSur", cantidad: 87 });
+      extra.push({ tipo: "duelo", usuario: "Rapida_Ana" }, { tipo: "duelo", usuario: "Rapida_Ana" }, { tipo: "duelo", usuario: "Lento_Pepe" });
+      return extra.map((r, i) => ({ ...r, id: "x" + i, moneda: "propia", fecha: new Date().toISOString() }));
+    }
+
+    async function montar() {
+      const desde = config.demo ? new Date(0) : await inicioDelDirecto();
+      // Quien está en la lista de privacidad con «fuera» no sale en los créditos.
+      const visible = (r) => !KitAlertas.privacidad.fuera(r.login, r.usuario);
+      const todos = (config.demo ? [...demoDatos(), ...demoMas()] : historial.desde(desde)).filter(visible);
+      const ESPECIALES = ["follow", "castigo", "novas", "raid", "duelo", "fianza", "vip", "vipnuevo"];
+      const registros = todos.filter((r) => !ESPECIALES.includes(r.tipo))
+        .sort((a, b) => (b.tier - a.tier) || ((b.recompensa || 0) - (a.recompensa || 0)));
+      const castigados = textos.castigosEnCreditos === "si" || config.demo
+        ? todos.filter((r) => r.tipo === "castigo" || r.tipo === "novas") : [];
+      const seguidores = textos.creditosFollows !== "no"
+        ? (config.demo ? todos.filter((r) => r.tipo === "follow") : historial.followsDesde(desde).map((f) => ({ ...f, tipo: "follow" })).filter(visible))
+        : [];
+      const cumples = textos.creditosCumple !== "no" ? (await cumpleanosDeHoy()).filter(visible) : [];
+      const rodillo = document.getElementById("rodillo");
+      rodillo.replaceChildren();
+
+      const portada = el("div", "portada", null, rodillo);
+      el("div", "pre", plantilla(textos.creditosPre, { canal: nombreCanal().toUpperCase() }), portada);
+      el("h1", null, textos.creditosTitulo, portada);
+      el("div", "fecha", new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), portada);
+
+      if (!registros.length && !cumples.length && !seguidores.length && !castigados.length) {
+        el("div", "vacio", textos.creditosVacio, rodillo);
+      }
+      const subs = registros.filter((r) => !["regalo", "bits"].includes(r.tipo));
+      seccion(textos.creditosOro, subs.filter((r) => Number(r.tier) === 3), rodillo);
+      seccion(textos.creditosPlata, subs.filter((r) => Number(r.tier) === 2), rodillo);
+      seccion(textos.creditosPapel, subs.filter((r) => Number(r.tier) === 1 && !r.prime), rodillo);
+      seccion(textos.creditosPrime, subs.filter((r) => r.prime), rodillo);
+      seccion(textos.creditosRegalos, registros.filter((r) => r.tipo === "regalo"), rodillo);
+      const bits = registros.filter((r) => r.tipo === "bits").sort((a, b) => (b.cantidad || 0) - (a.cantidad || 0));
+      seccion(textos.creditosBits, bits, rodillo);
+      seccion("🎂 CUMPLEAÑOS DEL DÍA", cumples, rodillo);
+      seccion(textos.creditosSeguidores, seguidores, rodillo);
+      // Sheriffs: cada VIP una vez; raids; ganadores de duelos con sus victorias.
+      const unicos = (lista) => [...new Map(lista.map((r) => [String(r.login || r.usuario).toLowerCase(), r])).values()];
+      if (textos.creditosVipSeccion !== "no") seccion(textos.creditosVip, unicos(todos.filter((r) => r.tipo === "vip" || r.tipo === "vipnuevo")), rodillo);
+      if (textos.creditosRaidsSeccion !== "no") seccion(textos.creditosRaids, todos.filter((r) => r.tipo === "raid"), rodillo);
+      if (textos.creditosDuelosSeccion !== "no") {
+        const victorias = new Map();
+        todos.filter((r) => r.tipo === "duelo").forEach((r) => {
+          const k = String(r.login || r.usuario).toLowerCase();
+          const v = victorias.get(k) || { ...r, victorias: 0 };
+          v.victorias++;
+          victorias.set(k, v);
+        });
+        seccion(textos.creditosDuelos, [...victorias.values()].sort((a, b) => b.victorias - a.victorias), rodillo);
+      }
+      const chat = await rankingChat();
+      seccion(textos.creditosCharlatan, chat.charlatanes, rodillo, true);
+      seccion(textos.creditosEmotes, chat.emotes, rodillo, true);
+      const liberados = new Set(todos.filter((r) => r.tipo === "fianza").map((r) => String(r.login || r.usuario).toLowerCase()));
+      castigados.forEach((r) => { r.liberado = liberados.has(String(r.login || r.usuario).toLowerCase()); });
+      seccion(textos.creditosCastigos, castigados, rodillo);
+
+      if (registros.length) {
+        const total = registros.reduce((s, r) => s + (r.recompensa || 0), 0);
+        const puntos = registros.reduce((s, r) => s + (r.puntosPlus || 0), 0);
+        const nSubs = registros.reduce((s, r) => s + (r.tipo === "regalo" ? r.cantidad : r.tipo === "bits" ? 0 : 1), 0);
+        const nBits = bits.reduce((s, r) => s + (r.cantidad || 0), 0);
+        const fin = el("div", "final", null, rodillo);
+        el("div", "total", textos.creditosTotal, fin);
+        el("div", "cifra", null, fin).appendChild(cifraDe(registros[0], total));
+        el("div", "plus", `${nSubs} ${nSubs === 1 ? "suscripción" : "suscripciones"} · +${puntos} puntos Plus` +
+          (nBits ? ` · ${formatearNumero(nBits)} bits` : ""), fin);
+        el("div", "gracias", textos.creditosGracias, fin);
+        el("div", "firma", nombreCanal().toUpperCase(), fin);
+      } else {
+        const fin = el("div", "final", null, rodillo);
+        el("div", "gracias", textos.creditosGracias, fin);
+        el("div", "firma", nombreCanal().toUpperCase(), fin);
+      }
+      return rodillo;
+    }
+
+    async function rodar() {
+      await document.fonts.ready;
+      const rodillo = await montar();
+      const fin = rodillo.querySelector(".final");
+      // Sin repetir, el rodillo se detiene con el agradecimiento en el centro.
+      const alto = config.repetir || !fin
+        ? rodillo.offsetHeight + innerHeight
+        : innerHeight / 2 + fin.offsetTop + fin.offsetHeight / 2;
+      const duracion = (alto / config.velocidad) * 1000;
+      const anim = rodillo.animate(
+        [{ transform: "translateY(0)" }, { transform: `translateY(-${alto}px)` }],
+        { duration: duracion, easing: "linear", fill: "forwards" },
+      );
+      anim.onfinish = () => { if (config.repetir) setTimeout(rodar, 1500); };
+    }
+    rodar();
+  </script>
+</body>
+</html>

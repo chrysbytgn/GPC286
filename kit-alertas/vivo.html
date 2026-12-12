@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>En directo · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px 18px 30px; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #c1c4ef; background: transparent; }
+    .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .barra input { flex: 1; min-width: 220px; padding: 10px 14px; font: inherit; border-radius: 10px; border: 2px solid #717bc2; background: #f1f2fe; color: #101429; }
+    a.boton, button { display: inline-block; padding: 8px 12px; font: inherit; font-weight: 700; font-size: 14px; border: 0; border-radius: 8px; color: #fff; background: #4855d4; cursor: pointer; text-decoration: none; }
+    button.claro { color: #101429; background: #dfe1ff; }
+    .info { font-size: 13px; opacity: 0.85; }
+    h2 { margin: 18px 0 8px; font-size: 17px; color: #e4e5ff; }
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+    .tarjeta { padding: 12px 14px; border-radius: 12px; color: #101429; background: linear-gradient(180deg, #e6e7fb, #c2c5f0); }
+    .tarjeta.apagado { opacity: 0.55; }
+    .tarjeta .cab { display: flex; align-items: center; gap: 8px; }
+    .tarjeta .icono { font-size: 22px; }
+    .tarjeta code { padding: 2px 7px; border-radius: 6px; font: 700 15px ui-monospace, Consolas, monospace; background: #fff; }
+    .tarjeta .quien { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: #243282; }
+    .tarjeta p { margin: 4px 0 8px; font-size: 13.5px; }
+    .tarjeta .acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+    .oculto { display: none !important; }
+    .vacio { opacity: 0.7; }
+    .estado { min-height: 1.3em; margin-top: 10px; color: #9be39b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="barra">
+    <input id="buscar" type="search" placeholder="🔎 Busca: castigo, foto, raid, duelo…" aria-label="Buscar">
+    <a class="boton" href="hoja-mods.html" target="_blank">🛡️ Hoja para mods</a>
+    <a class="boton" href="ensayo.html" target="_blank">🎭 Modo ensayo</a>
+  </div>
+  <div class="info" id="info"></div>
+  <div class="estado" id="estado" role="status"></div>
+
+  <h2>💬 Comandos que tienes puestos</h2>
+  <div class="tarjetas" id="comandos"></div>
+  <h2>🎬 Probar un cartel en OBS</h2>
+  <p class="info">Sale en la fuente de OBS de verdad (si está en la escena actual). Útil antes de empezar o para enseñar algo al chat.</p>
+  <div class="tarjetas" id="carteles"></div>
+  <p class="vacio oculto" id="nada">No hay nada con esa palabra. Prueba con otra o borra la búsqueda.</p>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/comandos.js"></script>
+  <script src="js/version.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const C = KitAlertas.comandos;
+    let t = {};
+    function aviso(txt) { $("estado").textContent = txt; }
+    async function copiar(texto) {
+      try { await navigator.clipboard.writeText(texto); } catch (_e) {
+        const a = document.createElement("textarea"); a.value = texto; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove();
+      }
+      aviso(`✔ Copiado: ${texto} · pégalo en el chat con Ctrl+V y cambia «@usuario» por el nombre.`);
+    }
+    function probar(evento, nombre) {
+      C.probarEnObs({ ...evento });
+      aviso(`✔ «${nombre}» enviado a OBS. Si no sale en unos segundos, mira que la fuente de alertas esté en la escena actual.`);
+    }
+    function tarjeta(icono, titulo, quien, que, apagado) {
+      const d = document.createElement("div");
+      d.className = "tarjeta" + (apagado ? " apagado" : "");
+      d.innerHTML = `<div class="cab"><span class="icono"></span><code></code></div><div class="quien"></div><p></p><div class="acciones"></div>`;
+      d.querySelector(".icono").textContent = icono;
+      d.querySelector("code").textContent = titulo;
+      d.querySelector(".quien").textContent = quien;
+      d.querySelector("p").textContent = que;
+      d.dataset.buscar = `${titulo} ${quien} ${que}`.toLowerCase();
+      return d;
+    }
+    function pintar() {
+      try { t = KitAlertas.mezclarTextos(KitAlertas.textos.leer()); } catch (_e) { t = KitAlertas.mezclarTextos({}); }
+      const tema = KitAlertas.temas.activo();
+      $("info").textContent = `Tema: ${tema.emoji} ${tema.nombre} · Versión instalada: ${KitAlertas.version || "-"}`;
+      $("comandos").replaceChildren(...C.lista(t).map((c) => {
+        const d = tarjeta(c.icono, `${c.comando} ${c.uso}`.trim(), c.activo ? c.quien : "Apagado en Ajustes", c.que, !c.activo);
+        const acc = d.querySelector(".acciones");
+        const b = document.createElement("button");
+        b.className = "claro"; b.textContent = "📋 Copiar"; b.onclick = () => copiar(c.ejemplo);
+        acc.appendChild(b);
+        if (c.evento) {
+          const p = document.createElement("button");
+          p.textContent = "▶ Probar este cartel"; p.onclick = () => probar(c.evento, c.comando);
+          acc.appendChild(p);
+        }
+        return d;
+      }));
+      $("carteles").replaceChildren(...C.CARTELES.map((c) => {
+        const d = tarjeta(c.icono, c.nombre, "", "");
+        d.querySelector(".quien").remove(); d.querySelector("p").remove();
+        const p = document.createElement("button");
+        p.textContent = "▶ Probar este cartel"; p.onclick = () => probar(c.evento, c.nombre);
+        d.querySelector(".acciones").appendChild(p);
+        return d;
+      }));
+      filtrar();
+    }
+    function filtrar() {
+      const q = $("buscar").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      let hay = 0;
+      document.querySelectorAll(".tarjeta").forEach((d) => {
+        const ok = !q || d.dataset.buscar.normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q);
+        d.classList.toggle("oculto", !ok);
+        if (ok) hay++;
+      });
+      $("nada").classList.toggle("oculto", hay > 0);
+    }
+    $("buscar").addEventListener("input", filtrar);
+    addEventListener("storage", pintar);
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+/* Ambientaciones de temporada (js/ambientes.js): encima de cualquier tema. */
+.particulas-ambiente { position: absolute; inset: -40px -60px; z-index: 9; overflow: hidden; pointer-events: none; }
+.particulas-ambiente.pantalla { position: fixed; inset: 0; z-index: 0; }
+.particula { position: absolute; top: -50px; font-size: var(--tam, 26px); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)); animation: ambiente-cae var(--dur, 6s) linear infinite; }
+.efecto-nieve .particula { color: #fff; text-shadow: 0 0 6px rgba(180, 220, 255, 0.9); opacity: 0.95; }
+.efecto-hoja .particula { animation-name: ambiente-hoja; }
+.efecto-flotar .particula { animation-name: ambiente-flotar; }
+.efecto-rebotar .particula { animation-name: ambiente-rebotar; }
+.efecto-murcielago .particula { animation-name: ambiente-murcielago; }
+.efecto-confeti .particula { animation-name: ambiente-hoja; }
+.efecto-lluvia .particula { width: 2px; height: 26px; background: linear-gradient(180deg, transparent, rgba(190, 220, 255, 0.85)); filter: none; animation-name: ambiente-lluvia; }
+@keyframes ambiente-cae { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--viento, 30px), var(--alto, 900px)) rotate(240deg); } }
+@keyframes ambiente-hoja { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(40px, calc(var(--alto, 900px) * 0.25)) rotate(90deg); } 50% { transform: translate(-30px, calc(var(--alto, 900px) * 0.5)) rotate(200deg); } 75% { transform: translate(35px, calc(var(--alto, 900px) * 0.75)) rotate(280deg); } 100% { transform: translate(var(--viento, 0px), var(--alto, 900px)) rotate(360deg); } }
+@keyframes ambiente-flotar { 0% { transform: translate(0, 0) scale(0.8); } 50% { transform: translate(30px, calc(var(--alto, 900px) * 0.5)) scale(1.1); } 100% { transform: translate(var(--viento, 0px), var(--alto, 900px)) scale(0.9); } }
+@keyframes ambiente-rebotar { 0% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(20px, calc(var(--alto, 900px) * 0.6)) rotate(140deg); } 55% { transform: translate(30px, calc(var(--alto, 900px) * 0.45)) rotate(190deg); } 100% { transform: translate(var(--viento, 40px), var(--alto, 900px)) rotate(360deg); } }
+@keyframes ambiente-murcielago { 0% { transform: translate(0, 0) scaleX(1); } 25% { transform: translate(-50px, calc(var(--alto, 900px) * 0.2)) scaleX(-1); } 50% { transform: translate(40px, calc(var(--alto, 900px) * 0.45)) scaleX(1); } 75% { transform: translate(-30px, calc(var(--alto, 900px) * 0.7)) scaleX(-1); } 100% { transform: translate(var(--viento, 0px), var(--alto, 900px)) scaleX(1); } }
+@keyframes ambiente-lluvia { from { transform: translate(0, 0) rotate(12deg); } to { transform: translate(-120px, var(--alto, 900px)) rotate(12deg); } }
+
+.adornos-ambiente { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.adornos-ambiente .adorno { position: absolute; font-size: 54px; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.4)); animation: emote-entra 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1s both; }
+.adornos-ambiente .adorno.si { top: -22px; left: -26px; transform: rotate(-14deg); }
+.adornos-ambiente .adorno.sd { top: -22px; right: -26px; transform: rotate(14deg); }
+.adornos-ambiente .adorno.ii { bottom: -20px; left: -26px; transform: rotate(8deg); }
+.adornos-ambiente .adorno.id { bottom: -20px; right: -26px; transform: rotate(-8deg); }
+.techo-nieve { position: absolute; top: -14px; left: -10px; right: -10px; height: 34px; z-index: 1;
+  background: radial-gradient(circle at 10% 100%, #fff 18px, transparent 19px), radial-gradient(circle at 30% 100%, #fff 24px, transparent 25px), radial-gradient(circle at 52% 100%, #fff 20px, transparent 21px), radial-gradient(circle at 74% 100%, #fff 26px, transparent 27px), radial-gradient(circle at 93% 100%, #fff 18px, transparent 19px), linear-gradient(#fff, #fff) 0 100% / 100% 12px no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(120, 160, 200, 0.6)); animation: ambiente-techo 0.8s ease-out 0.9s both; }
+@keyframes ambiente-techo { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+.telarana { position: absolute; top: 0; right: 0; width: 120px; height: 120px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='white' stroke-opacity='0.85' stroke-width='1.4'><path d='M100 0 L0 100 M100 0 L30 100 M100 0 L60 100 M100 0 L0 70 M100 0 L0 40'/><path d='M80 0 Q82 18 100 20 M60 0 Q64 34 100 40 M40 0 Q46 52 100 60 M20 0 Q30 70 100 80'/></g></svg>") center / contain no-repeat;
+  opacity: 0.85; }
+.ambiente-halloween.entrando { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(255, 130, 0, 0.6)); }
+.ambiente-navidad .cinta-objetivo { background: linear-gradient(90deg, #0f5a2a, #c3141b 30%, #c3141b 70%, #0f5a2a); }
+@media (prefers-reduced-motion: reduce) { .particula { animation: none; display: none; } }

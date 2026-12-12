@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Tema «Terror»: Tier 1 aviso de desaparecido manchado, Tier 2 lápida de
+   piedra, Tier 3 oro maldito con brillo verde. Entrada con parpadeo.
+   ========================================================================== */
+.tema-terror {
+  --c-texto: #d9d2c2; --c-fondo: #050403 radial-gradient(ellipse at center, #1e2a18 0%, #0c0f0a 60%, #020202 100%);
+  --c-titulo: #c9ffb8; --c-sombra: #3a0606; --c-acento: #7dff6a; --c-nombre: #f2efe6;
+  --c-foto: #c9c1b0; --c-borde: #3a0606; --f-foto: grayscale(0.8) contrast(1.3) brightness(0.9); --grano: 0.2;
+  --r-fondo: linear-gradient(180deg, #2a2a28, #161614); --r-borde: #0a0a0a;
+  --saco: #2a2a28; --saco-borde: #0a0a0a; --saco-cuello: #1a1a18; --saco-cuerda: #6a6a60; --relleno-1: #b8ff9a; --relleno-2: #2f7a1a;
+}
+.tema-terror .clavo { background: radial-gradient(circle at 35% 30%, #8a7a6a, #3a2a1a 60%, #1a0a00); }
+.tema-terror .papel .cuerpo {
+  color: #1a1410;
+  background:
+    radial-gradient(circle at 18% 82%, rgba(120, 0, 0, 0.55) 0 22px, transparent 24px),
+    radial-gradient(circle at 26% 90%, rgba(120, 0, 0, 0.45) 0 10px, transparent 12px),
+    radial-gradient(ellipse at 85% 12%, rgba(30, 20, 10, 0.45), transparent 30%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%, #d8d0bf 0%, #b9ae98 55%, #7a6e58 88%, #2e281e 100%);
+  box-shadow: inset 0 0 70px rgba(20, 10, 0, 0.85);
+}
+.tema-terror .papel .titulo { color: #6b0606; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.tema-terror .papel .marco { background: #1a1410; box-shadow: 0 0 0 3px #d8d0bf, 0 0 0 6px #1a1410; }
+.tema-terror .papel .marco img { filter: grayscale(0.85) contrast(1.35) brightness(0.9); }
+.tema-terror .papel .recompensa { color: #6b0606; }
+.tema-terror .papel.entrando .cuerpo { animation: balanceo 6s ease-in-out 1.2s infinite; }
+.tema-terror .prime .titulo, .tema-terror .prime .nombre { color: #3b1a66; }
+.tema-terror .plata .cuerpo {
+  color: #1a1a18; border-radius: 120px 120px 10px 10px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0 0.2 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 30% 80%, rgba(60, 90, 40, 0.5), transparent 35%),
+    linear-gradient(180deg, #a9a9a2, #8a8a82 60%, #6a6a62);
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.15), inset 0 0 50px rgba(0, 0, 0, 0.55);
+}
+.tema-terror .plata .cuerpo::after { display: none; }
+.tema-terror .plata .titulo, .tema-terror .plata .nombre, .tema-terror .plata .recompensa, .tema-terror .plata .etiqueta-recompensa { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3), 0 -1px 0 rgba(0, 0, 0, 0.6); }
+.tema-terror .plata .marco { background: #3a3a36; box-shadow: 0 0 0 3px #1a1a18; border-radius: 50%; }
+.tema-terror .plata .marco img { border-radius: 50%; filter: grayscale(1) contrast(1.3); }
+.tema-terror .remache { display: none; }
+.tema-terror .oro .cuerpo {
+  color: #1d1500;
+  background: radial-gradient(circle at 50% 35%, rgba(184, 255, 154, 0.55), transparent 45%), linear-gradient(135deg, #5c4a10 0%, #c9b04a 20%, #7a6418 40%, #e8d98a 52%, #6a5410 70%, #b89c30 86%, #3a2c06 100%);
+  box-shadow: inset 0 0 0 4px #2a2004, inset 0 0 40px rgba(125, 255, 106, 0.45);
+}
+.tema-terror .oro .marco { background: #1d1500; box-shadow: 0 0 0 3px #b8ff9a, 0 0 26px rgba(125, 255, 106, 0.9); }
+.tema-terror .oro .marco img { filter: sepia(0.6) hue-rotate(40deg) saturate(1.3); }
+.tema-terror .oro.entrando { filter: drop-shadow(0 0 30px rgba(125, 255, 106, 0.8)); }
+.tema-terror .chispa { background: radial-gradient(circle, #fff 0 15%, #b8ff9a 22%, transparent 60%); }
+.tema-terror .estrella { background: radial-gradient(circle, #fff 0 20%, #b8ff9a 45%, #2f7a1a 80%); }
+.tema-terror .icono-vip { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='34' cy='30' r='22' fill='none' stroke='%23c9b04a' stroke-width='9'/><path d='M50 42 L90 82 M74 66 L84 56 M82 74 L90 66' stroke='%23c9b04a' stroke-width='9' stroke-linecap='round'/></svg>"); filter: drop-shadow(0 0 8px #7dff6a); }
+.tema-terror .cinta-objetivo { background: linear-gradient(90deg, #1a0000, #6b0606 20%, #6b0606 80%, #1a0000); color: #f2efe6; }
+.tema-terror .cinta-hito { background: linear-gradient(90deg, #0c1a08, #2f7a1a 20%, #2f7a1a 80%, #0c1a08); color: #e6ffd9; }
+.tema-terror .papel .plus-barra span { background: linear-gradient(90deg, #3a0000, #8a0a0a); }
+.tema-terror .castigo .titulo, .tema-terror .novas .titulo, .tema-terror .raid .titulo { color: #6b0606; }
+.tema-terror .duelo .titulo, .tema-terror .apuesta .titulo, .tema-terror .primero .titulo { color: #1a1410; }
+.tema-terror .duelista .marco { background: #1a1410; box-shadow: 0 0 0 3px #d8d0bf, 0 0 0 5px #1a1410; }
+.tema-terror .duelista .marco img { filter: grayscale(0.9) contrast(1.3); }
+.tema-terror .vs { color: #6b0606; }
+.tema-terror .cartel.entrando { animation: aparecer 1.4s linear both; }
+.tema-terror .cartel.saliendo { animation: desvanecer 0.9s ease-in forwards; }
+@keyframes aparecer { 0% { opacity: 0; transform: scale(1.08); filter: blur(6px) brightness(0.2); } 20% { opacity: 1; filter: brightness(1.6); } 24% { opacity: 0.1; } 34% { opacity: 1; filter: brightness(0.6); } 38% { opacity: 0.3; } 50% { opacity: 1; filter: none; transform: none; } 100% { opacity: 1; } }
+@keyframes desvanecer { to { opacity: 0; transform: scale(0.96); filter: blur(8px) brightness(0.2); } }
+.tema-terror .diligencia .texto-lurk { color: #d9d2c2; background: rgba(10, 10, 8, 0.88); border-color: #4a4a40; }
+.tema-terror .diligencia .polvo { display: block; background: radial-gradient(circle, rgba(220, 230, 220, 0.6), rgba(220, 230, 220, 0)); }

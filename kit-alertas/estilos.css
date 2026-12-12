@@ -1,0 +1,680 @@
+/* ==========================================================================
+   Alertas Temáticas · estructura común y aspecto de serie (tema Oeste).
+   Cada tema cambia el aspecto con su hoja temas/<id>.css (clase tema-<id>
+   en <html>). Tier 1 = .papel, Tier 2 = .plata, Tier 3 = .oro.
+   ========================================================================== */
+
+:root {
+  --ancho: 440px;
+  --fuente-titulo: "Rye", "Georgia", serif;
+  --fuente-texto: "Special Elite", "Courier New", monospace;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+#escenario {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 50px 60px;
+  box-sizing: border-box;
+}
+
+.caja-cartel {
+  zoom: var(--escala, 0.6);
+  padding-top: 10px;
+}
+
+#estado {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  max-width: 60vw;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font: 14px/1.3 system-ui, sans-serif;
+  color: #fff;
+  background: rgba(20, 20, 20, 0.75);
+}
+#estado.error { background: rgba(150, 20, 20, 0.85); }
+
+/* --- Estructura común ---------------------------------------------------- */
+
+.cartel {
+  position: relative;
+  width: var(--ancho);
+  transform-origin: 50% 8px;
+  opacity: 0;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
+}
+
+.clavo {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d8d8d8, #6b6b6b 45%, #262626 75%);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.6);
+}
+
+.cuerpo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 34px 26px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.titulo {
+  font-family: var(--fuente-titulo);
+  font-size: 74px;
+  line-height: 1;
+  letter-spacing: 2px;
+}
+
+.titulo.largo { font-size: 56px; }
+
+.subtitulo {
+  margin-top: 6px;
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  letter-spacing: 5px;
+}
+
+.marco {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  margin: 18px 0 14px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.marco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nombre {
+  max-width: 100%;
+  font-family: var(--fuente-titulo);
+  font-size: 44px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.nombre.largo { font-size: 34px; }
+.nombre.muy-largo { font-size: 26px; }
+
+.rango {
+  margin-top: 4px;
+  font-family: var(--fuente-texto);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.delito {
+  margin-top: 10px;
+  padding: 8px 0;
+  width: 100%;
+  font-family: var(--fuente-texto);
+  font-size: 18px;
+  line-height: 1.3;
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
+.mensaje {
+  --msg-base: 15px;
+  margin-top: 8px;
+  font-family: var(--fuente-texto);
+  font-size: var(--msg-base);
+  line-height: 1.35;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+  /* Los mensajes largos se cortan con «…» tras N líneas (Ajustes → Mensajes). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lineas, 3);
+  overflow: hidden;
+}
+.mensaje.largo { --msg-base: 13.5px; }
+.mensaje.muy-largo { --msg-base: 12.5px; }
+.mensaje .emote { height: 1.9em; vertical-align: middle; margin: -0.3em 1px; }
+
+/* --- Emotes de adorno ------------------------------------------------------ */
+
+.adorno-emotes { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.adorno-emotes img { position: absolute; width: var(--emote); height: var(--emote); object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); animation: emote-entra 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.9s both; }
+.adorno-emotes.esquinas img:nth-child(1) { top: -18px; left: -18px; transform: rotate(-14deg); }
+.adorno-emotes.esquinas img:nth-child(2) { top: -18px; right: -18px; transform: rotate(14deg); }
+.adorno-emotes.esquinas img:nth-child(3) { bottom: -18px; left: -18px; transform: rotate(10deg); }
+.adorno-emotes.esquinas img:nth-child(4) { bottom: -18px; right: -18px; transform: rotate(-10deg); }
+.adorno-emotes.fila { inset: auto 0 -26px 0; display: flex; justify-content: center; gap: 6px; }
+.adorno-emotes.fila img { position: static; }
+.adorno-emotes.lluvia { overflow: visible; }
+.adorno-emotes.lluvia img { top: -60px; animation: emote-cae linear both; }
+@keyframes emote-entra { from { opacity: 0; scale: 0; } to { opacity: 1; scale: 1; } }
+@keyframes emote-cae { from { opacity: 0; transform: translateY(0) rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; } to { opacity: 0; transform: translateY(calc(var(--alto, 900px))) rotate(200deg); } }
+
+.etiqueta-recompensa {
+  margin-top: 14px;
+  font-family: var(--fuente-titulo);
+  font-size: 30px;
+  letter-spacing: 4px;
+}
+
+.recompensa {
+  font-family: var(--fuente-titulo);
+  font-size: 62px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.recompensa.final { animation: latido 0.45s ease-out; }
+
+.cifra-moneda {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 10px;
+}
+.moneda { display: inline-flex; align-items: center; }
+.moneda img {
+  display: block;
+  width: auto;
+  height: 0.82em;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.cifra-moneda .numero { font-variant-numeric: tabular-nums; }
+.nombre-moneda {
+  flex-basis: 100%;
+  margin-top: -2px;
+  font-family: var(--fuente-texto);
+  font-size: 18px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+}
+
+.pie {
+  margin-top: 12px;
+  font-family: var(--fuente-texto);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+
+/* --- Tier 1: papel antiguo ----------------------------------------------- */
+
+.papel .cuerpo {
+  color: #3a2410;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.08 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 20% 15%, rgba(120, 70, 20, 0.25), transparent 40%),
+    radial-gradient(ellipse at 85% 70%, rgba(110, 60, 15, 0.3), transparent 45%),
+    radial-gradient(ellipse at 50% 50%, #f1dfb4 0%, #e2c68c 55%, #b98b4a 88%, #6e4419 100%);
+  box-shadow: inset 0 0 60px rgba(70, 35, 5, 0.75), inset 0 0 14px rgba(40, 20, 0, 0.8);
+}
+.papel .titulo { text-shadow: 1px 1px 0 rgba(255, 240, 200, 0.4); }
+.papel .marco {
+  background: #3a2410;
+  box-shadow: 0 0 0 3px #e9d3a1, 0 0 0 6px #3a2410;
+}
+.papel .marco img { filter: sepia(0.9) contrast(1.15) brightness(0.95); }
+.papel .recompensa { color: #5a1a0a; }
+.papel.entrando .cuerpo { animation: balanceo 4.5s ease-in-out 1.2s infinite; }
+
+/* --- Prime: papel antiguo con tinta morada -------------------------------- */
+
+.prime .cuerpo {
+  color: #3b1a66;
+  box-shadow: inset 0 0 60px rgba(60, 20, 90, 0.6), inset 0 0 14px rgba(40, 10, 60, 0.8);
+}
+.prime .titulo, .prime .nombre { color: #4b1f8a; }
+.prime .marco { background: #4b1f8a; box-shadow: 0 0 0 3px #e9d3a1, 0 0 0 6px #4b1f8a; }
+.prime .marco img { filter: sepia(0.6) hue-rotate(215deg) saturate(1.2) contrast(1.1); }
+.prime .recompensa { color: #5a1d9c; }
+.prime .plus-barra span { background: linear-gradient(90deg, #4b1f8a, #9146ff); }
+.corona {
+  width: 64px;
+  height: 40px;
+  margin: 0 auto -6px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'><path d='M4 34 L8 10 L20 22 L32 4 L44 22 L56 10 L60 34 Z' fill='%239146ff' stroke='%233b1a66' stroke-width='2.5' stroke-linejoin='round'/><rect x='4' y='33' width='56' height='6' rx='2' fill='%233b1a66'/><circle cx='32' cy='4' r='3.5' fill='%23e9d3a1' stroke='%233b1a66' stroke-width='1.5'/><circle cx='8' cy='10' r='3' fill='%23e9d3a1' stroke='%233b1a66' stroke-width='1.5'/><circle cx='56' cy='10' r='3' fill='%23e9d3a1' stroke='%233b1a66' stroke-width='1.5'/></svg>") center / contain no-repeat;
+}
+.banda-prime {
+  align-self: center;
+  margin: 6px auto 2px;
+  padding: 3px 26px;
+  font: 22px/1.1 var(--fuente-titulo, "Rye", Georgia, serif);
+  letter-spacing: 6px;
+  color: #f6ecff;
+  background: #6b2fc4;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  width: fit-content;
+}
+
+/* --- Follow: aviso pequeño y discreto ------------------------------------- */
+
+.follow { zoom: 0.62; }
+.follow .titulo { font-size: 58px; }
+.follow .delito { margin-bottom: 6px; }
+
+/* --- CASTIGADO: rejas sobre la foto -------------------------------------- */
+
+.castigo .titulo { color: #7a1010; }
+.castigo .marco::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background:
+    linear-gradient(180deg, #2b2b2b 0 7px, transparent 7px calc(100% - 7px), #2b2b2b calc(100% - 7px)),
+    repeating-linear-gradient(90deg, transparent 0 22px, #3a3a3a 22px 30px, #8a8a8a 30px 31px, transparent 31px 44px);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.5);
+  transform: translateY(-110%);
+  animation: rejas 0.45s cubic-bezier(0.5, 0, 0.75, 1.3) 0.9s forwards;
+}
+@keyframes rejas { to { transform: translateY(0); } }
+
+/* --- NO VAS: cadena en cruz y candado ------------------------------------ */
+
+.novas .titulo { color: #7a1010; }
+.novas .marco { overflow: visible; }
+.cadena {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  top: 50%;
+  height: 26px;
+  margin-top: -13px;
+  z-index: 2;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='26' viewBox='0 0 44 26'><rect x='2' y='5' width='26' height='16' rx='8' fill='none' stroke='%23555' stroke-width='5'/><rect x='2' y='5' width='26' height='16' rx='8' fill='none' stroke='%23c9c9c9' stroke-width='2'/><rect x='24' y='10' width='18' height='6' rx='3' fill='%23777'/><rect x='24' y='11' width='18' height='2' rx='1' fill='%23ddd'/></svg>") left center / 44px 26px repeat-x;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6));
+  transform: rotate(var(--giro)) scaleX(0);
+  animation: cadena 0.4s ease-out forwards;
+}
+.cadena.a { --giro: 38deg; animation-delay: 0.9s; }
+.cadena.b { --giro: -38deg; animation-delay: 1.15s; }
+@keyframes cadena { to { transform: rotate(var(--giro)) scaleX(1); } }
+.candado {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 86px;
+  height: 104px;
+  margin: -40px 0 0 -43px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 104'><path d='M20 46 V30 a23 23 0 0 1 46 0 V46' fill='none' stroke='%23686868' stroke-width='11'/><path d='M20 46 V30 a23 23 0 0 1 46 0 V46' fill='none' stroke='%23bdbdbd' stroke-width='4'/><rect x='6' y='44' width='74' height='56' rx='9' fill='%23b8860b' stroke='%235a3a05' stroke-width='4'/><rect x='12' y='50' width='62' height='8' rx='4' fill='%23e8c35a'/><circle cx='43' cy='70' r='8' fill='%233a2405'/><rect x='39' y='72' width='8' height='16' rx='3' fill='%233a2405'/></svg>") center / contain no-repeat;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.6));
+  transform: translateY(-160px) scale(1.4);
+  opacity: 0;
+  animation: candado 0.5s cubic-bezier(0.3, 0, 0.6, 1.4) 1.5s forwards;
+}
+@keyframes candado { to { transform: none; opacity: 1; } }
+
+/* --- Raid: la banda llega al pueblo -------------------------------------- */
+
+.raid .titulo { color: #8a1a0a; }
+.raid .banda-bits { background: linear-gradient(90deg, #6b0a0d, #c3141b); padding-left: 22px; }
+
+/* --- Duelo: dos fotos frente a frente ------------------------------------- */
+
+.duelo .titulo { color: #6b2a08; }
+.duelo-caja { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 16px 0 8px; }
+.duelista { position: relative; display: flex; flex-direction: column; align-items: center; width: 150px; transition: filter 0.6s, transform 0.6s, opacity 0.6s; }
+.duelista .marco { width: 140px; height: 140px; margin: 0; padding: 6px; background: #3a2410; box-shadow: 0 0 0 3px #e9d3a1, 0 0 0 5px #3a2410; }
+.duelista .marco img { filter: sepia(0.9) contrast(1.15); }
+.duelista-nombre { margin-top: 8px; max-width: 150px; font-family: var(--fuente-titulo); font-size: 16px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* En el duelo los nombres ya van bajo cada foto: no se repiten en grande. */
+.duelo .nombre { display: none; }
+.vs { position: relative; z-index: 3; min-width: 70px; font-family: var(--fuente-titulo); font-size: 40px; color: #8a1a0a; text-align: center; }
+.vs.fuego { font-size: 24px; animation: latido 0.3s ease-in-out 2; }
+@keyframes latido { 50% { transform: scale(1.3); } }
+.resuelto .perdedor { filter: grayscale(1) brightness(0.7); transform: rotate(-12deg) translateY(10px); opacity: 0.75; }
+.resuelto .ganador { transform: scale(1.08); }
+.banda-ganador { position: absolute; top: 120px; left: 50%; padding: 2px 10px; font-family: var(--fuente-titulo); font-size: 18px; color: #fff; background: #2e6b2e; transform: translateX(-50%) rotate(-6deg); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4); white-space: nowrap; }
+
+/* --- VIP: sheriff del pueblo ---------------------------------------------- */
+
+.icono-vip {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto -4px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23e8b923' stroke='%236b4507' stroke-width='3'><path d='M50 4 L61 32 L92 28 L70 50 L92 72 L61 68 L50 96 L39 68 L8 72 L30 50 L8 28 L39 32 Z'/></g><g fill='%23fff3bf' stroke='%236b4507' stroke-width='2'><circle cx='50' cy='4' r='5'/><circle cx='92' cy='28' r='5'/><circle cx='92' cy='72' r='5'/><circle cx='50' cy='96' r='5'/><circle cx='8' cy='72' r='5'/><circle cx='8' cy='28' r='5'/></g><circle cx='50' cy='50' r='16' fill='none' stroke='%236b4507' stroke-width='3'/></svg>") center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4));
+  animation: girar-estrella 1.2s ease-out 0.8s both;
+}
+@keyframes girar-estrella { from { transform: rotate(-200deg) scale(0); } to { transform: none; } }
+.vip .titulo.largo { font-size: 46px; }
+.insignia-vip {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.7em;
+  color: #d4a537;
+  text-shadow: 0 0 2px #6b4507, 0 1px 0 #6b4507;
+  vertical-align: middle;
+}
+
+/* Cinta de hito de antigüedad (más abajo que la del objetivo Plus) */
+.cinta-hito { top: 30%; background: linear-gradient(90deg, #6b4507, #c99a1a 20%, #c99a1a 80%, #6b4507); }
+
+/* --- Bits: banda con la cantidad ------------------------------------------ */
+
+.banda-bits {
+  align-self: center;
+  margin: 2px auto 4px;
+  padding: 3px 22px 3px 44px;
+  width: fit-content;
+  font: 24px/1.1 var(--fuente-titulo, "Rye", Georgia, serif);
+  letter-spacing: 3px;
+  color: #fff;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 L20 9 L12 22 L4 9 Z' fill='%23c9a7ff' stroke='white' stroke-width='1.5'/><path d='M4 9 H20 M12 2 L9 9 L12 22 L15 9 Z' fill='none' stroke='white' stroke-width='1'/></svg>") 12px center / 24px no-repeat,
+    linear-gradient(90deg, #5c16c5, #9146ff);
+  border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* --- Metal común (plata y oro) ------------------------------------------- */
+
+.plata .cuerpo,
+.oro .cuerpo {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 9px rgba(0, 0, 0, 0.18),
+    inset 0 0 0 12px rgba(255, 255, 255, 0.35),
+    inset 0 0 50px rgba(0, 0, 0, 0.35);
+}
+.plata .cuerpo::after,
+.oro .cuerpo::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  z-index: 3;
+  width: 40%;
+  height: 140%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: skewX(-20deg);
+  animation: brillo 3.2s ease-in-out 1s infinite;
+}
+
+.remache {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.45), 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+.remache.si { top: 18px; left: 18px; }
+.remache.sd { top: 18px; right: 18px; }
+.remache.ii { bottom: 18px; left: 18px; }
+.remache.id { bottom: 18px; right: 18px; }
+
+/* --- Tier 2: plata ------------------------------------------------------- */
+
+.plata .cuerpo {
+  color: #22282e;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #7d848b 0%, #e9edf0 18%, #a3aab1 34%, #f8fafb 50%, #959ca3 66%, #dde2e6 82%, #6f767d 100%);
+}
+.plata .titulo,
+.plata .nombre,
+.plata .recompensa,
+.plata .etiqueta-recompensa {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+.plata .remache { background: radial-gradient(circle at 35% 30%, #ffffff, #9aa1a8 55%, #4d5359); }
+.plata .marco {
+  background: linear-gradient(135deg, #5d646b, #f2f4f6, #5d646b);
+  box-shadow: 0 0 0 2px #2b3137;
+}
+.plata .marco img { filter: grayscale(1) contrast(1.2) brightness(1.05); }
+
+/* --- Tier 3: oro --------------------------------------------------------- */
+
+.oro .cuerpo {
+  color: #3d2603;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 3px),
+    linear-gradient(135deg, #8a5d10 0%, #f7dc7c 17%, #c08d2a 33%, #fff3bf 50%, #b9861f 66%, #f3d36a 83%, #7c520c 100%);
+}
+.oro .titulo,
+.oro .nombre,
+.oro .recompensa,
+.oro .etiqueta-recompensa {
+  text-shadow: 0 1px 0 rgba(255, 248, 210, 0.9), 0 -1px 0 rgba(70, 40, 0, 0.45);
+}
+.oro .remache { background: radial-gradient(circle at 35% 30%, #fffbe0, #d4a537 55%, #6b4507); }
+.oro .marco {
+  background: linear-gradient(135deg, #7c520c, #fff3bf, #a8761a, #fff3bf, #7c520c);
+  box-shadow: 0 0 0 2px #3d2603, 0 0 18px rgba(255, 215, 90, 0.9);
+}
+.oro .marco img { filter: sepia(0.55) saturate(1.5) contrast(1.1) brightness(1.05); }
+.oro.entrando { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(255, 205, 70, 0.75)); }
+
+.chispa {
+  position: absolute;
+  z-index: 4;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: radial-gradient(circle, #fff 0 12%, rgba(255, 240, 170, 0.9) 13% 22%, transparent 60%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: chispa 2.6s ease-in-out infinite;
+}
+
+/* --- Objetivo Plus -------------------------------------------------------- */
+
+.plus {
+  width: 100%;
+  margin-top: 12px;
+  font-family: var(--fuente-texto);
+}
+.plus-titulo { font-size: 14px; letter-spacing: 2px; }
+.plus-barra {
+  position: relative;
+  height: 16px;
+  margin: 6px 0 4px;
+  overflow: hidden;
+  border: 2px solid currentColor;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.15);
+}
+.plus-barra span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #b8860b, #ffd95a, #b8860b);
+  box-shadow: 0 0 10px rgba(255, 215, 90, 0.9);
+  transition: width 1.2s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.papel .plus-barra span { background: linear-gradient(90deg, #7a2a10, #c0562a); box-shadow: none; }
+.oro .plus-barra span { background: linear-gradient(90deg, #6b0a0d, #c3141b); box-shadow: 0 0 8px rgba(195, 20, 27, 0.6); }
+.plus-cifra { font-size: 16px; font-variant-numeric: tabular-nums; }
+
+.estrella {
+  position: absolute;
+  left: 50%;
+  z-index: 6;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  background: radial-gradient(circle, #fffbe0 0 25%, #ffd54a 45%, #f0a500 75%);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 6px rgba(255, 220, 90, 0.9));
+  opacity: 0;
+  animation: estallido var(--t, 1.5s) cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.cinta-objetivo {
+  position: absolute;
+  top: 42%;
+  left: -40px;
+  right: -40px;
+  z-index: 7;
+  padding: 12px 0;
+  font-family: var(--fuente-titulo);
+  font-size: 30px;
+  text-align: center;
+  color: #fff8dc;
+  background: linear-gradient(90deg, #7a0d10, #c3141b 20%, #c3141b 80%, #7a0d10);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  transform: rotate(-8deg) scale(0);
+  animation: cinta 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2.4s forwards;
+}
+.cartel.objetivo { filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 40px rgba(255, 210, 80, 0.95)); }
+
+@keyframes estallido {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0); }
+  15%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--giro)); }
+}
+
+@keyframes cinta {
+  to { transform: rotate(-8deg) scale(1); }
+}
+
+/* --- Animaciones --------------------------------------------------------- */
+
+.cartel.entrando {
+  opacity: 1;
+  animation: caida 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.cartel.saliendo {
+  opacity: 1;
+  animation: salida 0.9s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+}
+
+@keyframes caida {
+  0%   { transform: translateY(-120vh) rotate(-14deg); }
+  55%  { transform: translateY(0) rotate(7deg); }
+  70%  { transform: translateY(0) rotate(-4deg); }
+  84%  { transform: translateY(0) rotate(2deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes salida {
+  0%   { transform: rotate(0); opacity: 1; }
+  30%  { transform: rotate(-6deg); opacity: 1; }
+  100% { transform: translateY(120vh) rotate(28deg); opacity: 0; }
+}
+
+@keyframes balanceo {
+  0%, 100% { transform: rotate(0); }
+  50%      { transform: rotate(0.8deg); }
+}
+
+
+@keyframes latido {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes brillo {
+  0%   { left: -60%; }
+  45%  { left: 130%; }
+  100% { left: 130%; }
+}
+
+@keyframes chispa {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0); }
+  50%      { opacity: 1; transform: scale(1.2) rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartel.entrando, .cartel.saliendo { animation-duration: 0.01s; }
+}
+
+/* --- Subtítulos largos (p. ej. la pregunta de una apuesta) ------------------ */
+.subtitulo.largo { letter-spacing: 0.04em; font-size: 0.85em; line-height: 1.25; text-transform: none; }
+
+/* --- Primer forajido: como el follow, con una medalla ----------------------- */
+.primero .titulo { color: #8a1a0a; }
+
+/* --- Aniversario de follow: plata con tarta de vela ------------------------- */
+.aniversario .titulo { color: #3c4048; }
+
+/* --- Apuestas --------------------------------------------------------------- */
+.apuesta .titulo { color: #1f5a2a; }
+.fichas-apuesta { margin: 14px 0 4px; font-size: 64px; letter-spacing: 10px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35)); animation: latido 0.6s ease-in-out 1.2s 2; }
+
+/* --- Personaje del streamer (ilustración propia) junto al cartel --------------- */
+.personaje { position: absolute; z-index: 6; height: calc(82% * var(--personaje, 1)); width: auto; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); animation: llega-personaje 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.45s both; }
+.personaje.derecha { left: 100%; margin-left: -6%; --desde: 40px; }
+.personaje.izquierda { right: 100%; margin-right: -6%; --desde: -40px; }
+.personaje.abajo { bottom: 0; }
+.personaje.medio { top: 50%; translate: 0 -50%; }
+.personaje.arriba { top: 0; }
+@keyframes llega-personaje { from { opacity: 0; transform: translateX(var(--desde)) scale(0.85); } to { opacity: 1; transform: none; } }
+
+/* --- !lurk: la diligencia cruza la pantalla --------------------------------- */
+.diligencia { position: fixed; left: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: cruzar var(--viaje, 11s) linear forwards; }
+.diligencia.abajo { bottom: 10px; }
+.diligencia.arriba { top: 10px; flex-direction: column-reverse; }
+.diligencia .coche { position: relative; width: calc(520px * var(--tam, 1)); animation: traqueteo 0.22s ease-in-out infinite alternate; }
+.diligencia .diligencia-svg, .diligencia .diligencia-propia { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4)); }
+.diligencia .rueda { animation: rodar 0.55s linear infinite; }
+.diligencia .galope { animation: botar 0.36s ease-in-out infinite alternate; }
+.diligencia .pata { animation: pata 0.36s ease-in-out infinite alternate; }
+.diligencia .latigo { transform-origin: 420px 30px; animation: latigo 1.4s ease-in-out infinite; }
+.diligencia .medallon-lurk { position: absolute; left: 38%; top: -18%; width: 26%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 5px solid #e8b923; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
+/* Vehículos de los temas: flotar, aletear, llamas, olas y balanceo. */
+.diligencia .flota { animation: flotar 1.6s ease-in-out infinite alternate; }
+.diligencia .ala { animation: aletear 0.5s ease-in-out infinite alternate; }
+.diligencia .ala-atras { animation-delay: -0.12s; }
+.diligencia .llama { transform-origin: 100% 50%; animation: llama 0.12s linear infinite alternate; }
+.diligencia .balanceo { animation: balanceo-barco 1.8s ease-in-out infinite alternate; }
+.diligencia .olas { animation: olas 1.2s linear infinite; }
+.diligencia .fuego { animation: llama 0.2s linear infinite alternate; }
+.coche:not(.vehiculo-diligencia) ~ .polvo, .coche:not(.vehiculo-diligencia) .polvo { display: none; }
+@keyframes flotar { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
+@keyframes aletear { from { transform: rotate(-16deg) scaleY(1); } to { transform: rotate(14deg) scaleY(0.7); } }
+@keyframes llama { from { transform: scaleX(0.8); opacity: 0.8; } to { transform: scaleX(1.1); opacity: 1; } }
+@keyframes balanceo-barco { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg) translateY(4px); } }
+@keyframes olas { from { transform: translateX(0); } to { transform: translateX(-120px); } }
+.diligencia .polvo { position: absolute; bottom: 2%; width: calc(40px * var(--s, 1) * var(--tam, 1)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(196, 160, 110, 0.75), rgba(196, 160, 110, 0)); animation: polvo 1.3s ease-out infinite; }
+.diligencia .texto-lurk { margin: 4px 0; padding: 8px 16px; border-radius: 10px; font-family: var(--fuente-texto); font-size: calc(22px * var(--tam, 1)); color: #3a2410; background: #f1deb0; border: 3px solid #8a5a2b; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); white-space: nowrap; }
+@keyframes cruzar { from { transform: translateX(calc(-100% - 40px)); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes traqueteo { from { transform: translateY(0) rotate(-0.5deg); } to { transform: translateY(-3px) rotate(0.5deg); } }
+@keyframes rodar { to { transform: rotate(360deg); } }
+@keyframes botar { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+@keyframes pata { from { transform: rotate(-24deg); } to { transform: rotate(26deg); } }
+@keyframes latigo { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-18deg); } 90% { transform: rotate(8deg); } }
+@keyframes polvo { from { opacity: 0.9; transform: translate(0, 0) scale(0.4); } to { opacity: 0; transform: translate(-60px, -30px) scale(1.8); } }
+
+/* --- Menos movimiento y sin destellos (Ajustes → Accesibilidad) ------------- */
+@keyframes suave-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes suave-sale { from { opacity: 1; } to { opacity: 0; } }
+html.menos-movimiento .cartel.entrando { animation: suave-entra 0.5s ease-out both !important; }
+html.menos-movimiento .cartel.saliendo { animation: suave-sale 0.6s ease-in forwards !important; }
+html.menos-movimiento .particulas-ambiente,
+html.menos-movimiento .particula,
+html.menos-movimiento .confeti,
+html.menos-movimiento .polvo,
+html.menos-movimiento .emote-lluvia { display: none !important; }
+html.menos-movimiento .cartel *,
+html.menos-movimiento .cartel::before,
+html.menos-movimiento .cartel::after,
+html.menos-movimiento .cartel *::before,
+html.menos-movimiento .cartel *::after { animation-iteration-count: 1 !important; animation-duration: 0.01s !important; filter: none; }

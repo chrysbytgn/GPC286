@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Modo ensayo · Alertas Temáticas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #101429; background: #121728 radial-gradient(ellipse at top, #2f3966, #121728 70%) fixed; }
+    main { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 420px 1fr; gap: 16px; align-items: start; }
+    header { max-width: 1180px; margin: 0 auto 12px; color: #c1c4ef; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; opacity: 0.85; }
+    .pasos { display: flex; flex-direction: column; gap: 8px; }
+    .paso { padding: 12px 14px; border-radius: 12px; background: #e9eafc; border-left: 6px solid #9fa3d4; }
+    .paso.hecho { border-left-color: #2e9d4c; background: #e4f6e8; }
+    .paso h3 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; }
+    .paso p { margin: 4px 0 8px; font-size: 13.5px; }
+    .paso .acciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .paso label { display: flex; gap: 6px; align-items: center; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .paso .resultado { margin-top: 6px; font-size: 13px; }
+    .bien { color: #1f7a39; } .mal { color: #b3261e; } .ojo { color: #8a5b00; }
+    button, a.boton { padding: 7px 12px; font: inherit; font-weight: 700; font-size: 14px; border: 0; border-radius: 8px; color: #fff; background: #4855d4; cursor: pointer; text-decoration: none; }
+    button.claro { color: #101429; background: #c9ccf5; }
+    .vista { position: sticky; top: 12px; }
+    .pantalla { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: linear-gradient(160deg, #304a5e, #495385 60%, #1c2239); }
+    .pantalla iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    .opciones { margin-top: 8px; color: #c1c4ef; font-size: 13.5px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .resumen { margin-top: 12px; padding: 12px 14px; border-radius: 12px; color: #101429; background: #fff; }
+    .resumen.listo { background: #d8f5df; }
+    footer { margin-top: 18px; text-align: center; font-size: 12px; color: #c1c4ef; opacity: 0.55; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } .vista { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎭 Modo ensayo</h1>
+    <p>Antes de empezar el directo, haz este ensayo de 2 minutos: se simula cada cosa y compruebas que se ve y se oye bien. <b>Nada de esto sale en Twitch</b>; en OBS solo sale si marcas «También en OBS».</p>
+  </header>
+  <main>
+    <div>
+      <div class="pasos" id="pasos"></div>
+      <div class="resumen" id="resumen"></div>
+    </div>
+    <div class="vista">
+      <div class="pantalla" id="pantalla"><iframe id="lienzo" src="index.html?demo=1" title="Vista previa"></iframe></div>
+      <div class="opciones">
+        <label><input type="checkbox" id="en-obs"> También en OBS (la fuente debe estar en la escena actual)</label>
+      </div>
+    </div>
+  </main>
+  <footer>Alertas Temáticas · © 2026 Cb21.IA</footer>
+
+  <script src="js/temas.js"></script>
+  <script src="js/temas-serie.js"></script>
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/sonidos.js"></script>
+  <script src="js/comandos.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const TM = KitAlertas.temas;
+    const PRIV = KitAlertas.privacidad;
+    let t = {};
+    const leerT = () => { try { t = KitAlertas.mezclarTextos(KitAlertas.textos.leer()); } catch (_e) { t = KitAlertas.mezclarTextos({}); } return t; };
+    leerT();
+    const FOTO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff9f43"/><circle cx="50" cy="40" r="20" fill="#fff"/><rect x="22" y="66" width="56" height="30" rx="14" fill="#fff"/></svg>');
+    const ENSAYO = "ensayo_sin_foto";
+
+    function lanzar(evento) {
+      const w = $("lienzo").contentWindow;
+      w.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "MiCanal", duracion: 7, escala: 1, posicion: "centro", textos: KitAlertas.textos.leer(), evento }, "*");
+      if ($("en-obs").checked) KitAlertas.comandos.probarEnObs(evento);
+    }
+
+    const PASOS = [
+      { id: "sub", icono: "📜", titulo: "Una sub", texto: "Sale el cartel de una suscripción con foto, rango y recompensa.", evento: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Ensayo_Sub", avatar: FOTO } },
+      { id: "raid", icono: "🏴", titulo: "Una raid", texto: "Llega una raid de 87 personas.", evento: { tipo: "raid", usuario: "Canal_Amigo", viewers: 87, avatar: FOTO } },
+      { id: "castigo", icono: "🔒", titulo: "Un castigo", texto: () => `Como si un mod escribiera «${t.comandoCastigo} @Ensayo_Castigo por spoilear».`, evento: { tipo: "castigo", usuario: "Ensayo_Castigo", mensaje: "por spoilear", avatar: FOTO } },
+      { id: "duelo", icono: "⚔️", titulo: "Un duelo", texto: () => `Como si alguien escribiera «${t.comandoDuelo} @rival».`, evento: { tipo: "duelo", usuario: "Ensayo_Uno", rival: "Ensayo_Dos" } },
+      { id: "nofoto", icono: "🙈", titulo: "Alguien sin foto", texto: () => `Como si alguien escribiera «${t.comandoNoFoto}». Debe salir una <b>silueta</b>, no la foto naranja.`, accion() {
+        PRIV.anadir(ENSAYO);
+        lanzar({ tipo: "nuevo", tier: "1000", usuario: "Ensayo_Sin_Foto", login: ENSAYO, avatar: FOTO });
+        setTimeout(() => PRIV.quitar(ENSAYO), 9000);
+      } },
+    ];
+    const COMPROBAR = [
+      { id: "imagen", icono: "🖼️", titulo: "Imágenes", comprobar() {
+        const tema = TM.activo();
+        const propias = ["personaje", "lurk", "moneda"].filter((k) => TM.imagen(k));
+        return [`ok`, `Tema «${tema.emoji} ${tema.nombre}». ${propias.length ? "Imágenes tuyas: " + propias.join(", ") + "." : "Sin imágenes tuyas (se usan las del tema)."}`];
+      } },
+      { id: "sonido", icono: "🔊", titulo: "Sonido", boton: "🔊 Escuchar", accion() {
+        KitAlertas.sonidos.reproducir(t.sonido2 || t.sonido1, (Number(t.volumen2) || 60) / 100, "2");
+      }, comprobar() {
+        const mudos = KitAlertas.sonidos.CLAVES.filter((k) => Number(t["volumen" + k]) === 0);
+        return mudos.length ? ["ojo", `Ojo: sin volumen en ${mudos.join(", ")}. Si es a propósito, todo bien.`] : ["ok", "Todos los carteles tienen volumen. ¿Has oído el sonido? En OBS marca «Controlar el audio a través de OBS»."];
+      } },
+      { id: "privacidad", icono: "🔒", titulo: "Privacidad", comprobar() {
+        const n = Object.keys(PRIV.leer()).filter((k) => k !== ENSAYO).length;
+        return ["ok", n ? `${n} ${n === 1 ? "persona sale" : "personas salen"} sin foto. Revísalo en Ajustes → Privacidad.` : "Nadie en la lista de «sin foto» todavía."];
+      } },
+      { id: "creditos", icono: "🎬", titulo: "Escena de créditos", boton: "🎬 Ver créditos de ejemplo", accion() { open("creditos.html?demo=1", "_blank"); }, comprobar() {
+        return ["ok", "Comprueba que tienes una escena en OBS con la fuente de créditos para el final del directo."];
+      } },
+    ];
+
+    const hechos = new Set();
+    function pintar() {
+      leerT();
+      const caja = $("pasos");
+      caja.replaceChildren();
+      const titulo = (txt) => { const h = document.createElement("h3"); h.style.cssText = "margin:6px 0 0;color:#c1c4ef"; h.textContent = txt; return h; };
+      caja.appendChild(titulo("1 · Simula lo que pasa en un directo"));
+      PASOS.forEach((p) => caja.appendChild(fila(p, true)));
+      caja.appendChild(titulo("2 · Comprobaciones rápidas"));
+      COMPROBAR.forEach((p) => caja.appendChild(fila(p, false)));
+      resumen();
+    }
+    function fila(p, simular) {
+      const d = document.createElement("div");
+      d.className = "paso" + (hechos.has(p.id) ? " hecho" : "");
+      const texto = typeof p.texto === "function" ? p.texto() : (p.texto || "");
+      d.innerHTML = `<h3>${p.icono} ${p.titulo}</h3>${texto ? `<p>${texto}</p>` : ""}<div class="acciones"></div><div class="resultado"></div>`;
+      const acc = d.querySelector(".acciones");
+      if (simular || p.accion) {
+        const b = document.createElement("button");
+        b.textContent = simular ? "▶ Simular" : p.boton;
+        b.onclick = () => { if (p.accion) p.accion(); else lanzar({ ...p.evento }); };
+        acc.appendChild(b);
+      }
+      const l = document.createElement("label");
+      l.innerHTML = `<input type="checkbox" ${hechos.has(p.id) ? "checked" : ""}> ${simular ? "Se ve y se oye bien" : "Revisado"}`;
+      l.querySelector("input").onchange = (e) => { e.target.checked ? hechos.add(p.id) : hechos.delete(p.id); d.classList.toggle("hecho", e.target.checked); resumen(); };
+      acc.appendChild(l);
+      if (p.comprobar) {
+        const [nivel, msg] = p.comprobar();
+        const r = d.querySelector(".resultado");
+        r.className = "resultado " + (nivel === "ok" ? "bien" : nivel === "ojo" ? "ojo" : "mal");
+        r.textContent = (nivel === "ok" ? "✔ " : "⚠ ") + msg;
+      }
+      return d;
+    }
+    function resumen() {
+      const total = PASOS.length + COMPROBAR.length;
+      const r = $("resumen");
+      r.classList.toggle("listo", hechos.size === total);
+      r.textContent = hechos.size === total
+        ? "🎉 ¡Ensayo completo! Todo listo para empezar el directo."
+        : `Llevas ${hechos.size} de ${total}. Si algo no se ve o no suena, mira «Si algo falla» en la Guía.`;
+    }
+    function escalar() {
+      const v = $("pantalla");
+      $("lienzo").style.transform = `scale(${v.clientWidth / 1920})`;
+    }
+    addEventListener("resize", escalar);
+    escalar();
+    addEventListener("storage", pintar);
+    pintar();
+  </script>
+</body>
+</html>
