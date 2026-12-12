@@ -939,11 +939,14 @@
   });
 
   // --- «Probar en OBS» desde el panel de ajustes (mismo equipo) -------------
+  // «kitAlertas.pruebaRemota» llega desde el Centro de mando (vía sincronizar.js).
+  let ultimaPrueba = 0;
   globalThis.addEventListener("storage", (e) => {
-    if (e.key !== "kitAlertas.prueba" || !e.newValue) return;
+    if ((e.key !== "kitAlertas.prueba" && e.key !== "kitAlertas.pruebaRemota") || !e.newValue) return;
     try {
       const { evento, t } = JSON.parse(e.newValue);
-      if (!evento || Date.now() - t > 15000) return;
+      if (!evento || t === ultimaPrueba || Date.now() - t > (e.key === "kitAlertas.prueba" ? 15000 : 30000)) return;
+      ultimaPrueba = t;
       if (evento.tipo === "lurk") {
         lanzarDiligencia(evento.usuario, evento.avatar, global.KitAlertas.mezclarTextos(textos));
         return;
@@ -981,7 +984,7 @@
     });
     cliente.iniciar();
     // Copia en el disco y Centro de mando del PC (si está instalado).
-    if (global.KitAlertas.sincronizar) global.KitAlertas.sincronizar.iniciar(20000);
+    if (global.KitAlertas.sincronizar) global.KitAlertas.sincronizar.iniciar(5000);
 
     // Puntos actuales para el objetivo Plus (se resincronizan cada 5 min).
     const sincronizarPuntos = async () => {

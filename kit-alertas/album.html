@@ -63,7 +63,7 @@
   </style>
 </head>
 <body>
-  <h1>Álbum de forajidos</h1>
+  <h1 id="titulo-album">Álbum</h1>
   <p class="sub">Todos los carteles que ha mostrado la alerta. ⭐ = la sub sumó puntos Plus · 🏆 = completó el objetivo.</p>
 
   <div class="barra">
@@ -97,7 +97,11 @@
   <script src="js/moneda.js"></script>
   <script src="js/privacidad.js"></script>
   <script src="js/historial.js"></script>
+  <script src="js/textos.js"></script>
   <script>
+    let TX; try { TX = KitAlertas.mezclarTextos(KitAlertas.textos.leer()); } catch (_e) { TX = KitAlertas.mezclarTextos({}); }
+    document.getElementById("titulo-album").textContent = TX.albumTitulo;
+    document.title = TX.albumTitulo + " · Alertas Temáticas";
     "use strict";
     const $ = (id) => document.getElementById(id);
     const { historial, formatearNumero } = KitAlertas;
@@ -105,7 +109,7 @@
     const SILUETA = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#9fa3d4"/><circle cx="50" cy="40" r="18" fill="#1a1f38"/><path d="M14 100c4-24 18-36 36-36s32 12 36 36z" fill="#1a1f38"/></svg>');
 
     function datosDemo() {
-      const nombres = ["Recien_Llegado", "Plata_Fiel", "OroPuro", "ElViajero", "Vaquera_Plata", "Generoso_Joe", "Cuatrero77", "LaDiligencia"];
+      const nombres = ["Recien_Llegado", "Plata_Fiel", "OroPuro", "ElViajero", "Luna_Plata", "Generoso_Joe", "Pepe_Streams", "Lluvia_De_Bits"];
       const ahora = Date.now();
       return nombres.map((n, i) => {
         const tier = [1, 2, 3, 1, 2, 1, 1, 3][i];
@@ -117,7 +121,7 @@
           tipo: regalo ? "regalo" : meses > 1 ? "renovacion" : "nuevo", usuario: n, tier, meses,
           cantidad: regalo ? 5 : 1, recompensa: 1000 * (regalo ? 5 : meses) * [1, 1, 2, 5][tier],
           puntosPlus: regalo ? 0 : [0, 1, 2, 6][tier], objetivoAlcanzado: i === 2,
-          ...(n === "LaDiligencia" ? { tipo: "bits", tier: 2, cantidad: 1500, recompensa: 15000, puntosPlus: 0 } : {}),
+          ...(n === "Lluvia_De_Bits" ? { tipo: "bits", tier: 2, cantidad: 1500, recompensa: 15000, puntosPlus: 0 } : {}),
           ...(n === "Cuatrero77" ? { prime: true, puntosPlus: 0, recompensa: 5000 } : {}),
         };
       });
@@ -152,7 +156,7 @@
       }
       if (r.objetivoAlcanzado) add("span", "insignia", "🏆");
       else if (r.puntosPlus > 0) add("span", "insignia", "⭐");
-      add("div", "se", r.tipo === "castigo" ? "CASTIGADO" : r.tipo === "novas" ? "NO VAS" : "SE BUSCA");
+      add("div", "se", r.tipo === "castigo" ? TX.tituloCastigo : r.tipo === "novas" ? TX.tituloNoVas : TX.titulo);
       const img = add("img");
       img.src = KitAlertas.privacidad.foto(r.avatar, r.login, r.usuario) || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
       img.onerror = () => { img.onerror = null; img.src = SILUETA; };
@@ -194,7 +198,7 @@
       const cont = $("contenido");
       cont.replaceChildren();
       if (!filtrados.length) {
-        cont.innerHTML = '<div class="vacio"><b>Ni un forajido a la vista</b>Los carteles aparecerán aquí cuando la alerta muestre suscripciones en OBS.</div>';
+        cont.innerHTML = '<div class="vacio"><b>' + TX.albumVacio + '</b>Los carteles aparecerán aquí cuando la alerta muestre suscripciones en OBS.</div>';
         return;
       }
       let diaActual = null;
