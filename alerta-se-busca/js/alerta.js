@@ -358,6 +358,24 @@
     cartel.appendChild(caja);
   }
 
+  // Lapoblet sheriff asomada por un lado del cartel (castigo, raid, VIP…).
+  const SHERIFF_DE_SERIE = new Set(["castigo", "novas", "raid", "vip"]);
+  function ponerSheriff(cartel, datos) {
+    const t = global.SeBusca.mezclarTextos(textos);
+    const k = global.SeBusca.diseno.grupoDe(datos.estilo);
+    const elegido = t["sheriff_" + k];
+    if (elegido === "no" || (!elegido && !SHERIFF_DE_SERIE.has(k))) return;
+    let propia = "";
+    try { propia = localStorage.getItem("seBusca.sheriff." + k) || ""; } catch (_e) { /* nada */ }
+    const img = document.createElement("img");
+    img.className = `sheriff-lapoblet ${t["sheriffLado_" + k] === "izquierda" ? "izquierda" : "derecha"} ${t["sheriffAlto_" + k] || "arriba"}`;
+    img.src = propia || "img/sheriff-lapoblet.png";
+    img.alt = "";
+    const tam = Number(t["sheriffTam_" + k]);
+    img.style.setProperty("--sheriff", String(tam >= 20 && tam <= 200 ? tam / 100 : 1));
+    cartel.appendChild(img);
+  }
+
   function reproducirSonido(datos) {
     if (config.mudo) return;
     // Un sonido=... en la URL sustituye a los sonidos por tier del panel.
@@ -397,6 +415,7 @@
       disponerPara(datos);
       const { cartel, cifra } = construirDom(datos, evento.avatar);
       ponerEmotes(cartel, datos);
+      ponerSheriff(cartel, datos);
       if (datos.hito) {
         cartel.appendChild(crearElemento("div", "cinta-objetivo cinta-hito", datos.cintaHito));
         cartel.classList.add("objetivo");

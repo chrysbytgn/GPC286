@@ -612,6 +612,21 @@
       modo.setAttribute("aria-label", `Cómo se colocan los emotes (${t.nombre})`);
       [["", "En las esquinas del cartel"], ["fila", "En fila debajo del cartel"], ["lluvia", "Lluvia de emotes"]].forEach(([v, n]) => modo.appendChild(new Option(n, v)));
       g.append(le, ocultoEm, galEm, lm, modo);
+      // Lapoblet sheriff asomada por un lado del cartel.
+      const sh = document.createElement("div");
+      sh.className = "caja-sheriff";
+      sh.innerHTML = `<b style="display:block;margin-top:12px">⭐ Lapoblet sheriff</b>
+        <small>Tu dibujo de sheriff se asoma por un lado del cartel. Sube un PNG con fondo transparente (máx. 2 MB), mirando de frente o hacia la derecha. Si no subes nada, sale el de serie.</small>
+        <div class="doble">
+          <div><label>¿Sale?</label><select data-campo="sheriff_${k}" aria-label="Lapoblet sheriff (${t.nombre})"><option value="">${["castigo", "novas", "raid", "vip"].includes(k) ? "Sí (de serie)" : "No (de serie)"}</option><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label>Lado</label><select data-campo="sheriffLado_${k}" aria-label="Lado del sheriff (${t.nombre})"><option value="">Derecha</option><option value="izquierda">Izquierda</option></select></div>
+        </div>
+        <div class="doble">
+          <div><label>Altura</label><select data-campo="sheriffAlto_${k}" aria-label="Altura del sheriff (${t.nombre})"><option value="">Arriba</option><option value="medio">En medio</option><option value="abajo">Abajo</option></select></div>
+          <div><label>Tamaño</label><select data-campo="sheriffTam_${k}" aria-label="Tamaño del sheriff (${t.nombre})"><option value="60">Pequeño</option><option value="80">Mediano</option><option value="">Normal</option><option value="130">Grande</option><option value="170">Muy grande</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input type="file" accept="image/png,image/webp,image/gif" data-sheriff-subir="${k}" aria-label="Subir dibujo de sheriff (${t.nombre})"><button type="button" class="secundario oscuro" data-sheriff-quitar="${k}" style="padding:6px 10px">Usar el de serie</button></div>`;
+      g.appendChild(sh);
       const materia = t.metal ? "Color del metal" : "Color del papel";
       [["tituloColor_", "Color del título"], ["tinta_", "Color de las demás letras"], ["fondo_", materia], ["marco_", "Color del marco de la foto"]].forEach(([c, texto]) => {
         const fila = document.createElement("div");
@@ -726,6 +741,7 @@
         document.querySelector(`[data-campo="textura_${k}"]`).value = "";
         document.querySelector(`[data-campo="posicion_${k}"]`).value = "";
         document.querySelector(`[data-campo="tamano_${k}"]`).value = "";
+        ["sheriff_", "sheriffLado_", "sheriffAlto_", "sheriffTam_"].forEach((c) => { document.querySelector(`[data-campo="${c + k}"]`).value = ""; });
       });
       document.querySelectorAll("select").forEach((el) => { if (el.pintarRejilla) el.pintarRejilla(); });
       guardarYa();
@@ -835,6 +851,27 @@
     globalThis.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("seBusca.emotes")) pintarEmotes(); });
 
     // ----- Diligencia propia (!lurk) -----
+    // Dibujos de Lapoblet sheriff (uno por tipo de cartel).
+    document.querySelectorAll("[data-sheriff-subir]").forEach((inp) => inp.addEventListener("change", () => {
+      const k = inp.dataset.sheriffSubir, f = inp.files[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 2 MB)."; return; }
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          localStorage.setItem("seBusca.sheriff." + k, lector.result);
+          $("estado").textContent = "✔ Dibujo de sheriff guardado. Ya sale en la vista previa.";
+          guardarYa();
+        } catch (_e) { $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña."; }
+      };
+      lector.readAsDataURL(f);
+    }));
+    document.querySelectorAll("[data-sheriff-quitar]").forEach((b) => b.addEventListener("click", () => {
+      localStorage.removeItem("seBusca.sheriff." + b.dataset.sheriffQuitar);
+      $("estado").textContent = "✔ Vuelve el dibujo de sheriff de serie.";
+      guardarYa();
+    }));
+
     $("lurk-imagen").addEventListener("change", () => {
       const f = $("lurk-imagen").files[0];
       if (!f) return;

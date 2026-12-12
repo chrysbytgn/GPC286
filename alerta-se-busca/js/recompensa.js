@@ -191,11 +191,13 @@
     volumenApuesta: "50",
     volumenLurk: "40",
     volumenNoVas: "60",
+    // Lapoblet sheriff asomada al cartel: sheriff_<tipo> "" = según el tipo
+    // (sí en castigo, no vas, raid y VIP), "si" o "no".
     // Diseño (vacío = el original). tinta/fondo/marco en #rrggbb,
     // textura "si" = usar la imagen subida. tamano 20-150 (%), posicion.
     ...Object.fromEntries(
       ["papel", "prime", "plata", "oro", "follow", "castigo", "novas", "raid", "duelo", "vip"].flatMap((k) =>
-        ["tinta_", "fondo_", "marco_", "textura_", "tituloColor_", "tituloTam_", "tituloFuente_", "posicion_", "tamano_", "emotes_", "emotesModo_"].map((c) => [c + k, ""])
+        ["tinta_", "fondo_", "marco_", "textura_", "tituloColor_", "tituloTam_", "tituloFuente_", "posicion_", "tamano_", "emotes_", "emotesModo_", "sheriff_", "sheriffLado_", "sheriffAlto_", "sheriffTam_"].map((c) => [c + k, ""])
       ),
     ),
     tamano: "",

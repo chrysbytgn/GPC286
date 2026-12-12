@@ -88,6 +88,15 @@ La dirección de la alerta y la de los créditos llevan el permiso de Twitch: **
 - En el álbum: **Exportar copia** descarga un archivo con todo y lo puedes guardar en tu Drive; **Importar copia** lo recupera en otro PC.
 - Los créditos muestran las subs del directo en curso (desde que empezó el stream). Si no estás en directo, las de las últimas 12 horas.
 
+## Centro de mando (fuera de OBS)
+
+Icono **«Se busca - Centro de mando»** en el escritorio (o `CENTRO-DE-MANDO-WINDOWS.bat` si se instaló con el ZIP). Se abre en el navegador con:
+
+- **Rankings** del día, del mes y del año: recompensa, meses, bits, regalos, mensajes, emotes, castigos y duelos.
+- **Álbum**, **Ajustes** y **Guía** interactiva para Lapoblet y los mods.
+
+Un programa pequeño (`herramientas/centro.ps1`, sin ventana) arranca con Windows, sincroniza los datos con OBS cada pocos segundos y guarda una copia en `%APPDATA%\SeBusca` (copia diaria, las 7 últimas). Esa carpeta no se borra al actualizar ni al desinstalar.
+
 ## Cambiar textos, letras y sonidos
 
 1. Abre el panel **Ajustes** en OBS.
@@ -175,6 +184,9 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `ranking.html` | Ranking del mes (fuente de OBS). |
 | `objetivo.html` | Saco del objetivo de subs (fuente de OBS). |
 | `prueba.html` | Panel de pruebas. |
+| `centro.html`, `CENTRO-DE-MANDO-WINDOWS.bat`, `herramientas/centro.*` | Centro de mando fuera de OBS y su sincronización. |
+| `guia.html` | Guía interactiva para Lapoblet y los mods. |
+| `img/` | Diligencia de Lapoblet para `!lurk`. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
 | `herramientas/instalador/` | Instalador `.exe` de Windows (NSIS): `construir.sh` genera el `.exe` y el `.zip`. |
 | `js/` | Lógica: recompensa, moneda, textos, sonidos, Twitch (EventSub y Helix), historial y dibujo del cartel. |
