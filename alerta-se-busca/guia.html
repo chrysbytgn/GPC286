@@ -66,6 +66,18 @@
     .pregunta button.mal { background: #f8d4cc; border-color: #b23a2a; }
     .pregunta .explica { margin-top: 6px; font-size: 14px; }
     .placa { font: 22px "Rye", Georgia, serif; text-align: center; padding: 18px; border-radius: 14px; color: #3d2603; background: linear-gradient(135deg, #b88a1e, #f7dc84 40%, #c99a2a 60%, #f5d36b); }
+    .solo-imprimir { display: none; max-width: 100%; margin: 10px auto; border-radius: 10px; }
+    body.imprimir { background: #fff; }
+    body.imprimir .todo { display: block; padding: 0; }
+    body.imprimir aside, body.imprimir .navegar, body.imprimir .demo-caja, body.imprimir .no-imprimir,
+    body.imprimir button.ver, body.imprimir .botones, body.imprimir td:has(> button.ver), body.imprimir th:empty { display: none !important; }
+    body.imprimir section.capitulo { display: block; margin: 0 0 18px; box-shadow: none; break-inside: auto; page-break-before: always; }
+    body.imprimir section.capitulo:first-of-type { page-break-before: auto; }
+    body.imprimir .solo-imprimir { display: block; }
+    body.imprimir .pregunta button { display: none; }
+    body.imprimir .pregunta button.bien { display: block; }
+    body.imprimir footer { color: #333; }
+    @page { size: A4; margin: 14mm; }
     footer { padding: 10px; text-align: center; font-size: 12px; color: #f3e2bd; opacity: 0.55; }
   </style>
 </head>
@@ -107,6 +119,7 @@
         <h2>Los carteles «Se busca»</h2>
         <p>Cada suscripción saca un cartel con la <b>foto de Twitch</b> de quien se suscribe. Cuantos más meses lleva, <b>más alta es la recompensa</b>.</p>
         <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
+        <img class="solo-imprimir" src="ejemplos/tres-tiers.png" alt="Carteles de papel, plata y oro">
         <table>
           <tr><th>Cartel</th><th>Cuándo sale</th><th></th></tr>
           <tr><td>📜 Papel antiguo</td><td>Sub de Tier 1</td><td><button class="ver" data-ev="nuevo">Ver</button></td></tr>
@@ -126,7 +139,7 @@
       <section class="capitulo" data-id="comandos" data-para="todos" data-titulo="Comandos del chat">
         <h2>Comandos del chat</h2>
         <p>Prueba aquí los comandos como si estuvieras en el chat. Nada de esto sale en tu directo: es un simulador.</p>
-        <div class="chat">
+        <div class="chat no-imprimir">
           <div class="ventana-chat">
             <div class="cabeza">💬 Chat de prueba</div>
             <div class="mensajes" id="mensajes"><p class="sistema">Escribe un comando y pulsa «Chat». Por ejemplo: !castigo @Spoileador por spoilear</p></div>
@@ -138,8 +151,10 @@
           </div>
           <div class="demo-caja" style="margin:0"><iframe class="demo" id="demo-chat" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
         </div>
-        <p><b>Retos:</b></p>
-        <ol class="retos" id="retos">
+        <img class="solo-imprimir" src="ejemplos/sheriff.png" alt="Carteles de castigo, raid, VIP y duelo con Lapoblet sheriff">
+        <img class="solo-imprimir" src="ejemplos/diligencia.png" alt="Diligencia de !lurk">
+        <p class="no-imprimir"><b>Retos:</b></p>
+        <ol class="retos no-imprimir" id="retos">
           <li data-reto="castigo">Castiga a alguien con <code data-cmd="comandoCastigo">!castigo</code> <code>@usuario</code> y un motivo.</li>
           <li data-reto="novas">Prohíbele algo a alguien con <code data-cmd="comandoNoVas">!novas</code> <code>@usuario</code>.</li>
           <li data-reto="duelo">Reta a un duelo con <code data-cmd="comandoDuelo">!duelo</code> <code>@usuario</code>.</li>
@@ -455,6 +470,17 @@
       $("preguntas").appendChild(caja);
     });
 
+    // Versión para imprimir (PDF): todos los capítulos seguidos, con las respuestas.
+    if (/[?&]imprimir/.test(location.search)) {
+      document.body.classList.add("imprimir");
+      document.querySelectorAll(".pregunta").forEach((c, i) => c.querySelectorAll("button")[PREGUNTAS[i][2]].classList.add("bien"));
+      document.querySelectorAll(".pregunta .explica").forEach((e, i) => { e.textContent = "✔ " + PREGUNTAS[i][3]; });
+    }
+    // Versión suelta (un solo archivo): sin enlaces a otras páginas.
+    if (globalThis.GUIA_SUELTA) {
+      document.querySelectorAll("#abrir-ajustes, #abrir-rankings").forEach((b) => b.remove());
+      document.querySelectorAll('a[href="configurar.html"]').forEach((a) => a.replaceWith(a.textContent));
+    }
     // Arranque: capítulo de la dirección (#comandos) o el primero.
     const pedido = location.hash.slice(1);
     if (location.search.includes("mods")) quien = "mods";

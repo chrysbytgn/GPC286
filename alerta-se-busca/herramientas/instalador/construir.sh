@@ -12,4 +12,5 @@ makensis -V2 -DVERSION="$VERSION" -DSALIDA="$SALIDA/SeBusca-Instalador.exe" sebu
 cd ../../..
 rm -f "$SALIDA/alerta-se-busca.zip"
 zip -qr "$SALIDA/alerta-se-busca.zip" alerta-se-busca -x 'alerta-se-busca/herramientas/instalador/*' -x '*_test.js'
+python3 "$(dirname "$0")/guia_suelta.py" "$SALIDA"
 echo "Hecho ($FECHA): $SALIDA/SeBusca-Instalador.exe y $SALIDA/alerta-se-busca.zip"

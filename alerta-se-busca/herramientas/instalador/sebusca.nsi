@@ -102,6 +102,7 @@ Section "Se busca"
   ; Arranca solo con Windows (sin ventana) y guarda una copia de los datos.
   CreateShortcut "$DESKTOP\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
+  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Guía.lnk" "$INSTDIR\guia.html" "" "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMSTARTUP\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs"' "$INSTDIR\herramientas\icono.ico"
   ; Lo pone en marcha ya, sin esperar a reiniciar.
   Exec '"$SYSDIR\wscript.exe" "$INSTDIR\herramientas\centro.vbs"'
