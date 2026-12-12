@@ -120,7 +120,7 @@
       <h1>🎓 Guía</h1>
       <p>Todo lo que hace «Alertas Temáticas», con ejemplos que puedes ver y probar sin estar en directo.</p>
       <div class="quien" role="group" aria-label="¿Quién eres?">
-        <button data-quien="lapoblet" class="activa">🤠 Soy Lapoblet</button>
+        <button data-quien="emisora" class="activa">🎙️ Emito yo</button>
         <button data-quien="mods">🛡️ Soy mod</button>
       </div>
       <ol class="indice" id="indice"></ol>
@@ -131,36 +131,58 @@
     <main>
       <div class="portada-imprimir">
         <h1>⭐ Alertas Temáticas · Guía</h1>
-        <p>Alertas del Oeste para el canal de Lapoblet: qué hace cada cosa, comandos del chat, Stream Deck, ajustes y qué hacer si algo falla. Para Lapoblet y sus mods. · © 2026 Cb21.IA</p>
+        <p>Alertas con el tema que elijas: qué hace cada cosa, comandos del chat, Stream Deck, ajustes y qué hacer si algo falla. Para quien emite y sus mods. · © 2026 Cb21.IA</p>
         <div class="indice-imp" id="indice-imp"></div>
       </div>
       <section class="capitulo" data-id="inicio" data-para="todos" data-titulo="Bienvenida">
-        <h2>¡Bienvenida al pueblo!</h2>
-        <p>«Alertas Temáticas» convierte lo que pasa en el directo en <b>carteles del Oeste</b>: subs, bits, raids, castigos, duelos… Esta guía te lo enseña todo en unos 10 minutos.<span class="no-imprimir"> Arriba a la izquierda elige si eres <b>Lapoblet</b> o <b>mod</b>: cada uno ve lo que le toca.</span></p>
+        <h2>¡Bienvenida!</h2>
+        <p>«Alertas Temáticas» convierte lo que pasa en el directo en <b>carteles con el tema que elijas</b> (Oeste, espacio, fantasía, piratas, cyberpunk, terror o el tuyo propio): subs, bits, raids, castigos, duelos… Esta guía te lo enseña todo en unos 10 minutos.<span class="no-imprimir"> Arriba a la izquierda elige si <b>emites tú</b> o eres <b>mod</b>: cada uno ve lo que le toca.</span></p>
         <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
         <div class="botones">
           <button class="ver" data-ev="oro">Ver un cartel de oro</button>
-          <button class="ver" data-ev="lurk">Ver la diligencia</button>
+          <button class="ver" data-ev="lurk">Ver el !lurk</button>
         </div>
         <h3>Qué hay en cada sitio</h3>
         <table>
           <tr><th>Dónde</th><th>Qué hace</th></tr>
           <tr><td>🎥 OBS, fuente «Alertas Temáticas»</td><td>Los carteles que ve el chat. Funciona sola: no hay que tocar nada durante el directo.</td></tr>
           <tr><td>⚙️ Panel de Ajustes</td><td>Textos, letras, colores, sitio en pantalla, sonidos, emotes, extras…</td></tr>
-          <tr><td>💬 Chat de Twitch</td><td>Comandos: <code>!castigo</code>, <code>!novas</code>, <code>!duelo</code>, <code>!lurk</code>.</td></tr>
+          <tr><td>💬 Chat de Twitch</td><td>Comandos: <code>!castigo</code>, <code>!novas</code>, <code>!duelo</code>, <code>!lurk</code>, <code>!nofoto</code>, <code>!cumple</code>.</td></tr>
           <tr><td>🎛️ Stream Deck</td><td>Los mismos comandos con un botón.</td></tr>
-          <tr><td>⭐ Centro de mando</td><td>Rankings, álbum, ajustes y esta guía, aunque OBS esté cerrado.</td></tr>
+          <tr><td>⭐ Centro de mando</td><td>«En directo» (comandos con botón de copiar y probar), rankings, álbum, tablón para compartir, ajustes y esta guía, aunque OBS esté cerrado.</td></tr>
         </table>
       </section>
 
+      <section class="capitulo" data-id="temas" data-para="emisora" data-titulo="Temas y temporadas">
+        <h2>Temas y temporadas</h2>
+        <span class="para">Para quien emite</span>
+        <p>El <b>tema</b> cambia todo a la vez: textos, rangos, colores, letras, sonidos, la moneda y el vehículo del <code>!lurk</code>. Vienen siete: 🤠 Oeste, 🚀 Espacio, 🐉 Fantasía, 🏴‍☠️ Piratas, 🌆 Cyberpunk, 👻 Terror y ✨ Básico (para empezar de cero).</p>
+        <img class="solo-imprimir" src="ejemplos/temas.png" alt="Los siete temas">
+        <table>
+          <tr><th>Quiero…</th><th>Cómo</th></tr>
+          <tr><td>Cambiar de tema</td><td>Ajustes → 🎨 Tema → pulsa uno. Se ve al momento en OBS.</td></tr>
+          <tr><td>Retocar un tema sin estropear el original</td><td>«📄 Copiar este tema para editarlo» y cambia lo que quieras.</td></tr>
+          <tr><td>Crear el mío desde cero</td><td>«✨ Crear un tema desde cero».</td></tr>
+          <tr><td>Pasárselo a otra persona</td><td>«⬇️ Guardar el tema en un archivo». La otra persona lo abre en el mismo apartado.</td></tr>
+          <tr><td>Poner mis dibujos</td><td>Ajustes → 🖼️ Tus imágenes: personaje, vehículo del <code>!lurk</code> y moneda.</td></tr>
+        </table>
+        <h3>🌸 Ambientación de temporada</h3>
+        <p>Va <b>encima de cualquier tema</b>: flores en primavera, pelotas de playa en verano, hojas en otoño, nieve en invierno, calabazas en Halloween, regalos en Navidad… En «Automático» cambia sola según la fecha.</p>
+      </section>
+
+      <section class="capitulo" data-id="ensayo" data-para="todos" data-titulo="Antes del directo: ensayo">
+        <h2>Antes del directo: modo ensayo</h2>
+        <p>En el Centro de mando, pestaña <b>En directo</b> → <b>🎭 Modo ensayo</b>. En 2 minutos simula una sub, una raid, un castigo, un duelo y a alguien con <code>!nofoto</code>, y revisa imágenes, sonido, privacidad y la escena de créditos. Nada sale en Twitch.</p>
+        <p>En la misma pestaña <b>En directo</b> están tus comandos con botón de <b>copiar</b> y de <b>probar el cartel en OBS</b>, un buscador y la versión instalada.</p>
+      </section>
+
       <section class="capitulo" data-id="carteles" data-para="todos" data-titulo="Los carteles">
-        <h2>Los carteles «Alertas Temáticas»</h2>
-        <p>Cada suscripción saca un cartel con la <b>foto de Twitch</b> de quien se suscribe. Cuantos más meses lleva, <b>más alta es la recompensa</b>.</p>
+        <h2>Los carteles</h2>
+        <p>Cada suscripción saca un cartel con la <b>foto de Twitch</b> de quien se suscribe. Cuantos más meses lleva, <b>más alta es la recompensa</b>. Cada tema les da su aspecto, sus textos y su sonido; aquí ves el tema que tienes puesto.</p>
         <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
-        <img class="solo-imprimir" src="ejemplos/tres-tiers.png" alt="Carteles de papel, plata y oro">
         <table>
           <tr><th>Cartel</th><th>Cuándo sale</th><th></th></tr>
-          <tr><td>📜 Papel antiguo</td><td>Sub de Tier 1</td><td><button class="ver" data-ev="nuevo">Ver</button></td></tr>
+          <tr><td>📜 Básico</td><td>Sub de Tier 1</td><td><button class="ver" data-ev="nuevo">Ver</button></td></tr>
           <tr><td>🥈 Plata</td><td>Sub de Tier 2</td><td><button class="ver" data-ev="plata">Ver</button></td></tr>
           <tr><td>🥇 Oro</td><td>Sub de Tier 3</td><td><button class="ver" data-ev="oro">Ver</button></td></tr>
           <tr><td>👑 Prime</td><td>Sub con Prime Gaming</td><td><button class="ver" data-ev="prime">Ver</button></td></tr>
@@ -182,15 +204,13 @@
             <div class="cabeza">💬 Chat de prueba</div>
             <div class="mensajes" id="mensajes"><p class="sistema">Escribe un comando y pulsa «Chat». Por ejemplo: !castigo @Spoileador por spoilear</p></div>
             <form id="form-chat">
-              <select id="rol" aria-label="Quién escribe"><option value="emisora">Lapoblet</option><option value="mod">Mod</option><option value="vip">VIP</option><option value="viewer">Viewer</option></select>
+              <select id="rol" aria-label="Quién escribe"><option value="emisora">Quien emite</option><option value="mod">Mod</option><option value="vip">VIP</option><option value="viewer">Viewer</option></select>
               <input id="texto-chat" autocomplete="off" placeholder="Escribe aquí…" aria-label="Mensaje">
               <button>Chat</button>
             </form>
           </div>
           <div class="demo-caja" style="margin:0"><iframe class="demo" id="demo-chat" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
         </div>
-        <img class="solo-imprimir" src="ejemplos/sheriff.png" alt="Carteles de castigo, raid, VIP y duelo con Lapoblet sheriff">
-        <img class="solo-imprimir" src="ejemplos/diligencia.png" alt="Diligencia de !lurk">
         <p class="no-imprimir"><b>Retos:</b></p>
         <ol class="retos no-imprimir" id="retos">
           <li data-reto="castigo">Castiga a alguien con <code data-cmd="comandoCastigo">!castigo</code> <code>@usuario</code> y un motivo.</li>
@@ -203,12 +223,14 @@
         <h3>Quién puede usar cada comando</h3>
         <table>
           <tr><th>Comando</th><th>Quién</th><th>Qué hace</th></tr>
-          <tr><td><code data-cmd="comandoCastigo">!castigo</code> <code>@usuario motivo</code></td><td>Lapoblet y mods</td><td>Cartel CASTIGADO con barrotes. Sin <code>@usuario</code>, castiga al último que habló.</td></tr>
-          <tr><td><code data-cmd="comandoNoVas">!novas</code> <code>@usuario motivo</code></td><td>Lapoblet y mods</td><td>Cartel NO VAS con cadena y candado.</td></tr>
+          <tr><td><code data-cmd="comandoCastigo">!castigo</code> <code>@usuario motivo</code></td><td>Emisión y mods</td><td>Cartel de castigo. Sin <code>@usuario</code>, castiga al último que habló.</td></tr>
+          <tr><td><code data-cmd="comandoNoVas">!novas</code> <code>@usuario motivo</code></td><td>Emisión y mods</td><td>Cartel de «no vas» con cadena y candado.</td></tr>
           <tr><td><code data-cmd="comandoDuelo">!duelo</code> <code>@usuario</code></td><td id="quien-duelo">Todo el chat</td><td>Duelo a suerte entre los dos. Hay una espera entre duelos para que no se abuse.</td></tr>
-          <tr><td><code data-cmd="comandoLurk">!lurk</code></td><td>Todo el chat</td><td>Una diligencia con su foto cruza la pantalla. Una vez cada 5 minutos por persona.</td></tr>
-          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code> / <code data-cmd="comandoSiFoto">!sifoto</code></td><td>Todo el chat (para sí); Lapoblet y mods con <code>@usuario</code></td><td>Quita o vuelve a poner la foto. Mira el capítulo «Privacidad».</td></tr>
+          <tr><td><code data-cmd="comandoLurk">!lurk</code></td><td>Todo el chat</td><td>Su foto cruza la pantalla en el vehículo del tema (diligencia, nave, dragón, barco…).</td></tr>
+          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code> / <code data-cmd="comandoSiFoto">!sifoto</code></td><td>Todo el chat (para sí); emisión y mods con <code>@usuario</code></td><td>Quita o vuelve a poner la foto. Mira el capítulo «Privacidad».</td></tr>
           <tr><td>🪙 «Pagar fianza»</td><td>Todo el chat, con puntos del canal</td><td>Libera al último castigado y sale quién pagó.</td></tr>
+          <tr><td><code data-cmd="comandoFianza">!fianza</code> <code>(@usuario)</code></td><td>Emisión y mods</td><td>Libera al último castigado sin gastar puntos (ideal para el Stream Deck).</td></tr>
+          <tr><td><code>!cumple 15/03</code> · <code>!cumple borrar</code></td><td>Cada cual para sí</td><td>Apunta su cumpleaños (solo día y mes, nunca el año) o lo borra.</td></tr>
         </table>
         <div class="consejo">💡 Los nombres de los comandos se pueden cambiar en Ajustes. Esta guía siempre enseña los que tienes puestos.</div>
       </section>
@@ -217,13 +239,21 @@
         <h2>Normas para mods</h2>
         <span class="para mods">Para mods</span>
         <ol>
-          <li><b>Castigos con gracia, nunca para humillar.</b> Son un juego del canal: úsalos cuando Lapoblet lo pida o cuando el chat lo esté buscando.</li>
+          <li><b>Castigos con gracia, nunca para humillar.</b> Son un juego del canal: úsalos cuando quien emite lo pida o cuando el chat lo esté buscando.</li>
           <li><b>Pon siempre un motivo corto y divertido</b>: <code>!castigo @pepe por spoilear el final</code>. El motivo sale en el cartel y en los créditos.</li>
           <li><b>No encadenes castigos</b>: deja que se vea el cartel (unos segundos) antes del siguiente.</li>
           <li><b>Escribe bien el nombre</b>: con <code>@</code> y tal como sale en el chat. Si no pones nombre, se castiga al último que habló, ¡ojo!</li>
           <li>Si alguien de verdad molesta, usa las herramientas de moderación de Twitch, no el cartel.</li>
         </ol>
-        <div class="ojo">🔒 Nunca pidas ni compartas la dirección de la alerta de OBS: lleva el permiso de Twitch de Lapoblet y es como una contraseña.</div>
+        <div class="ojo">🔒 Nunca pidas ni compartas la dirección de la alerta de OBS: lleva el permiso de Twitch del canal y es como una contraseña.</div>
+        <h3>🚨 Si aparece algo inapropiado</h3>
+        <ol>
+          <li>Borra el mensaje y, si hace falta, timeout o ban con la moderación de Twitch.</li>
+          <li>Si salió una foto que no debía: <code data-cmd="comandoNoFoto">!nofoto</code> <code>@usuario</code>. Desde ese momento sale con silueta.</li>
+          <li>Avisa a quien emite por privado para que oculte la fuente de alertas en OBS si hace falta.</li>
+          <li>Después del directo se puede borrar ese cartel del Álbum.</li>
+        </ol>
+        <div class="consejo">🛡️ Hay una <b>hoja rápida para mods</b> de una página para tener en la segunda pantalla o imprimir: Centro de mando → «En directo» → «Hoja para mods».</div>
       </section>
 
       <section class="capitulo" data-id="extras" data-para="todos" data-titulo="Sorpresas automáticas">
@@ -232,10 +262,10 @@
         <div class="demo-caja"><iframe class="demo" title="Ejemplo" src="index.html?demo=1&amp;mudo=1"></iframe></div>
         <table>
           <tr><th>Sorpresa</th><th>Cuándo</th><th></th></tr>
-          <tr><td>🌅 Primer forajido</td><td>El primero que escribe en el chat en cada directo</td><td><button class="ver" data-ev="primero">Ver</button></td></tr>
+          <tr><td>🌅 Primera persona</td><td>El primero que escribe en el chat en cada directo</td><td><button class="ver" data-ev="primero">Ver</button></td></tr>
           <tr><td>🎉 Aniversario de follow</td><td>Quien cumple años siguiendo el canal y escribe ese día</td><td><button class="ver" data-ev="aniversario">Ver</button></td></tr>
-          <tr><td>🎂 Cumpleaños</td><td>Quien cumple años (de la lista del Excel) y escribe ese día</td><td></td></tr>
-          <tr><td>🎲 Apuestas</td><td>Cuando Lapoblet abre y cierra una predicción de Twitch</td><td><button class="ver" data-ev="apuesta">Ver</button></td></tr>
+          <tr><td>🎂 Cumpleaños</td><td>Quien cumple años (de la lista o apuntado con <code>!cumple</code>) y escribe ese día</td><td></td></tr>
+          <tr><td>🎲 Apuestas</td><td>Cuando se abre y se cierra una predicción de Twitch</td><td><button class="ver" data-ev="apuesta">Ver</button></td></tr>
           <tr><td>⚔️ Duelo</td><td>Con <code>!duelo</code></td><td><button class="ver" data-ev="duelo">Ver</button></td></tr>
           <tr><td>🪙 Fianza</td><td>Al canjear la recompensa «Pagar fianza»</td><td><button class="ver" data-ev="fianza">Ver</button></td></tr>
         </table>
@@ -248,11 +278,11 @@
           <tr><th>Cómo</th><th>Quién</th><th>Qué pasa</th></tr>
           <tr><td><code data-cmd="comandoNoFoto">!nofoto</code></td><td>Cualquiera, para sí mismo</td><td>Su foto deja de salir en todo.</td></tr>
           <tr><td><code data-cmd="comandoSiFoto">!sifoto</code></td><td>Cualquiera, para sí mismo</td><td>Vuelve a salir su foto.</td></tr>
-          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code> <code>@usuario</code></td><td>Lapoblet y mods</td><td>Quitan la foto de otra persona (por ejemplo, si lo pide por privado).</td></tr>
-          <tr><td>Ajustes → «Privacidad»</td><td>Lapoblet</td><td>Ver la lista, añadir o quitar gente y marcar «Fuera de rankings y créditos».</td></tr>
+          <tr><td><code data-cmd="comandoNoFoto">!nofoto</code> <code>@usuario</code></td><td>Emisión y mods</td><td>Quitan la foto de otra persona (por ejemplo, si lo pide por privado).</td></tr>
+          <tr><td>Ajustes → «Privacidad»</td><td>Quien emite</td><td>Ver la lista, añadir o quitar gente y marcar «Fuera de rankings y créditos».</td></tr>
         </table>
         <h3>Dónde se quita la foto</h3>
-        <p>En <b>todo</b>: carteles de sub, bits, raids, VIP, castigos, duelos, la diligencia de <code>!lurk</code>, cumpleaños, el álbum, los créditos y los rankings.</p>
+        <p>En <b>todo</b>: carteles de sub, bits, raids, VIP, castigos, duelos, el <code>!lurk</code>, cumpleaños, el tablón, el álbum, los créditos y los rankings.</p>
         <h3>«Fuera de rankings y créditos»</h3>
         <p>Si alguien prefiere no aparecer en ninguna clasificación, marca esa casilla en Ajustes. Seguirá saliendo su cartel cuando se suscriba (con silueta), pero no estará en los rankings del Centro de mando, en el ranking del mes ni en los créditos del final.</p>
         <div class="consejo no-imprimir">💡 Prueba <code data-cmd="comandoNoFoto">!nofoto</code> en el chat de práctica del capítulo «Comandos del chat».</div>
@@ -265,27 +295,30 @@
           <li>En la app de Stream Deck, abre la tienda (<b>Marketplace</b>) e instala el complemento <b>Twitch</b> de Elgato. Inicia sesión con tu cuenta.</li>
           <li>Arrastra la acción <b>«Chat Message»</b> a un botón.</li>
           <li>En el texto escribe <code data-cmd="comandoCastigo">!castigo</code>. Al pulsarlo castiga a <b>la última persona que habló</b>.</li>
-          <li>Repite con <code data-cmd="comandoNoVas">!novas</code> y, si quieres, con <code data-cmd="comandoDuelo">!duelo</code> <code>@alguien</code>.</li>
-          <li>Pon a cada botón un icono que reconozcas (por ejemplo 🔒 y ⛓️).</li>
+          <li>Repite con <code data-cmd="comandoNoVas">!novas</code>, <code data-cmd="comandoFianza">!fianza</code> (libera al último castigado) y, si quieres, <code data-cmd="comandoDuelo">!duelo</code> <code>@alguien</code>.</li>
+          <li>Pon los iconos de tu tema: están en la carpeta <code>streamdeck</code> (uno por botón y por tema) con un <code>LEEME.txt</code>.</li>
         </ol>
         <div class="consejo">💡 Los mods también pueden tener estos botones en su Stream Deck, con su propia cuenta de Twitch.</div>
       </section>
 
-      <section class="capitulo" data-id="ajustes" data-para="lapoblet" data-titulo="Cambiar cosas (Ajustes)">
+      <section class="capitulo" data-id="ajustes" data-para="emisora" data-titulo="Cambiar cosas (Ajustes)">
         <h2>Cambiar cosas: el panel de Ajustes</h2>
-        <span class="para">Para Lapoblet</span>
+        <span class="para">Para quien emite</span>
         <p>Todo se guarda solo al cambiarlo. Si te lías, hay un botón para dejarlo como al principio.</p>
         <table>
           <tr><th>Quiero…</th><th>Dónde</th></tr>
-          <tr><td>Cambiar un texto («CASTIGADO», «SE BUSCA»…)</td><td>Ajustes → la sección del cartel</td></tr>
-          <tr><td>Cambiar letras, colores o el papel</td><td>Ajustes → Diseño → «¿Qué cartel quieres pintar?»</td></tr>
+          <tr><td>Cambiar el tema o crear el mío</td><td>Ajustes → 🎨 Tema</td></tr>
+          <tr><td>Poner flores, nieve, calabazas…</td><td>Ajustes → 🌸 Ambientación de temporada</td></tr>
+          <tr><td>Cambiar un texto (título, rango, frase…)</td><td>Ajustes → la sección del cartel</td></tr>
+          <tr><td>Cambiar letras, colores o el material</td><td>Ajustes → Diseño → «¿Qué cartel quieres pintar?»</td></tr>
           <tr><td>Poner un cartel en otro sitio o más grande</td><td>Ajustes → Diseño → pulsa en la pantalla pequeña</td></tr>
-          <tr><td>Poner mi dibujo de sheriff</td><td>Ajustes → Diseño → elige el cartel → «Lapoblet sheriff»</td></tr>
+          <tr><td>Poner mi personaje, mi vehículo o mi moneda</td><td>Ajustes → 🖼️ Tus imágenes</td></tr>
           <tr><td>Cambiar sonidos y volumen</td><td>Ajustes → Sonidos</td></tr>
           <tr><td>Añadir mis emotes</td><td>Ajustes → Emotes</td></tr>
           <tr><td>Quitar la foto de alguien que no quiere salir</td><td>Ajustes → Privacidad (o <code>!nofoto @usuario</code>)</td></tr>
           <tr><td>Encender o apagar extras</td><td>Ajustes → Extras del directo</td></tr>
-          <tr><td>Cambiar la moneda (poblets, puntos, bits…)</td><td>Asistente de instalación → paso 5</td></tr>
+          <tr><td>Menos destellos o menos carteles a la vez</td><td>Ajustes → ♿ Accesibilidad y anti-spam</td></tr>
+          <tr><td>Cambiar la moneda (la del tema, puntos, bits…)</td><td>Asistente de instalación → paso 5</td></tr>
         </table>
         <div class="botones"><button id="abrir-ajustes">⚙️ Abrir los Ajustes ahora</button></div>
         <div class="consejo">💡 Para ver un cambio en tu escena real, pulsa «📺 Probar este cartel en OBS». Ese botón solo funciona desde el panel <b>dentro de OBS</b>.</div>
@@ -300,13 +333,15 @@
         <div class="botones"><button id="abrir-rankings">🏆 Ver los rankings</button></div>
         <h3>💰 Saco del objetivo de subs</h3>
         <p>Un saco que se llena con cada sub hasta el objetivo que pongas en Ajustes.</p>
+        <h3>🖼️ Tablón para compartir</h3>
+        <p>En el Centro de mando, pestaña <b>Tablón</b>: una imagen con lo mejor del directo (primera persona del chat, campeón de duelos, liberados con fianza, rankings…) para Discord o redes. Solo nombres, nunca fotos.</p>
         <h3>📖 Álbum</h3>
         <p>Todos los carteles que han salido, con buscador. Puedes exportar una copia y guardarla en tu Drive.</p>
       </section>
 
-      <section class="capitulo" data-id="problemas" data-para="lapoblet" data-titulo="Si algo falla">
+      <section class="capitulo" data-id="problemas" data-para="emisora" data-titulo="Si algo falla">
         <h2>Si algo falla</h2>
-        <span class="para">Para Lapoblet</span>
+        <span class="para">Para quien emite</span>
         <table>
           <tr><th>Pasa esto</th><th>Haz esto</th></tr>
           <tr><td>No sale nada</td><td>En OBS: clic derecho en la fuente «Alertas Temáticas» → Propiedades → «Actualizar la caché de la página actual».</td></tr>
@@ -318,11 +353,11 @@
         <p>Los pasos completos están en el <a href="configurar.html" target="_blank">asistente de instalación, paso 6</a>.</p>
       </section>
 
-      <section class="capitulo" data-id="examen" data-para="todos" data-titulo="Examen de sheriff">
-        <h2>Examen de sheriff</h2>
-        <p>Seis preguntas para conseguir tu placa.</p>
+      <section class="capitulo" data-id="examen" data-para="todos" data-titulo="Examen final">
+        <h2>Examen final</h2>
+        <p>Seis preguntas para conseguir tu insignia.</p>
         <div id="preguntas"></div>
-        <div class="placa" id="placa" hidden>⭐ ¡Placa de sheriff conseguida! ⭐</div>
+        <div class="placa" id="placa" hidden>⭐ ¡Insignia conseguida! ⭐</div>
       </section>
 
       <div class="navegar"><button id="anterior">← Anterior</button><button id="siguiente">Siguiente →</button></div>
@@ -341,7 +376,7 @@
     try { t = KitAlertas.mezclarTextos(KitAlertas.textos.leer()); } catch (_e) { t = KitAlertas.mezclarTextos({}); }
     // Los comandos que tiene puestos ahora mismo.
     document.querySelectorAll("[data-cmd]").forEach((c) => { c.textContent = t[c.dataset.cmd] || c.textContent; });
-    if (t.duelosQuien === "mods") $("quien-duelo").textContent = "Lapoblet, mods y VIP";
+    if (t.duelosQuien === "mods") $("quien-duelo").textContent = "Emisión, mods y VIP";
 
     // ----- Ejemplos -----
     const EV = {
@@ -349,16 +384,16 @@
       plata: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Plata_Fiel" },
       oro: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "OroPuro", plus: { suma: 6, antes: 296, despues: 302, objetivo: 300, alcanzado: true } },
       prime: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
-      regalo: { tipo: "regalo", tier: "1000", cantidad: 10, usuario: "Santa_Vaquero" },
-      bits: { tipo: "bits", bits: 1500, usuario: "Lluvia_De_Bits", mensaje: "¡Yeehaw, sheriff!" },
+      regalo: { tipo: "regalo", tier: "1000", cantidad: 10, usuario: "Generoso" },
+      bits: { tipo: "bits", bits: 1500, usuario: "Lluvia_De_Bits", mensaje: "¡Vamos!" },
       hito: { tipo: "renovacion", tier: "2000", meses: 12, usuario: "Plata_Fiel" },
       follow: { tipo: "follow", usuario: "Recien_Llegado" },
-      raid: { tipo: "raid", usuario: "BandaDelSur", viewers: 87 },
+      raid: { tipo: "raid", usuario: "CanalVecino", viewers: 87 },
       vip: { tipo: "vip", usuario: "Estrella_Fiel" },
       primero: { tipo: "primero", usuario: "Madrugador_77" },
       aniversario: { tipo: "aniversario", usuario: "Vecina_Fiel", anos: 2 },
       apuesta: { tipo: "apuesta", pregunta: "¿Saldrá viva de la partida?", resultado: "Ni de broma", usuario: "Apostador_Loco", puntos: 25000 },
-      duelo: { tipo: "duelo", usuario: "Pistolera_Rapida", rival: "Vaquero_Lento" },
+      duelo: { tipo: "duelo", usuario: "Ana_Gamer", rival: "Pepe_Streams" },
       fianza: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" },
       lurk: { tipo: "lurk", usuario: "Sombra_Silenciosa" },
     };
@@ -366,7 +401,7 @@
       const w = marco.contentWindow;
       const forzar = { escala: 1, posicion: "centro" };
       w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos: KitAlertas.textos.leer() }, "*");
-      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 12, ...forzar, textos: KitAlertas.textos.leer(), evento }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "MiCanal", duracion: 12, ...forzar, textos: KitAlertas.textos.leer(), evento }, "*");
     }
     function escalar() {
       document.querySelectorAll(".demo-caja").forEach((c) => {
@@ -383,7 +418,8 @@
 
     // ----- Capítulos, «¿quién eres?» y progreso -----
     const capitulos = [...document.querySelectorAll("section.capitulo")];
-    let quien = localStorage.getItem("kitAlertas.guiaQuien") || "lapoblet";
+    let quien = localStorage.getItem("kitAlertas.guiaQuien") || "emisora";
+    if (quien !== "emisora" && quien !== "mods") quien = "emisora";
     let vistos = new Set();
     try { vistos = new Set(JSON.parse(localStorage.getItem("kitAlertas.guiaVistos." + quien) || "[]")); } catch (_e) { /* nada */ }
     let actual = 0;
@@ -441,8 +477,8 @@
     $("abrir-rankings").onclick = () => abrirEnCentro("rankings", "centro.html#rankings");
 
     // ----- Simulador del chat -----
-    const NOMBRE = { emisora: "Lapoblet", mod: "Mod_Ayudante", vip: "Estrella_Fiel", viewer: "Vaquero_Curioso" };
-    let ultimoQueHablo = "Charlatan_Del_Saloon";
+    const NOMBRE = { emisora: "MiCanal", mod: "Mod_Ayudante", vip: "Estrella_Fiel", viewer: "Viewer_Curioso" };
+    let ultimoQueHablo = "Charlatan_Del_Chat";
     let fotoQuitada = false;
     function decir(html, clase) {
       const p = document.createElement("p");
@@ -456,7 +492,7 @@
       const li = document.querySelector(`[data-reto="${k}"]`);
       if (li) li.classList.add("hecho");
     }
-    decir(`<b>${ultimoQueHablo}:</b> jajaja el final es que muere el caballo`);
+    decir(`<b>${ultimoQueHablo}:</b> jajaja el final es que muere el perro`);
     $("form-chat").addEventListener("submit", (e) => {
       e.preventDefault();
       const texto = $("texto-chat").value.trim();
@@ -472,7 +508,7 @@
       const castigo = KitAlertas.interpretarComando(texto, t, ultimoQueHablo);
       if (castigo) {
         if (!puedeCastigar) {
-          decir("🚫 No pasa nada: solo Lapoblet y los mods pueden castigar.", "sistema");
+          decir("🚫 No pasa nada: solo quien emite y los mods pueden castigar.", "sistema");
           reto("prohibido");
           return;
         }
@@ -484,7 +520,7 @@
       if (cmd === String(t.comandoDuelo).toLowerCase()) {
         const rival = (partes[1] || "").replace(/^@/, "");
         if (!/^[a-z0-9_]{3,25}$/i.test(rival)) { decir("✘ Falta el rival: " + esc(t.comandoDuelo) + " @usuario", "sistema"); return; }
-        if (t.duelosQuien === "mods" && rol === "viewer") { decir("🚫 Los duelos están solo para Lapoblet, mods y VIP.", "sistema"); return; }
+        if (t.duelosQuien === "mods" && rol === "viewer") { decir("🚫 Los duelos están solo para quien emite, mods y VIP.", "sistema"); return; }
         const [g, p] = Math.random() < 0.5 ? [yo, rival] : [rival, yo];
         enviar(marco, { tipo: "duelo", usuario: g, rival: p });
         decir(`✔ ¡Duelo! Gana ${esc(g)}.`, "sistema");
@@ -493,7 +529,7 @@
       }
       if (cmd === String(t.comandoLurk).toLowerCase()) {
         enviar(marco, { tipo: "lurk", usuario: yo });
-        decir("✔ La diligencia cruza la pantalla.", "sistema");
+        decir("✔ El vehículo del tema cruza la pantalla.", "sistema");
         reto("lurk");
         return;
       }
@@ -501,7 +537,7 @@
       if (cmd === cmdNo || cmd === cmdSi) {
         const otro = (partes[1] || "").replace(/^@/, "");
         const manda = rol === "emisora" || rol === "mod";
-        if (otro && !manda) decir(`ℹ️ Solo Lapoblet y los mods pueden hacerlo con otra persona: se aplica a ${esc(yo)}.`, "sistema");
+        if (otro && !manda) decir(`ℹ️ Solo quien emite y los mods pueden hacerlo con otra persona: se aplica a ${esc(yo)}.`, "sistema");
         const quien = otro && manda ? otro : yo;
         decir(cmd === cmdNo ? `✔ ${esc(quien)} ya no saldrá con su foto: sale una silueta.` : `✔ ${esc(quien)} vuelve a salir con su foto.`, "sistema");
         if (cmd === cmdNo) fotoQuitada = true;
@@ -514,11 +550,11 @@
 
     // ----- Examen -----
     const PREGUNTAS = [
-      ["¿Qué color tiene el cartel de una sub de Tier 3?", ["Papel antiguo", "Plata", "Oro"], 2, "Tier 1 papel, Tier 2 plata y Tier 3 oro."],
-      ["Escribes !castigo sin poner nombre. ¿A quién castiga?", ["A nadie", "Al último que habló en el chat", "A Lapoblet"], 1, "Por eso conviene poner siempre @usuario."],
-      ["¿Quién puede usar !castigo?", ["Todo el chat", "Lapoblet y los mods", "Solo los VIP"], 1, "Los viewers no pueden castigar."],
-      ["¿Qué pasa con !lurk?", ["Echa a la persona del chat", "Cruza una diligencia con su foto", "Le quita puntos"], 1, "Una vez cada 5 minutos por persona."],
-      ["Alguien no quiere que salga su cara. ¿Qué escribe en el chat?", ["!lurk", "!nofoto", "!castigo"], 1, "Con !sifoto vuelve a salir. Lapoblet y los mods pueden hacerlo con !nofoto @usuario."],
+      ["¿Qué cartel sale con una sub de Tier 3?", ["El básico", "El de plata", "El de oro"], 2, "Tier 1 básico, Tier 2 plata y Tier 3 oro, con el aspecto de cada tema."],
+      ["Escribes !castigo sin poner nombre. ¿A quién castiga?", ["A nadie", "Al último que habló en el chat", "A quien emite"], 1, "Por eso conviene poner siempre @usuario."],
+      ["¿Quién puede usar !castigo?", ["Todo el chat", "Quien emite y los mods", "Solo los VIP"], 1, "Los viewers no pueden castigar."],
+      ["¿Qué pasa con !lurk?", ["Echa a la persona del chat", "Su foto cruza la pantalla en el vehículo del tema", "Le quita puntos"], 1, "Cada tema trae su vehículo: diligencia, nave, dragón, barco…"],
+      ["Alguien no quiere que salga su cara. ¿Qué escribe en el chat?", ["!lurk", "!nofoto", "!castigo"], 1, "Con !sifoto vuelve a salir. Quien emite y los mods pueden hacerlo con !nofoto @usuario."],
       ["Hay una versión nueva. ¿Se pierden tus ajustes al instalarla?", ["Sí, hay que empezar de cero", "No, todo se queda como estaba"], 1, "Ajustes, álbum, castigos y emotes se guardan aparte."],
     ];
     let aciertos = new Set();
