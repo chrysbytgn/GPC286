@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Tablón del sheriff · Se busca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="herramientas/icono.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; font: 15px/1.45 system-ui, sans-serif; color: #f3e2bd; background: #2a1c10 radial-gradient(ellipse at top, #4d3520, #1d130a 70%) fixed; }
+    .marco { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 540px) 1fr; gap: 20px; align-items: start; }
+    canvas { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); background: #e9d6a8; }
+    h1 { margin: 0 0 6px; font: 28px/1.1 "Rye", Georgia, serif; }
+    p { margin: 0 0 10px; }
+    button, select { padding: 8px 14px; font: inherit; font-weight: 700; border: 0; border-radius: 9px; color: #fff; background: #8a5a1c; cursor: pointer; }
+    select { color: #2b1d0e; background: #fffaf0; }
+    .botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .nota { font-size: 13px; opacity: 0.85; }
+    footer { grid-column: 1 / -1; text-align: center; font-size: 12px; opacity: 0.55; }
+    @media (max-width: 800px) { .marco { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="marco">
+    <canvas id="lienzo" width="1080" height="1350" aria-label="Tablón del sheriff con el resumen del directo"></canvas>
+    <div>
+      <h1>🪧 Tablón del sheriff</h1>
+      <p>Un resumen bonito del directo para Discord o redes: primer forajido, duelos, castigados y liberados, subs y los reyes del chat.</p>
+      <div class="botones">
+        <select id="periodo" aria-label="Qué directo">
+          <option value="14">Directo de hoy (últimas 14 horas)</option>
+          <option value="24">Últimas 24 horas</option>
+          <option value="168">Últimos 7 días</option>
+        </select>
+        <button id="descargar">⬇ Descargar imagen</button>
+      </div>
+      <p class="nota">Respeta la privacidad: quien usó <code>!nofoto</code> sale con silueta, y quien está «fuera de rankings y créditos» no sale.</p>
+      <p class="nota" id="aviso-fotos" hidden>Algunas fotos de Twitch no se pueden poner en la imagen descargada: se han cambiado por siluetas.</p>
+    </div>
+    <footer>© 2026 Cb21.IA</footer>
+  </div>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/historial.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const c = $("lienzo");
+    const g = c.getContext("2d");
+    const P = SeBusca.privacidad;
+    const demo = /demo=1/.test(location.search + location.hash);
+    const num = (n) => SeBusca.formatearNumero(n);
+    let fotosRotas = false;
+    let sinFotos = false; // para repintar sin fotos si Twitch no deja guardarlas
+
+    function datos(horas) {
+      const desde = new Date(Date.now() - horas * 3600 * 1000);
+      let reg = demo ? ejemplo() : SeBusca.historial.desde(desde);
+      reg = reg.filter((r) => !P.fuera(r.login, r.usuario));
+      const k = (r) => String(r.login || r.usuario || "").toLowerCase();
+      const subs = reg.filter((r) => ["nuevo", "renovacion", "regalado"].includes(r.tipo));
+      const regalos = reg.filter((r) => r.tipo === "regalo").reduce((s, r) => s + (Number(r.cantidad) || 0), 0);
+      const bits = reg.filter((r) => r.tipo === "bits").reduce((s, r) => s + (Number(r.cantidad) || 0), 0);
+      const mejor = [...subs].sort((a, b) => (b.recompensa || 0) - (a.recompensa || 0))[0] || null;
+      const duelos = new Map();
+      reg.filter((r) => r.tipo === "duelo").forEach((r) => { const v = duelos.get(k(r)) || { ...r, n: 0 }; v.n++; duelos.set(k(r), v); });
+      const pistolero = [...duelos.values()].sort((a, b) => b.n - a.n)[0] || null;
+      const liberados = new Set(reg.filter((r) => r.tipo === "fianza").map(k));
+      const castigados = [...new Map(reg.filter((r) => r.tipo === "castigo" || r.tipo === "novas").map((r) => [k(r), { ...r, libre: liberados.has(k(r)) }])).values()];
+      let primero = null;
+      let chat = { usuarios: {} };
+      if (demo) {
+        primero = { usuario: "Madrugador_77", login: "madrugador_77" };
+        chat = { usuarios: { bala_perdida: { nombre: "Bala_Perdida", mensajes: 412, emotes: 96 }, saloongirl: { nombre: "SaloonGirl", mensajes: 351, emotes: 233 } } };
+      } else {
+        try {
+          const p = JSON.parse(localStorage.getItem("seBusca.primero") || "null");
+          if (p && p.login) primero = { usuario: p.login, login: p.login };
+          const ch = JSON.parse(localStorage.getItem("seBusca.chat.ranking") || "null");
+          if (ch && Date.now() - (ch.inicio || 0) < horas * 3600 * 1000) chat = ch;
+        } catch (_e) { /* nada */ }
+      }
+      if (primero && P.fuera(primero.login)) primero = null;
+      const gente = Object.entries(chat.usuarios || {}).map(([login, u]) => ({ login, usuario: u.nombre || login, mensajes: u.mensajes || 0, emotes: u.emotes || 0 }))
+        .filter((u) => !P.fuera(u.login, u.usuario));
+      const charlatan = [...gente].sort((a, b) => b.mensajes - a.mensajes)[0] || null;
+      const emotes = [...gente].sort((a, b) => b.emotes - a.emotes)[0] || null;
+      return { subs: subs.length + regalos, bits, mejor, pistolero, castigados, primero, charlatan, emotes, raids: reg.filter((r) => r.tipo === "raid") };
+    }
+
+    function ejemplo() {
+      const f = new Date().toISOString();
+      return [
+        { tipo: "renovacion", usuario: "BandidoDeOro", tier: 3, recompensa: 180000, fecha: f },
+        { tipo: "nuevo", usuario: "Polvo_del_Camino", tier: 1, recompensa: 1000, fecha: f },
+        { tipo: "regalo", usuario: "Santa_Vaquero", cantidad: 10, fecha: f },
+        { tipo: "bits", usuario: "Pistolero_Bits", cantidad: 1500, fecha: f },
+        { tipo: "duelo", usuario: "Pistolera_Rapida", fecha: f }, { tipo: "duelo", usuario: "Pistolera_Rapida", fecha: f },
+        { tipo: "castigo", usuario: "Spoileador", fecha: f }, { tipo: "fianza", usuario: "Spoileador", fecha: f },
+        { tipo: "novas", usuario: "Fiestero_99", fecha: f },
+        { tipo: "raid", usuario: "BandaDelSur", cantidad: 87, fecha: f },
+      ];
+    }
+
+    // --- Dibujo ---------------------------------------------------------------
+    function cargar(url) {
+      return new Promise((ok) => {
+        if (!url || sinFotos) return ok(null);
+        const i = new Image();
+        i.crossOrigin = "anonymous";
+        i.onload = () => ok(i);
+        i.onerror = () => { fotosRotas = true; ok(null); };
+        i.src = url;
+      });
+    }
+    function silueta(x, y, r) {
+      g.fillStyle = "#d9c49a"; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#3b2a17"; g.beginPath(); g.arc(x, y - r * 0.2, r * 0.36, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(x, y + r * 0.72, r * 0.62, r * 0.45, 0, Math.PI, 0); g.fill();
+    }
+    async function foto(r, x, y, radio) {
+      const url = r ? P.foto(r.avatar, r.login, r.usuario) : null;
+      const img = await cargar(url);
+      g.save(); g.beginPath(); g.arc(x, y, radio, 0, Math.PI * 2); g.clip();
+      if (img) g.drawImage(img, x - radio, y - radio, radio * 2, radio * 2); else silueta(x, y, radio);
+      g.restore();
+      g.lineWidth = 5; g.strokeStyle = "#6b4a24"; g.beginPath(); g.arc(x, y, radio, 0, Math.PI * 2); g.stroke();
+    }
+    function texto(t, x, y, tam, fuente, color, alin) {
+      g.font = `${tam}px ${fuente}`; g.fillStyle = color || "#3a2410"; g.textAlign = alin || "left"; g.fillText(t, x, y);
+    }
+    function recorte(t, max, tam, fuente) {
+      g.font = `${tam}px ${fuente}`;
+      let s = String(t || "");
+      while (s.length > 3 && g.measureText(s).width > max) s = s.slice(0, -2);
+      return s === String(t || "") ? s : s + "…";
+    }
+
+    async function pintar() {
+      fotosRotas = false;
+      await document.fonts.ready;
+      const d = datos(Number($("periodo").value));
+      const RYE = '"Rye", Georgia, serif';
+      const ELITE = '"Special Elite", "Courier New", monospace';
+      // Papel
+      const fondo = g.createLinearGradient(0, 0, 0, 1350);
+      fondo.addColorStop(0, "#f3e3bb"); fondo.addColorStop(1, "#dcc08a");
+      g.fillStyle = fondo; g.fillRect(0, 0, 1080, 1350);
+      g.strokeStyle = "#6b4a24"; g.lineWidth = 10; g.strokeRect(30, 30, 1020, 1290);
+      g.lineWidth = 2; g.strokeRect(46, 46, 988, 1258);
+      texto("OFICINA DEL SHERIFF DE LAPOBLET", 540, 110, 28, ELITE, "#6b4a24", "center");
+      texto("TABLÓN DEL DIRECTO", 540, 190, 76, RYE, "#3a2410", "center");
+      texto(new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }), 540, 240, 30, ELITE, "#5a3c1c", "center");
+
+      const fichas = [
+        ["🌅 PRIMER FORAJIDO", d.primero, d.primero ? "el primero en llegar" : "nadie madrugó"],
+        ["⚔️ PISTOLERO DEL DÍA", d.pistolero, d.pistolero ? `${d.pistolero.n} ${d.pistolero.n === 1 ? "duelo ganado" : "duelos ganados"}` : "sin duelos"],
+        ["💬 EL MÁS CHARLATÁN", d.charlatan, d.charlatan ? `${num(d.charlatan.mensajes)} mensajes` : "chat tranquilo"],
+        ["😂 REY DE LOS EMOTES", d.emotes && d.emotes.emotes ? d.emotes : null, d.emotes && d.emotes.emotes ? `${num(d.emotes.emotes)} emotes` : "sin emotes"],
+      ];
+      for (let i = 0; i < fichas.length; i++) {
+        const [titulo, r, dato] = fichas[i];
+        const x = i % 2 ? 560 : 80;
+        const y = 290 + Math.floor(i / 2) * 250;
+        g.fillStyle = "rgba(255, 250, 235, 0.55)"; g.fillRect(x, y, 440, 225);
+        texto(titulo, x + 220, y + 44, 30, RYE, "#8a1a0a", "center");
+        await foto(r, x + 90, y + 135, 62);
+        texto(recorte(r ? r.usuario : "—", 260, 30, RYE), x + 170, y + 130, 30, RYE);
+        texto(recorte(dato, 255, 22, ELITE), x + 170, y + 172, 22, ELITE, "#5a3c1c");
+      }
+
+      // Castigados y liberados
+      const yC = 820;
+      texto("⛓️ CASTIGADOS Y LIBERADOS", 540, yC, 36, RYE, "#3a2410", "center");
+      const lista = d.castigados.slice(0, 8);
+      if (!lista.length) texto("Hoy nadie ha pisado la cárcel. ¡Qué pueblo más formal!", 540, yC + 50, 26, ELITE, "#5a3c1c", "center");
+      for (let i = 0; i < lista.length; i++) {
+        const r = lista[i];
+        const x = 100 + (i % 4) * 230;
+        const y = yC + 40 + Math.floor(i / 4) * 150;
+        await foto(r, x + 50, y + 50, 44);
+        texto(recorte(r.usuario, 120, 19, ELITE), x + 102, y + 44, 19, ELITE);
+        texto(r.libre ? "🔓 libre" : "🔒 preso", x + 105, y + 76, 22, ELITE, r.libre ? "#2f7d32" : "#8a1a0a");
+      }
+
+      // Números del día
+      const yN = 1170;
+      g.fillStyle = "#3a2410"; g.fillRect(80, yN, 920, 110);
+      const cifras = [[num(d.subs), "subs"], [num(d.bits), "bits"], [num(d.raids.length), d.raids.length === 1 ? "raid" : "raids"], [d.mejor ? recorte(d.mejor.usuario, 210, 28, RYE) : "—", "mayor recompensa"]];
+      cifras.forEach(([n, et], i) => {
+        const x = 80 + 115 + i * 230;
+        texto(n, x, yN + 55, i === 3 ? 28 : 46, RYE, "#f6d77a", "center");
+        texto(et, x, yN + 90, 20, ELITE, "#f3e2bd", "center");
+      });
+      $("aviso-fotos").hidden = !fotosRotas;
+    }
+
+    $("periodo").addEventListener("change", pintar);
+    $("descargar").addEventListener("click", () => {
+      const nombre = `tablon-${new Date().toISOString().slice(0, 10)}.png`;
+      const bajar = () => {
+        const a = document.createElement("a");
+        a.download = nombre;
+        a.href = c.toDataURL("image/png");
+        a.click();
+      };
+      try { bajar(); } catch (_e) {
+        // Una foto de Twitch sin permiso «ensucia» el lienzo: se repinta sin fotos.
+        sinFotos = true;
+        pintar().then(() => { try { bajar(); } finally { sinFotos = false; pintar(); } });
+      }
+    });
+    pintar();
+  </script>
+</body>
+</html>

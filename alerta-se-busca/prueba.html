@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Prueba de la alerta «Se busca»</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      height: 100vh;
+      font: 14px/1.4 system-ui, sans-serif;
+      color: #eee;
+      background: #17171b;
+    }
+    aside { padding: 18px; overflow-y: auto; background: #202026; border-right: 1px solid #333; }
+    h1 { margin: 0 0 4px; font-size: 18px; }
+    p.nota { margin: 0 0 14px; color: #aaa; font-size: 12px; }
+    fieldset { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #3a3a44; border-radius: 8px; }
+    legend { padding: 0 4px; color: #c9a25f; font-weight: 600; }
+    label { display: block; margin: 6px 0 2px; color: #bbb; font-size: 12px; }
+    input, select, button { width: 100%; padding: 7px 9px; font: inherit; color: #eee; background: #2b2b33; border: 1px solid #44444f; border-radius: 6px; }
+    button { cursor: pointer; background: #3b3b46; }
+    button:hover { background: #4a4a58; }
+    button.principal { margin-top: 10px; background: #9b6b22; border-color: #c9a25f; font-weight: 600; }
+    button.principal:hover { background: #b07b28; }
+    .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .rejilla button { font-size: 12px; }
+    .vista { position: relative; display: grid; place-items: center; overflow: hidden; }
+    .vista.cuadros { background: repeating-conic-gradient(#2a2a2a 0 25%, #333 0 50%) 0 0 / 32px 32px; }
+    .vista.oscuro { background: #0d0d0f; }
+    .vista.verde { background: #00b140; }
+    .vista.juego { background: linear-gradient(160deg, #304a5e, #8a6a44 60%, #3b2a1a); }
+    .lienzo { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: 0 0; border: 0; background: transparent; }
+    .ocultar { display: none; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Prueba · «SE BUSCA»</h1>
+    <p class="nota">Simula suscripciones sin estar en directo. La vista previa reproduce la fuente de OBS a 1920×1080.</p>
+
+    <fieldset>
+      <legend>Atajos</legend>
+      <div class="rejilla">
+        <button data-atajo="t1">Tier 1 · nuevo</button>
+        <button data-atajo="t1r">Tier 1 · 8 meses</button>
+        <button data-atajo="t2">Tier 2 · 14 meses</button>
+        <button data-atajo="t3">Tier 3 · 36 meses</button>
+        <button data-atajo="regalo">Regalo ×5</button>
+        <button data-atajo="anonimo">Regalo anónimo ×20</button>
+        <button data-atajo="regalado">Sub regalada</button>
+        <button data-atajo="rafaga">Ráfaga (4)</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Personalizado</legend>
+      <label for="tipo">Tipo de evento</label>
+      <select id="tipo">
+        <option value="nuevo">Suscripción nueva</option>
+        <option value="renovacion">Renovación (meses acumulados)</option>
+        <option value="regalo">Regalo de suscripciones</option>
+        <option value="regalado">Suscripción recibida de regalo</option>
+      </select>
+
+      <label for="tier">Tier</label>
+      <select id="tier">
+        <option value="1000">Tier 1 · papel antiguo</option>
+        <option value="2000">Tier 2 · plata</option>
+        <option value="3000">Tier 3 · oro</option>
+      </select>
+
+      <div id="campo-meses">
+        <label for="meses">Meses acumulados</label>
+        <input id="meses" type="number" min="1" max="200" value="12">
+      </div>
+      <div id="campo-cantidad" class="ocultar">
+        <label for="cantidad">Suscripciones regaladas</label>
+        <input id="cantidad" type="number" min="1" max="500" value="5">
+      </div>
+
+      <label for="usuario">Nombre del usuario</label>
+      <input id="usuario" value="Forastero_Cowboy">
+      <label for="login">Login de Twitch (para el avatar real)</label>
+      <input id="login" placeholder="lapoblet">
+      <label for="avatar">URL de avatar (opcional)</label>
+      <input id="avatar" placeholder="https://…">
+      <label for="mensaje">Mensaje de renovación (opcional)</label>
+      <input id="mensaje" placeholder="¡Yee-haw!">
+
+      <button class="principal" id="lanzar">Lanzar cartel</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ajustes</legend>
+      <label for="canal">Nombre del canal</label>
+      <input id="canal" value="Lapoblet">
+      <div class="rejilla">
+        <div>
+          <label for="base">Recompensa base</label>
+          <input id="base" type="number" min="1" value="1000">
+        </div>
+        <div>
+          <label for="moneda">Moneda</label>
+          <select id="moneda">
+            <option value="propia">Poblets (propia)</option>
+            <option value="puntos">Puntos del canal</option>
+            <option value="bits">Bits</option>
+            <option value="€">€</option>
+            <option value="$">$</option>
+          </select>
+        </div>
+      </div>
+      <div class="rejilla">
+        <div>
+          <label for="nombre-moneda">Nombre moneda</label>
+          <input id="nombre-moneda" placeholder="(por defecto)">
+        </div>
+        <div>
+          <label for="icono">Icono (URL)</label>
+          <input id="icono" placeholder="https://…">
+        </div>
+      </div>
+      <div class="rejilla">
+        <div>
+          <label for="escala">Tamaño</label>
+          <select id="escala">
+            <option value="0.4">40 %</option>
+            <option value="0.5">50 %</option>
+            <option value="0.6" selected>60 %</option>
+            <option value="0.75">75 %</option>
+            <option value="1">100 %</option>
+          </select>
+        </div>
+        <div>
+          <label for="posicion">Posición</label>
+          <select id="posicion">
+            <option value="derecha" selected>Derecha</option>
+            <option value="izquierda">Izquierda</option>
+            <option value="centro">Centro</option>
+            <option value="arriba-derecha">Arriba derecha</option>
+            <option value="arriba-izquierda">Arriba izquierda</option>
+            <option value="abajo-derecha">Abajo derecha</option>
+            <option value="abajo-izquierda">Abajo izquierda</option>
+          </select>
+        </div>
+        <div>
+          <label for="puntos">Puntos Plus actuales</label>
+          <input id="puntos" type="number" min="0" value="294">
+        </div>
+        <div>
+          <label for="objetivo">Objetivo Plus</label>
+          <input id="objetivo" type="number" min="0" value="300">
+        </div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center"><input id="guardar" type="checkbox" style="width:auto"> Guardar en el álbum de este navegador</label>
+      <label for="duracion">Duración en pantalla (s)</label>
+      <input id="duracion" type="number" min="4" max="60" value="9">
+      <label for="fondo">Fondo de la vista previa</label>
+      <select id="fondo">
+        <option value="juego">Escena de juego</option>
+        <option value="cuadros">Transparente (cuadros)</option>
+        <option value="oscuro">Oscuro</option>
+        <option value="verde">Croma verde</option>
+      </select>
+      <button id="limpiar" style="margin-top:10px">Vaciar cola</button>
+      <p class="nota" style="margin-top:10px">Para cargar avatares reales, abre esta página con
+        <code>#client_id=…&amp;token=…</code> (los mismos datos que la fuente de OBS).</p>
+    </fieldset>
+  </aside>
+
+  <section class="vista juego" id="vista">
+    <iframe class="lienzo" id="lienzo" src="index.html?demo=1" title="Vista previa de la alerta"></iframe>
+  </section>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/emotes.js"></script>
+  <script src="js/twitch.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const vista = $("vista");
+    const lienzo = $("lienzo");
+
+    function escalar() {
+      const e = Math.min(vista.clientWidth / 1920, vista.clientHeight / 1080);
+      lienzo.style.transform = `scale(${e})`;
+      lienzo.style.left = `${(vista.clientWidth - 1920 * e) / 2}px`;
+      lienzo.style.top = `${(vista.clientHeight - 1080 * e) / 2}px`;
+    }
+    addEventListener("resize", escalar);
+    escalar();
+
+    // Avatares reales si se pasan credenciales en el hash.
+    const h = new URLSearchParams(location.hash.slice(1));
+    const cliente = h.get("client_id") && h.get("token")
+      ? SeBusca.crearClienteTwitch({
+        clientId: h.get("client_id"),
+        token: h.get("token").replace(/^oauth:/, ""),
+        onEvento() {},
+      })
+      : null;
+
+    async function enviar(evento) {
+      if (!evento.avatar && evento.login && cliente) {
+        evento.avatar = await cliente.obtenerAvatar(evento.login);
+      }
+      const objetivo = Number($("objetivo").value);
+      if (objetivo > 0) {
+        const antes = Number($("puntos").value) || 0;
+        const suma = SeBusca.puntosPlus(evento);
+        evento.plus = { suma, antes, despues: antes + suma, objetivo, alcanzado: antes < objetivo && antes + suma >= objetivo };
+        $("puntos").value = antes + suma;
+      }
+      lienzo.contentWindow.postMessage({
+        origen: "se-busca-prueba",
+        canal: $("canal").value || "Lapoblet",
+        base: $("base").value,
+        moneda: $("moneda").value,
+        nombreMoneda: $("nombre-moneda").value.trim(),
+        icono: $("icono").value.trim(),
+        duracion: $("duracion").value,
+        escala: $("escala").value,
+        posicion: $("posicion").value,
+        guardar: $("guardar").checked,
+        evento,
+      }, "*");
+    }
+
+    function actualizarCampos() {
+      const t = $("tipo").value;
+      $("campo-meses").classList.toggle("ocultar", t !== "renovacion");
+      $("campo-cantidad").classList.toggle("ocultar", t !== "regalo");
+    }
+    $("tipo").addEventListener("change", actualizarCampos);
+    actualizarCampos();
+
+    $("lanzar").addEventListener("click", () => {
+      enviar({
+        tipo: $("tipo").value,
+        tier: $("tier").value,
+        meses: Number($("meses").value),
+        cantidad: Number($("cantidad").value),
+        usuario: $("usuario").value.trim() || null,
+        login: $("login").value.trim() || null,
+        avatar: $("avatar").value.trim() || null,
+        mensaje: $("tipo").value === "renovacion" ? $("mensaje").value : "",
+      });
+    });
+
+    const ATAJOS = {
+      t1: [{ tipo: "nuevo", tier: "1000", usuario: "Polvo_del_Camino" }],
+      t1r: [{ tipo: "renovacion", tier: "1000", meses: 8, usuario: "ElForastero", mensaje: "¡Ocho meses y sigo sin pagar la cuenta del saloon!" }],
+      t2: [{ tipo: "renovacion", tier: "2000", meses: 14, usuario: "Sheriff_Plateado" }],
+      t3: [{ tipo: "renovacion", tier: "3000", meses: 36, usuario: "BandidoDeOro" }],
+      regalo: [{ tipo: "regalo", tier: "1000", cantidad: 5, usuario: "Generoso_Joe" }],
+      anonimo: [{ tipo: "regalo", tier: "2000", cantidad: 20, anonimo: true }],
+      regalado: [{ tipo: "regalado", tier: "1000", usuario: "Afortunado99" }],
+      rafaga: [
+        { tipo: "nuevo", tier: "1000", usuario: "Vaquero1" },
+        { tipo: "renovacion", tier: "2000", meses: 3, usuario: "Vaquera_Plata" },
+        { tipo: "renovacion", tier: "3000", meses: 60, usuario: "ElMasBuscadoDelCondado" },
+        { tipo: "regalo", tier: "1000", cantidad: 50, usuario: "Asaltatrenes" },
+      ],
+    };
+    document.querySelectorAll("[data-atajo]").forEach((b) => {
+      b.addEventListener("click", () => ATAJOS[b.dataset.atajo].forEach((ev) => enviar({ ...ev })));
+    });
+
+    $("limpiar").addEventListener("click", () => {
+      lienzo.contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true }, "*");
+    });
+    ["escala", "posicion"].forEach((id) => $(id).addEventListener("change", () => {
+      lienzo.contentWindow.postMessage({ origen: "se-busca-prueba", limpiar: true, escala: $("escala").value, posicion: $("posicion").value }, "*");
+    }));
+    $("fondo").addEventListener("change", (e) => {
+      vista.className = `vista ${e.target.value}`;
+    });
+  </script>
+</body>
+</html>

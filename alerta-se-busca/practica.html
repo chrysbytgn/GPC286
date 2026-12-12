@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Pueblo fantasma · Práctica antes del directo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="herramientas/icono.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px; font: 15px/1.45 system-ui, sans-serif; color: #2b1d0e; background: #2a1c10 radial-gradient(ellipse at top, #4d3520, #1d130a 70%) fixed; }
+    .marco { max-width: 980px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font: 30px/1.1 "Rye", Georgia, serif; color: #f3e2bd; }
+    .intro { margin: 0 0 14px; color: #f3e2bd; opacity: 0.9; }
+    .paso { display: grid; grid-template-columns: 42px 1fr; gap: 6px 14px; margin: 0 0 12px; padding: 14px 16px; border-radius: 12px; background: #f8edd2; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+    .paso.hecho { background: #e3f1d8; }
+    .num { grid-row: 1 / 4; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font: 20px "Rye", Georgia, serif; color: #f3e2bd; background: #6b4a24; }
+    .paso.hecho .num { background: #2f7d32; }
+    .paso h2 { margin: 0; font-size: 17px; }
+    .paso p { margin: 0; }
+    .botones { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { padding: 7px 13px; font: inherit; font-weight: 700; border: 0; border-radius: 9px; color: #fff; background: #8a5a1c; cursor: pointer; }
+    button.claro { color: #2b1d0e; background: #e9c46a; }
+    label.ok { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    label.ok input { width: 20px; height: 20px; }
+    .aviso { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #fff3cf; border-left: 6px solid #e0a83c; }
+    .vista { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #111; }
+    .vista iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+    #resumen { position: sticky; top: 0; z-index: 2; margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-weight: 700; color: #2b1d0e; background: #e9c46a; }
+    footer { margin-top: 18px; text-align: center; font-size: 12px; color: #f3e2bd; opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <div class="marco">
+    <h1>👻 Pueblo fantasma</h1>
+    <p class="intro">Práctica de 5 minutos <b>antes de empezar el directo</b>, con OBS abierto y la escena de las alertas visible. Los carteles de prueba salen en tu OBS de verdad, pero <b>no se guardan</b> en el álbum, los créditos ni los rankings.</p>
+    <div class="aviso">Hazla desde el panel «Se busca» <b>dentro de OBS</b> o desde el Centro de mando (desde el Centro tarda unos 2 segundos en llegar). Si no sale nada, mira el paso 7.</div>
+    <div id="resumen"></div>
+
+    <section class="paso" data-paso="imagen">
+      <div class="num">1</div>
+      <h2>Imagen: ¿se ven bien los carteles?</h2>
+      <div class="botones"><button data-probar="papel">Sub (papel)</button><button data-probar="plata">Sub nivel 2 (plata)</button><button data-probar="oro">Sub nivel 3 (oro)</button></div>
+      <label class="ok"><input type="checkbox"> Se ven enteros, en su sitio y con buen tamaño</label>
+    </section>
+
+    <section class="paso" data-paso="sonido">
+      <div class="num">2</div>
+      <h2>Sonido: ¿se oye y a buen volumen?</h2>
+      <p>Lanza otro cartel y mira el mezclador de OBS. Si no suena: en la fuente, marca «Controlar el audio a través de OBS». El volumen de cada tipo está en Ajustes → Sonidos.</p>
+      <div class="botones"><button data-probar="bits">Bits</button><button data-probar="raid">Raid</button></div>
+      <label class="ok"><input type="checkbox"> Suena, a buen volumen y por los altavoces correctos</label>
+    </section>
+
+    <section class="paso" data-paso="chat">
+      <div class="num">3</div>
+      <h2>Interacciones: castigo, duelo y diligencia</h2>
+      <div class="botones"><button data-probar="castigo">Castigo</button><button data-probar="novas">No vas</button><button data-probar="duelo">Duelo</button><button data-probar="lurk">Diligencia (!lurk)</button></div>
+      <label class="ok"><input type="checkbox"> Salen bien, con el sheriff y la diligencia en su sitio</label>
+    </section>
+
+    <section class="paso" data-paso="privacidad">
+      <div class="num">4</div>
+      <h2>Privacidad: alguien que no quiere foto</h2>
+      <p>Pon un forajido de prueba en la lista de privacidad y lanza su cartel. Debe salir <b>con silueta</b>, no con su foto. Después se quita solo de la lista.</p>
+      <div class="botones"><button id="probar-privacidad">Probar sin foto</button><button data-probar="confoto" class="claro">Mismo cartel con foto (para comparar)</button></div>
+      <label class="ok"><input type="checkbox"> Sin foto sale la silueta; con foto, la foto</label>
+    </section>
+
+    <section class="paso" data-paso="emergencia">
+      <div class="num">5</div>
+      <h2>Emergencia: pausa y quitar</h2>
+      <p>Lanza un cartel y pulsa <b>⏸️ Pausa</b>: debe desaparecer al momento. Lanza otro: no debe salir. Pulsa <b>▶️ Volver a encender</b>. En el chat lo mismo es <code>!pausa</code> y <code>!seguir</code>.</p>
+      <div class="botones"><button data-probar="oro">Lanzar cartel</button><button id="pausa">⏸️ Pausa</button><button id="seguir">▶️ Volver a encender</button><button id="quitar" class="claro">⏭️ Quitar el de ahora</button></div>
+      <label class="ok"><input type="checkbox"> La pausa lo quita todo y al volver a encender sale otra vez</label>
+    </section>
+
+    <section class="paso" data-paso="creditos">
+      <div class="num">6</div>
+      <h2>Créditos del final</h2>
+      <p>Así se ven con datos de ejemplo. En OBS, comprueba que la escena de créditos tiene la fuente con la dirección que te dio el asistente (cada vez que muestras la escena, empiezan de nuevo).</p>
+      <div class="vista" id="vista"><iframe title="Créditos de ejemplo" data-src="creditos.html#demo=1"></iframe></div>
+      <div class="botones" style="margin-top:6px"><button id="ver-creditos">▶ Ver créditos de ejemplo</button></div>
+      <label class="ok"><input type="checkbox"> Los créditos se ven bien y la escena de OBS está lista</label>
+    </section>
+
+    <section class="paso" data-paso="real">
+      <div class="num">7</div>
+      <h2>Prueba con el chat de verdad (opcional, 1 minuto)</h2>
+      <p>Con la cuenta de un mod o la tuya, escribe en tu chat <code>!lurk</code>: debe cruzar la diligencia con su foto. Si no sale nada: ¿está en pausa? Si no, en OBS clic derecho en «Se busca» → Propiedades → «Actualizar la caché de la página actual».</p>
+      <label class="ok"><input type="checkbox"> El chat de verdad mueve las alertas</label>
+    </section>
+
+    <div class="botones"><button id="reiniciar" class="claro">Empezar la práctica de nuevo</button></div>
+    <footer>© 2026 Cb21.IA</footer>
+  </div>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/emergencia.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const E = SeBusca.emergencia;
+    const FOTO = "img/forastero-prueba.png";
+    const EV = {
+      papel: { tipo: "nuevo", tier: "1000", usuario: "Forastero_Fantasma", login: "forastero_fantasma", avatar: FOTO },
+      plata: { tipo: "renovacion", tier: "2000", meses: 14, usuario: "Sheriff_Plateado", avatar: FOTO },
+      oro: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "BandidoDeOro", avatar: FOTO },
+      bits: { tipo: "bits", bits: 1500, usuario: "Pistolero_Bits", mensaje: "¡Prueba de sonido!", avatar: FOTO },
+      raid: { tipo: "raid", usuario: "BandaDelSur", viewers: 87, avatar: FOTO },
+      castigo: { tipo: "castigo", usuario: "Spoileador", mensaje: "por practicar", avatar: FOTO },
+      novas: { tipo: "novas", usuario: "Vaquero_Tardón", mensaje: "por llegar tarde", avatar: FOTO },
+      duelo: { tipo: "duelo", usuario: "Pistolera_Rapida", rival: "Vaquero_Lento", avatar: FOTO, rivalAvatar: FOTO },
+      lurk: { tipo: "lurk", usuario: "Sombra_Silenciosa", avatar: FOTO },
+      confoto: { tipo: "nuevo", tier: "1000", usuario: "Vecina_Timida", login: "vecina_timida_prueba", avatar: FOTO },
+    };
+    document.querySelectorAll("[data-probar]").forEach((b) => b.addEventListener("click", () => E.probar({ ...EV[b.dataset.probar] })));
+
+    // Privacidad: entra en la lista un momento, sale su cartel y se quita.
+    const P = SeBusca.privacidad;
+    $("probar-privacidad").addEventListener("click", () => {
+      const login = "vecina_timida_prueba";
+      const yaEstaba = Boolean(P.leer()[login]);
+      P.anadir(login, {});
+      E.ordenar(P.CLAVE, localStorage.getItem(P.CLAVE));
+      setTimeout(() => E.probar({ ...EV.confoto }), 2500);
+      if (!yaEstaba) {
+        setTimeout(() => { P.quitar(login); E.ordenar(P.CLAVE, localStorage.getItem(P.CLAVE)); }, 20000);
+      }
+    });
+    $("pausa").addEventListener("click", () => E.pausar(true));
+    $("seguir").addEventListener("click", () => E.pausar(false));
+    $("quitar").addEventListener("click", () => E.quitar());
+
+    // Vista de los créditos (escalada al ancho de la caja).
+    function escalar() {
+      const f = document.querySelector("#vista iframe");
+      f.style.transform = `scale(${$("vista").clientWidth / 1920})`;
+    }
+    addEventListener("resize", escalar);
+    escalar();
+    $("ver-creditos").addEventListener("click", () => {
+      const f = document.querySelector("#vista iframe");
+      f.src = f.dataset.src.replace("#", `?v=${Date.now()}#`);
+    });
+
+    // Lista de comprobación (se guarda por día).
+    const CLAVE = "seBusca.practica";
+    const hoy = new Date().toISOString().slice(0, 10);
+    let estado = {};
+    try { estado = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (_e) { /* nada */ }
+    if (estado.dia !== hoy) estado = { dia: hoy, hechos: [] };
+    const pasos = [...document.querySelectorAll(".paso")];
+    function pintar() {
+      pasos.forEach((p) => {
+        const hecho = estado.hechos.includes(p.dataset.paso);
+        p.classList.toggle("hecho", hecho);
+        p.querySelector("input").checked = hecho;
+      });
+      const n = estado.hechos.length;
+      $("resumen").textContent = n === pasos.length
+        ? "✅ ¡Todo listo! El pueblo está preparado para el directo."
+        : `Comprobado ${n} de ${pasos.length}. Lanza cada prueba y marca la casilla si está bien.`;
+    }
+    pasos.forEach((p) => p.querySelector("input").addEventListener("change", (e) => {
+      const k = p.dataset.paso;
+      estado.hechos = estado.hechos.filter((x) => x !== k);
+      if (e.target.checked) estado.hechos.push(k);
+      localStorage.setItem(CLAVE, JSON.stringify(estado));
+      pintar();
+    }));
+    $("reiniciar").addEventListener("click", () => { estado = { dia: hoy, hechos: [] }; localStorage.setItem(CLAVE, JSON.stringify(estado)); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

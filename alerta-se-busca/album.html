@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Álbum de forajidos · Lapoblet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font: 14px/1.4 system-ui, sans-serif;
+      color: #f3e2bd;
+      background: #2a1c10 radial-gradient(ellipse at top, #4d3520, #1d130a 70%) fixed;
+    }
+    h1 { margin: 0; font: 34px/1.1 "Rye", Georgia, serif; text-align: center; }
+    .sub { text-align: center; opacity: 0.8; margin: 4px 0 14px; }
+    .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-bottom: 12px; }
+    select, input, button { padding: 7px 10px; font: inherit; color: #2b1d0e; background: #f4e6c4; border: 2px solid #b88a45; border-radius: 8px; }
+    button { cursor: pointer; font-weight: 700; }
+    button.peligro { background: #f3c9c2; border-color: #a33; }
+    .resumen { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .dato { padding: 8px 14px; background: rgba(255, 240, 200, 0.1); border: 1px solid rgba(255, 240, 200, 0.25); border-radius: 10px; text-align: center; }
+    .dato b { display: block; font: 22px "Rye", serif; color: #ffd98a; }
+    .dia { margin: 22px 0 10px; font: 20px "Rye", serif; border-bottom: 1px solid rgba(255, 240, 200, 0.3); padding-bottom: 4px; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+
+    .mini {
+      position: relative;
+      padding: 12px 10px 10px;
+      text-align: center;
+      color: #3a2410;
+      font-family: "Special Elite", monospace;
+      border-radius: 6px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+    }
+    .mini.t1 { background: radial-gradient(ellipse at 50% 45%, #f1dfb4, #e2c68c 55%, #a87a3c); box-shadow: inset 0 0 22px rgba(70, 35, 5, 0.6), 0 8px 16px rgba(0, 0, 0, 0.5); }
+    .mini.t2 { color: #22282e; background: linear-gradient(135deg, #7d848b, #e9edf0 20%, #a3aab1 40%, #f8fafb 55%, #959ca3 75%, #dde2e6); }
+    .mini.t3 { color: #3d2603; background: linear-gradient(135deg, #8a5d10, #f7dc7c 20%, #c08d2a 40%, #fff3bf 55%, #b9861f 75%, #f3d36a); }
+    .mini .se { font: 18px "Rye", serif; }
+    .mini img { width: 96px; height: 96px; object-fit: cover; margin: 6px auto; display: block; border: 4px solid rgba(0, 0, 0, 0.6); background: #d9c49a; }
+    .mini.t1 img { filter: sepia(0.9) contrast(1.1); }
+    .mini.prime { color: #3b1a66; box-shadow: inset 0 0 22px rgba(60, 20, 90, 0.55), 0 8px 16px rgba(0, 0, 0, 0.5); }
+    .mini.prime .se, .mini.prime .nombre { color: #4b1f8a; }
+    .mini.t2 img { filter: grayscale(1) contrast(1.2); }
+    .mini.t3 img { filter: sepia(0.5) saturate(1.5); }
+    .mini .nombre { font: 16px "Rye", serif; overflow-wrap: anywhere; }
+    .mini .detalle { font-size: 12px; }
+    .mini .premio { font: 20px "Rye", serif; margin-top: 4px; }
+    .mini .hora { font-size: 11px; opacity: 0.7; }
+    .mini .insignia { position: absolute; top: -8px; right: -8px; font-size: 22px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+    .mini .quitar { position: absolute; top: 4px; left: 4px; padding: 0 6px; font-size: 11px; background: rgba(0, 0, 0, 0.15); border: 0; color: inherit; opacity: 0; }
+    .mini:hover .quitar { opacity: 1; }
+    .vacio { text-align: center; padding: 40px 10px; opacity: 0.8; }
+    .vacio b { font: 22px "Rye", serif; display: block; margin-bottom: 6px; }
+    #importar-archivo { display: none; }
+    .cifra-moneda { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .moneda img { height: 0.95em; width: auto; vertical-align: middle; display: block; }
+    .nombre-moneda { flex-basis: 100%; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+    .dato .nombre-moneda { display: none; }
+    .mini .moneda img { width: auto; height: 0.95em; margin: 0; border: 0; background: none; filter: none; }
+  </style>
+</head>
+<body>
+  <h1>Álbum de forajidos</h1>
+  <p class="sub">Todos los carteles que ha mostrado la alerta. ⭐ = la sub sumó puntos Plus · 🏆 = completó el objetivo.</p>
+
+  <div class="barra">
+    <select id="filtro-dia"><option value="">Todos los días</option></select>
+    <select id="filtro-tier">
+      <option value="">Todos los tiers</option>
+      <option value="1">Tier 1 · papel</option>
+      <option value="prime">Prime</option>
+      <option value="bits">Bits</option>
+      <option value="castigos">Castigos</option>
+      <option value="2">Tier 2 · plata</option>
+      <option value="3">Tier 3 · oro</option>
+    </select>
+    <input id="buscar" type="search" placeholder="Buscar usuario…">
+  </div>
+
+  <div class="resumen" id="resumen"></div>
+  <div class="resumen" id="aviso-album" role="status"></div>
+  <div id="contenido"></div>
+
+  <div class="barra" style="margin-top:24px">
+    <button id="exportar">Exportar copia</button>
+    <button id="importar">Importar copia</button>
+    <button id="borrar" class="peligro">Vaciar álbum</button>
+    <input type="file" id="importar-archivo" accept="application/json,.json">
+  </div>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/moneda.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/historial.js"></script>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const { historial, formatearNumero } = SeBusca;
+    const demo = new URLSearchParams(location.search).get("demo") === "1";
+    const SILUETA = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d9c49a"/><circle cx="50" cy="40" r="18" fill="#3b2a17"/><path d="M14 100c4-24 18-36 36-36s32 12 36 36z" fill="#3b2a17"/></svg>');
+
+    function datosDemo() {
+      const nombres = ["Polvo_del_Camino", "Sheriff_Plateado", "BandidoDeOro", "ElForastero", "Vaquera_Plata", "Generoso_Joe", "Cuatrero77", "LaDiligencia"];
+      const ahora = Date.now();
+      return nombres.map((n, i) => {
+        const tier = [1, 2, 3, 1, 2, 1, 1, 3][i];
+        const meses = [1, 14, 36, 8, 3, 1, 5, 12][i];
+        const regalo = n === "Generoso_Joe";
+        return {
+          moneda: "propia",
+          id: "demo" + i, fecha: new Date(ahora - i * 3.5 * 3600 * 1000).toISOString(),
+          tipo: regalo ? "regalo" : meses > 1 ? "renovacion" : "nuevo", usuario: n, tier, meses,
+          cantidad: regalo ? 5 : 1, recompensa: 1000 * (regalo ? 5 : meses) * [1, 1, 2, 5][tier],
+          puntosPlus: regalo ? 0 : [0, 1, 2, 6][tier], objetivoAlcanzado: i === 2,
+          ...(n === "LaDiligencia" ? { tipo: "bits", tier: 2, cantidad: 1500, recompensa: 15000, puntosPlus: 0 } : {}),
+          ...(n === "Cuatrero77" ? { prime: true, puntosPlus: 0, recompensa: 5000 } : {}),
+        };
+      });
+    }
+
+    function cifraDe(r, valor) {
+      const m = SeBusca.resolverMoneda(r.moneda || "propia", SeBusca.historial.icono(r.monedaIcono), r.monedaNombre);
+      return SeBusca.crearCifra(m, formatearNumero(valor)).el;
+    }
+
+    const lista = () => (demo ? datosDemo() : historial.leer());
+    const diaDe = (iso) => new Date(iso).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const claveDia = (iso) => new Date(iso).toLocaleDateString("sv-SE");
+
+    function rellenarDias() {
+      const sel = $("filtro-dia");
+      const actual = sel.value;
+      const dias = [...new Set(lista().map((r) => claveDia(r.fecha)))].sort().reverse();
+      sel.replaceChildren(new Option("Todos los días", ""));
+      dias.forEach((d) => sel.appendChild(new Option(new Date(d + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }), d)));
+      sel.value = dias.includes(actual) ? actual : "";
+    }
+
+    function tarjeta(r) {
+      const el = document.createElement("div");
+      el.className = `mini t${r.tier}${r.prime ? " prime" : ""}`;
+      const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; el.appendChild(e); return e; };
+      if (!demo) {
+        const q = add("button", "quitar", "✕");
+        q.title = "Quitar del álbum";
+        q.onclick = () => { historial.borrar(r.id); pintar(); };
+      }
+      if (r.objetivoAlcanzado) add("span", "insignia", "🏆");
+      else if (r.puntosPlus > 0) add("span", "insignia", "⭐");
+      add("div", "se", r.tipo === "castigo" ? "CASTIGADO" : r.tipo === "novas" ? "NO VAS" : "SE BUSCA");
+      const img = add("img");
+      img.src = SeBusca.privacidad.foto(r.avatar, r.login, r.usuario) || SILUETA; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.onerror = () => { img.onerror = null; img.src = SILUETA; };
+      add("div", "nombre", r.usuario);
+      const detalle = r.tipo === "castigo" ? `🔒 Castigado${r.mensaje ? ` · ${r.mensaje}` : ""}`
+        : r.tipo === "novas" ? `⛓️ No va${r.mensaje ? ` · ${r.mensaje}` : ""}`
+        : r.tipo === "bits"
+        ? `${SeBusca.formatearNumero(r.cantidad)} bits`
+        : r.tipo === "regalo"
+        ? `Regaló ${r.cantidad} ${r.cantidad === 1 ? "sub" : "subs"} · Tier ${r.tier}`
+        : r.tipo === "regalado" ? `Sub regalada · Tier ${r.tier}`
+        : `${r.prime ? "Prime" : `Tier ${r.tier}`} · ${r.meses} ${r.meses === 1 ? "mes" : "meses"}`;
+      add("div", "detalle", detalle);
+      if (r.recompensa) add("div", "premio").appendChild(cifraDe(r, r.recompensa));
+      add("div", "hora", new Date(r.fecha).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }));
+      return el;
+    }
+
+    function pintar() {
+      rellenarDias();
+      const dia = $("filtro-dia").value;
+      const tier = $("filtro-tier").value;
+      const texto = $("buscar").value.trim().toLowerCase();
+      const filtrados = lista()
+        .filter((r) => !dia || claveDia(r.fecha) === dia)
+        .filter((r) => !tier || (tier === "prime" ? r.prime : tier === "bits" ? r.tipo === "bits" : tier === "castigos" ? (r.tipo === "castigo" || r.tipo === "novas") : String(r.tier) === tier && !["bits", "castigo", "novas"].includes(r.tipo) && !(tier === "1" && r.prime)))
+        .filter((r) => !texto || String(r.usuario).toLowerCase().includes(texto))
+        .sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+      const total = filtrados.reduce((s, r) => s + (r.recompensa || 0), 0);
+      const puntos = filtrados.reduce((s, r) => s + (r.puntosPlus || 0), 0);
+      const subs = filtrados.reduce((s, r) => s + (r.tipo === "regalo" ? r.cantidad : 1), 0);
+      const ultimo = filtrados[0] || {};
+      const res = $("resumen");
+      res.replaceChildren();
+      [["Carteles", filtrados.length], ["Subs", subs], ["Puntos Plus", `+${puntos}`], ["Recompensas", cifraDe(ultimo, total)]]
+        .forEach(([t, v]) => { const d = document.createElement("div"); d.className = "dato"; const b = document.createElement("b"); if (typeof v === "object") b.appendChild(v); else b.textContent = v; d.append(b, t); res.appendChild(d); });
+
+      const cont = $("contenido");
+      cont.replaceChildren();
+      if (!filtrados.length) {
+        cont.innerHTML = '<div class="vacio"><b>Ni un forajido a la vista</b>Los carteles aparecerán aquí cuando la alerta muestre suscripciones en OBS.</div>';
+        return;
+      }
+      let diaActual = null;
+      let rejilla = null;
+      for (const r of filtrados) {
+        const d = claveDia(r.fecha);
+        if (d !== diaActual) {
+          diaActual = d;
+          const h = document.createElement("div");
+          h.className = "dia";
+          h.textContent = diaDe(r.fecha);
+          rejilla = document.createElement("div");
+          rejilla.className = "rejilla";
+          cont.append(h, rejilla);
+        }
+        rejilla.appendChild(tarjeta(r));
+      }
+    }
+
+    ["filtro-dia", "filtro-tier"].forEach((id) => $(id).addEventListener("change", pintar));
+    $("buscar").addEventListener("input", pintar);
+    addEventListener("storage", (e) => { if (e.key === historial.CLAVE) pintar(); });
+    setInterval(pintar, 30000);
+
+    $("exportar").onclick = () => {
+      const blob = new Blob([JSON.stringify(demo ? { version: 1, registros: lista(), iconos: {} } : historial.exportar(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `album-se-busca-${new Date().toLocaleDateString("sv-SE")}.json`;
+      a.click();
+    };
+    $("importar").onclick = () => $("importar-archivo").click();
+    $("importar-archivo").onchange = async (e) => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      try {
+        const n = historial.importar(JSON.parse(await archivo.text()));
+        $("aviso-album").textContent = `✔ Importados ${n} carteles nuevos.`;
+      } catch (_e) {
+        $("aviso-album").textContent = "✘ Ese archivo no es una copia válida del álbum.";
+      }
+      pintar();
+    };
+    // Doble pulsación en vez de confirm(): los docks de OBS no muestran diálogos.
+    let confirmarBorrado = null;
+    const textoBorrar = $("borrar").textContent;
+    $("borrar").onclick = () => {
+      if (demo) return;
+      if (!confirmarBorrado) {
+        $("borrar").textContent = "¿Seguro? Pulsa otra vez (exporta antes una copia)";
+        confirmarBorrado = setTimeout(() => { confirmarBorrado = null; $("borrar").textContent = textoBorrar; }, 4000);
+        return;
+      }
+      clearTimeout(confirmarBorrado); confirmarBorrado = null;
+      $("borrar").textContent = textoBorrar;
+      historial.borrar(); pintar();
+    };
+    pintar();
+  </script>
+<footer style="margin:24px 0 12px;text-align:center;font:12px system-ui,sans-serif;opacity:.6">© 2026 Cb21.IA</footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* © 2026 Cb21.IA — Ambientaciones de temporada (las usan la alerta y los créditos). */
+/* --- Ambientaciones de temporada (encima del estilo del Oeste) ---------------- */
+.temporada-adornos { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.temporada-adornos .esquina { position: absolute; font-size: 66px; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45)); animation: adorno-entra 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 0.5s both; }
+.temporada-adornos .e0 { left: -26px; top: -24px; rotate: -14deg; }
+.temporada-adornos .e1 { right: -22px; bottom: -18px; rotate: 10deg; animation-delay: 0.7s; }
+.temporada-adornos .luces { position: absolute; left: 4%; right: 4%; top: -9px; display: flex; justify-content: space-between; border-top: 3px solid #1d3b1d; border-radius: 50% 50% 0 0 / 14px 14px 0 0; }
+.temporada-adornos .luces i { width: 15px; height: 20px; margin-top: -1px; border-radius: 45% 45% 50% 50%; background: #e33; box-shadow: 0 0 12px 3px currentColor; color: #e33; animation: luz 1.2s ease-in-out infinite alternate; }
+.temporada-adornos .luces i:nth-child(3n + 2) { background: #fd3; color: #fd3; animation-delay: 0.4s; }
+.temporada-adornos .luces i:nth-child(3n) { background: #3c6; color: #3c6; animation-delay: 0.8s; }
+.temporada-adornos .gorro { position: absolute; right: -30px; top: -58px; width: 120px; height: 100px; rotate: 22deg; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'><path d='M14 78 C30 30 60 6 96 18 C108 22 112 40 104 52 C96 40 84 36 74 44 C66 52 70 66 82 78 Z' fill='%23c8102e' stroke='%237a0a1c' stroke-width='3'/><rect x='6' y='72' width='86' height='22' rx='11' fill='%23fff' stroke='%23ccc' stroke-width='2'/><circle cx='104' cy='54' r='13' fill='%23fff' stroke='%23ccc' stroke-width='2'/></svg>") center / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.4)); animation: adorno-entra 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 0.6s both; }
+.temporada-adornos .guirnalda { position: absolute; left: 0; right: 0; top: -20px; text-align: center; font-size: 30px; letter-spacing: -2px; white-space: nowrap; overflow: hidden; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
+.temporada-adornos .telarana { position: absolute; right: -14px; top: -14px; font-size: 110px; line-height: 1; opacity: 0.85; }
+.temporada-adornos .sol { position: absolute; right: -40px; top: -44px; font-size: 96px; line-height: 1; animation: girar-sol 12s linear infinite; }
+.cartel.tema-halloween .cuerpo { box-shadow: 0 0 0 4px #e8731c, 0 0 28px 6px rgba(232, 115, 28, 0.55); }
+.cartel.tema-sanvalentin .cuerpo { box-shadow: 0 0 26px 6px rgba(230, 70, 120, 0.45); }
+.cartel.tema-invierno .cuerpo, .cartel.tema-navidad .cuerpo { box-shadow: inset 0 14px 0 -4px rgba(255, 255, 255, 0.85); }
+.temporada-particulas { position: absolute; inset: -14% -10% -8%; z-index: 8; overflow: hidden; pointer-events: none; }
+.temporada-pagina { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.temporada-pagina .temporada-particulas { inset: 0; }
+.temporada-particulas .particula { position: absolute; top: -10%; font-size: calc(34px * var(--tam, 1)); line-height: 1; opacity: 0; animation: caer-temporada 5s linear infinite; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)); }
+.temporada-particulas.mov-subir .particula { animation-name: subir-temporada; }
+.temporada-particulas.mov-flotar .particula { animation-name: flotar-temporada; }
+.temporada-particulas.mov-botar .particula { animation-name: botar-temporada; animation-timing-function: ease-in; }
+.temporada-particulas .gota { position: absolute; top: -10%; width: 2px; height: calc(26px * var(--tam, 1)); border-radius: 2px; background: linear-gradient(transparent, rgba(170, 210, 255, 0.9)); opacity: 0; animation: lluvia-temporada 1s linear infinite; }
+@keyframes caer-temporada { 0% { top: -10%; opacity: 0; transform: translateX(0) rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { top: 105%; opacity: 0; transform: translateX(var(--deriva)) rotate(var(--giro)); } }
+@keyframes subir-temporada { 0% { top: 105%; opacity: 0; transform: translateX(0) scale(0.7); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: -10%; opacity: 0; transform: translateX(var(--deriva)) scale(1.1); } }
+@keyframes flotar-temporada { 0% { top: 20%; opacity: 0; transform: translateX(-30px); } 20% { opacity: 1; } 50% { top: 45%; transform: translateX(var(--deriva)) rotate(10deg); } 80% { opacity: 1; } 100% { top: 70%; opacity: 0; transform: translateX(30px) rotate(-10deg); } }
+@keyframes botar-temporada { 0% { top: -10%; opacity: 0; } 10% { opacity: 1; } 55% { top: 88%; } 70% { top: 70%; } 85% { top: 88%; opacity: 1; } 100% { top: 92%; opacity: 0; transform: rotate(var(--giro)); } }
+@keyframes lluvia-temporada { 0% { top: -10%; opacity: 0; } 10% { opacity: 1; } 100% { top: 105%; opacity: 0.6; transform: translateX(-20px); } }
+@keyframes adorno-entra { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes luz { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes girar-sol { to { rotate: 360deg; } }

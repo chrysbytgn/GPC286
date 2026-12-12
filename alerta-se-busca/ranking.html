@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ranking del mes · Se busca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    body { box-sizing: border-box; padding: 40px; display: grid; place-items: center; font-family: var(--fuente-texto, "Special Elite"), monospace; }
+    .tablon {
+      position: relative; width: 720px; padding: 34px 40px 30px; box-sizing: border-box; color: #f6e7c6;
+      background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 118px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 3px, rgba(0, 0, 0, 0.05) 3px 7px),
+        linear-gradient(180deg, #7a4b28, #5c3519 50%, #6d4122);
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 6px #3b2210, inset 0 0 40px rgba(0, 0, 0, 0.55), 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+    .clavo { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #eee, #888 60%, #333); }
+    .clavo.a { top: 14px; left: 14px; } .clavo.b { top: 14px; right: 14px; } .clavo.c { bottom: 14px; left: 14px; } .clavo.d { bottom: 14px; right: 14px; }
+    h1 { margin: 0; text-align: center; font: 46px/1.05 var(--fuente-titulo, "Rye"), Georgia, serif; color: #ffd98a; text-shadow: 0 3px 0 #2b1607; }
+    .sub { text-align: center; font-size: 18px; letter-spacing: 3px; opacity: 0.85; margin: 6px 0 18px; }
+    .fila { display: grid; grid-template-columns: 56px 92px 1fr auto; gap: 16px; align-items: center; padding: 10px 14px; margin: 8px 0; border-radius: 8px; background: rgba(0, 0, 0, 0.22); opacity: 0; transform: translateX(-30px); animation: entra 0.6s ease-out forwards; }
+    .fila:nth-child(1) { background: linear-gradient(90deg, rgba(255, 205, 70, 0.35), rgba(0, 0, 0, 0.2)); }
+    @keyframes entra { to { opacity: 1; transform: none; } }
+    .puesto { font: 44px var(--fuente-titulo, "Rye"), serif; text-align: center; color: #ffd98a; }
+    .foto { width: 88px; height: 88px; padding: 5px; box-sizing: border-box; background: #e2c68c; box-shadow: 0 0 0 3px #2b1607; }
+    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(0.7) contrast(1.1); }
+    .nombre { font: 30px/1.05 var(--fuente-titulo, "Rye"), serif; overflow-wrap: anywhere; }
+    .dato { font: 26px var(--fuente-titulo, "Rye"), serif; color: #ffd98a; white-space: nowrap; }
+    .vacio { text-align: center; font-size: 22px; padding: 30px 0; }
+  </style>
+</head>
+<body>
+  <div class="tablon">
+    <span class="clavo a"></span><span class="clavo b"></span><span class="clavo c"></span><span class="clavo d"></span>
+    <h1 id="titulo"></h1>
+    <div class="sub" id="mes"></div>
+    <div id="filas"></div>
+  </div>
+
+  <script src="js/recompensa.js"></script>
+  <script src="js/moneda.js"></script>
+  <script src="js/textos.js"></script>
+  <script src="js/privacidad.js"></script>
+  <script src="js/historial.js"></script>
+  <script>
+    "use strict";
+    // Ranking del mes (fuente de navegador de OBS, 1920×1080, fondo transparente).
+    // Opciones: ?demo=1 · #criterio=recompensa|meses|bits · #puestos=5
+    const p = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+    const demo = p.get("demo") === "1";
+    const { historial, formatearNumero } = SeBusca;
+    const SILUETA = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d9c49a"/><circle cx="50" cy="40" r="18" fill="#3b2a17"/><path d="M14 100c4-24 18-36 36-36s32 12 36 36z" fill="#3b2a17"/></svg>');
+    const ESPECIALES = ["follow", "castigo", "novas", "raid", "duelo", "fianza", "vip", "vipnuevo"];
+
+    function datosDemo() {
+      return [
+        ["BandidoDeOro", 3, 36, 180000, 0], ["Sheriff_Plateado", 2, 14, 28000, 0], ["Pistolero_Bits", 1, 1, 15000, 1500],
+        ["ElForastero", 1, 8, 8000, 0], ["Generoso_Joe", 1, 1, 5000, 0], ["Polvo_del_Camino", 1, 1, 1000, 0],
+      ].map(([usuario, tier, meses, recompensa, bits]) => ({ usuario, login: usuario.toLowerCase(), tier, meses, recompensa, tipo: bits ? "bits" : "renovacion", cantidad: bits, fecha: new Date().toISOString() }));
+    }
+
+    function pintar() {
+      const t = SeBusca.textos.leer();
+      SeBusca.textos.aplicarFuentes(t);
+      const criterio = p.get("criterio") || t.rankingCriterio || "recompensa";
+      // Sitio y tamaño del tablón (Ajustes → Créditos y ranking).
+      const pos = String(t.rankingPosicion || "centro");
+      document.body.style.placeItems = `${pos.includes("arriba") ? "start" : pos.includes("abajo") ? "end" : "center"} ${pos.includes("izquierda") ? "start" : pos.includes("derecha") ? "end" : "center"}`;
+      const tam = Number(t.rankingTamano) || 100;
+      document.querySelector(".tablon").style.zoom = String(Math.min(150, Math.max(30, tam)) / 100);
+      const puestos = Math.max(1, Math.min(10, Number(p.get("puestos")) || 5));
+      const ahora = new Date();
+      const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+      const registros = (demo ? datosDemo() : historial.desde(inicioMes)).filter((r) => !ESPECIALES.includes(r.tipo) && !r.anonimo && !SeBusca.privacidad.fuera(r.login, r.usuario));
+      const porUsuario = new Map();
+      registros.forEach((r) => {
+        const k = String(r.login || r.usuario).toLowerCase();
+        const u = porUsuario.get(k) || { usuario: r.usuario, login: r.login, avatar: r.avatar, recompensa: 0, meses: 0, bits: 0 };
+        u.recompensa += r.recompensa || 0;
+        u.meses = Math.max(u.meses, r.tipo === "bits" ? 0 : (r.meses || 0));
+        if (r.tipo === "bits") u.bits += r.cantidad || 0;
+        if (r.avatar) u.avatar = r.avatar;
+        porUsuario.set(k, u);
+      });
+      const lista = [...porUsuario.values()].filter((u) => u[criterio] > 0)
+        .sort((a, b) => b[criterio] - a[criterio]).slice(0, puestos);
+
+      document.getElementById("titulo").textContent = t.rankingTitulo;
+      const mes = ahora.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+      const por = { recompensa: "por recompensa", meses: "por antigüedad", bits: "por bits" }[criterio];
+      document.getElementById("mes").textContent = `${mes.toUpperCase()} · ${por.toUpperCase()}`;
+      const filas = document.getElementById("filas");
+      filas.replaceChildren();
+      if (!lista.length) {
+        const v = document.createElement("div");
+        v.className = "vacio";
+        v.textContent = "Este mes aún no hay forajidos en el tablón.";
+        filas.appendChild(v);
+        return;
+      }
+      lista.forEach((u, i) => {
+        const f = document.createElement("div");
+        f.className = "fila";
+        f.style.animationDelay = `${0.2 + i * 0.25}s`;
+        const n = document.createElement("div"); n.className = "puesto"; n.textContent = i + 1;
+        const fo = document.createElement("div"); fo.className = "foto";
+        const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer";
+        img.src = SeBusca.privacidad.foto(u.avatar, u.login, u.usuario) || SILUETA; img.onerror = () => { img.onerror = null; img.src = SILUETA; };
+        fo.appendChild(img);
+        const no = document.createElement("div"); no.className = "nombre"; no.textContent = u.usuario;
+        const d = document.createElement("div"); d.className = "dato";
+        d.textContent = criterio === "meses" ? `${u.meses} ${u.meses === 1 ? "mes" : "meses"}`
+          : criterio === "bits" ? `${formatearNumero(u.bits)} bits`
+          : formatearNumero(u.recompensa);
+        f.append(n, fo, no, d);
+        filas.appendChild(f);
+      });
+    }
+    pintar();
+    addEventListener("storage", (e) => { if (!e.key || e.key.startsWith("seBusca.")) pintar(); });
+    setInterval(pintar, 5 * 60 * 1000);
+  </script>
+</body>
+</html>

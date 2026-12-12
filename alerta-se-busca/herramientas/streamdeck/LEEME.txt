@@ -1,0 +1,36 @@
+SE BUSCA · BOTONES PARA STREAM DECK
+===================================
+
+Iconos listos (144 x 144) para los botones. Cada botón escribe un comando en el
+chat de Lapoblet con tu propia cuenta de Twitch (de Lapoblet o de un mod).
+
+Cómo poner un botón (2 minutos):
+ 1. En la app de Stream Deck, abre la tienda (Marketplace) e instala el
+    complemento «Twitch» de Elgato. Inicia sesión con tu cuenta.
+ 2. Arrastra la acción «Chat Message» a un botón.
+ 3. En «Message» escribe el texto de la tabla de abajo.
+ 4. En el icono del botón: flecha ▼ → «Set from File» → elige el PNG de esta carpeta.
+ 5. Deja el título vacío (el icono ya lleva el nombre).
+
+Botón                   Archivo                    Texto del mensaje
+----------------------  -------------------------  ---------------------------
+Castigar al último      castigar-al-ultimo.png     !castigo
+No vas (al último)      no-vas-al-ultimo.png       !novas
+Pausa de emergencia     pausa.png                  !pausa
+Volver a encender       seguir.png                 !seguir
+Quitar cartel de ahora  quitar-cartel.png          !quitar
+Duelo                   duelo.png                  !duelo @NOMBRE   (ver abajo)
+Sin foto                sin-foto.png               !nofoto @NOMBRE  (ver abajo)
+Lurk                    lurk.png                   !lurk
+
+OJO
+ - «Castigar al último» y «No vas»: SIN nombre castigan a la última persona que
+   escribió en el chat (sin contar bots ni a quien pulsa). Para castigar a
+   alguien concreto, escríbelo en el chat: !castigo @usuario motivo
+ - «Duelo» y «Sin foto» necesitan un nombre real. No dejes «@NOMBRE» tal cual:
+   o cambias el nombre antes de pulsar, o lo escribes en el chat.
+ - La «fianza» no puede ir en un botón: se paga con los puntos del canal.
+ - Si Lapoblet cambia el nombre de un comando en Ajustes, cambia también el
+   texto del botón.
+
+© 2026 Cb21.IA
