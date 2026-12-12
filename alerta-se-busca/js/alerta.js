@@ -128,13 +128,17 @@
     } catch (_e) { /* sin sitio */ }
     aplicarPausa();
   }
+  let ultimoQuitar = null;
   function pedirQuitar() {
     quitarDePantalla();
     try { localStorage.setItem("seBusca.quitar", String(Date.now())); } catch (_e) { /* sin sitio */ }
   }
   globalThis.addEventListener("storage", (e) => {
     if (e.key === CLAVE_PAUSA) aplicarPausa();
-    if (e.key === "seBusca.quitar" && e.newValue) quitarDePantalla();
+    if (e.key === "seBusca.quitar" && e.newValue && e.newValue !== ultimoQuitar) {
+      ultimoQuitar = e.newValue;
+      quitarDePantalla();
+    }
   });
 
   function mostrarEstado(texto, error) {
@@ -975,22 +979,26 @@
     if (!m.esEmisor && !m.texto.trim().startsWith("!")) anotarChat(m.login, m.nombre);
   }
 
-  // Órdenes desde el panel de castigos (castigos.html, mismo equipo).
+  // Órdenes desde el panel de castigos (castigos.html, mismo equipo o Centro de mando).
+  let ultimaOrden = 0;
   globalThis.addEventListener("storage", (e) => {
     if (e.key !== "seBusca.orden" || !e.newValue) return;
     try {
       const o = JSON.parse(e.newValue);
-      if (!o || Date.now() - o.t > 15000) return;
+      if (!o || Date.now() - o.t > 15000 || o.t === ultimaOrden) return;
+      ultimaOrden = o.t;
       lanzarCastigo(o.tipo === "novas" ? "novas" : "castigo", String(o.login || "").replace(/^@/, "").toLowerCase(), o.motivo, o.nombre);
     } catch (_e) { /* orden no válida */ }
   });
 
-  // --- «Probar en OBS» desde el panel de ajustes (mismo equipo) -------------
+  // --- «Probar en OBS» desde el panel de ajustes (mismo equipo o Centro) -----
+  let ultimaPrueba = 0;
   globalThis.addEventListener("storage", (e) => {
     if (e.key !== "seBusca.prueba" || !e.newValue) return;
     try {
       const { evento, t } = JSON.parse(e.newValue);
-      if (!evento || Date.now() - t > 15000) return;
+      if (!evento || Date.now() - t > 15000 || t === ultimaPrueba) return;
+      ultimaPrueba = t;
       if (evento.tipo === "lurk") {
         lanzarDiligencia(evento.usuario, evento.avatar, global.SeBusca.mezclarTextos(textos));
         return;

@@ -85,7 +85,7 @@ def main(salida):
     )
     guia = guia.replace('src="index.html?demo=1&amp;mudo=1"', 'src="about:blank"')
     guia = guia.replace("<body>", "<body>\n" + script(cargar), 1)
-    destino = pathlib.Path(salida) / "Guia-Se-busca.html"
+    destino = pathlib.Path(salida) / "Guia-Se-busca-v1.1.html"
     destino.write_text(guia, encoding="utf-8")
     print(destino, destino.stat().st_size // 1024, "KB")
 

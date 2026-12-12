@@ -84,6 +84,7 @@ FunctionEnd
 Section "Se busca"
   SetOutPath "$INSTDIR"
   ; Copia (o sustituye) los archivos del programa. Nunca borra nada tuyo.
+  Delete "$INSTDIR\Guia-Se-busca.pdf" ; nombre antiguo (ahora lleva la versión)
   File /r /x "instalador" /x "actualizacion.txt" /x "*_test.js" "..\..\*.*"
   ; Los ajustes del actualizador solo se crean la primera vez.
   SetOverwrite off
@@ -103,7 +104,10 @@ Section "Se busca"
   CreateShortcut "$DESKTOP\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs" abrir' "$INSTDIR\herramientas\icono.ico"
   CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Guía.lnk" "$INSTDIR\guia.html" "" "$INSTDIR\herramientas\icono.ico"
-  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Guía para imprimir (PDF).lnk" "$INSTDIR\Guia-Se-busca.pdf"
+  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Guía para imprimir (PDF).lnk" "$INSTDIR\Guia-Se-busca-v1.1.pdf"
+  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Hoja rápida para mods (PDF).lnk" "$INSTDIR\Hoja-rapida-mods-v1.1.pdf"
+  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Práctica antes del directo.lnk" "$INSTDIR\practica.html" "" "$INSTDIR\herramientas\icono.ico"
+  CreateShortcut "$SMPROGRAMS\Se busca\Se busca - Iconos para Stream Deck.lnk" "$INSTDIR\herramientas\streamdeck"
   CreateShortcut "$SMSTARTUP\Se busca - Centro de mando.lnk" "$SYSDIR\wscript.exe" '"$INSTDIR\herramientas\centro.vbs"' "$INSTDIR\herramientas\icono.ico"
   ; Lo pone en marcha ya, sin esperar a reiniciar.
   Exec '"$SYSDIR\wscript.exe" "$INSTDIR\herramientas\centro.vbs"'

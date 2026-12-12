@@ -100,6 +100,14 @@ Los carteles se visten según la época sin perder el estilo del Oeste: adornos 
 
 En **Ajustes → Ambientación de temporada** se elige: automática, una fija o ninguna; cantidad (poca, normal, mucha); si caen cosas o solo adornos; si también sale en los créditos; y las fechas de cada ambiente (una línea por tema, `halloween 24/10-01/11`).
 
+## Emergencia, práctica y extras (versión 1.1)
+
+- **Pausa de emergencia:** `!pausa` / `!seguir` / `!quitar` (Lapoblet y mods) o los botones ⏸️ de Ajustes, Castigos y Centro de mando. Quita lo que hay en pantalla y no deja salir nada más; lo que llega se guarda igual en el álbum.
+- **Cumpleaños por comando:** `!cumple 14/03` (día/mes) y `!cumple borrar`. Se guarda en la misma lista que el Excel; «Descargar lista en Excel» en la pestaña Cumpleaños.
+- **Accesibilidad y anti-spam** (Ajustes): menos movimiento, no repetir el mismo cartel a la misma persona en N segundos, prioridad de raids y subs, cola máxima.
+- **Copia de seguridad** (Ajustes): descargar y cargar todos los datos en un archivo.
+- **Práctica «pueblo fantasma»** (`practica.html`), **hoja rápida para mods** (`hoja-mods.html`, PDF de una página), **tablón del directo** (`tablon.html`) e **iconos de Stream Deck** (`herramientas/streamdeck/`).
+
 ## Centro de mando (fuera de OBS)
 
 Icono **«Se busca - Centro de mando»** en el escritorio (o `CENTRO-DE-MANDO-WINDOWS.bat` si se instaló con el ZIP). Se abre en el navegador con:
@@ -198,7 +206,11 @@ Créditos: `velocidad` (píxeles por segundo, 70), `horas` (12), `repetir=1` par
 | `prueba.html` | Panel de pruebas. |
 | `centro.html`, `CENTRO-DE-MANDO-WINDOWS.bat`, `herramientas/centro.*` | Centro de mando fuera de OBS y su sincronización. |
 | `guia.html` | Guía interactiva para Lapoblet y los mods. |
-| `Guia-Se-busca.pdf` | La guía para imprimir (3 páginas). Se genera con `guia.html?imprimir=1`. |
+| `Guia-Se-busca-v1.1.pdf` | La guía para imprimir (4 páginas). Se genera con `guia.html?imprimir=1`. |
+| `Hoja-rapida-mods-v1.1.pdf` | Hoja de una página para los mods (se genera desde `hoja-mods.html`). |
+| `practica.html` | Práctica «pueblo fantasma» antes del directo. |
+| `tablon.html` | Tablón del directo para compartir (imagen). |
+| `herramientas/streamdeck/` | Iconos y textos para los botones de Stream Deck. |
 | `img/` | Diligencia de Lapoblet para `!lurk`. |
 | `INSTALAR-*`, `ACTUALIZAR-*`, `herramientas/` | Instalación y actualización en local. |
 | `herramientas/instalador/` | Instalador `.exe` de Windows (NSIS): `construir.sh` genera el `.exe` y el `.zip`. |

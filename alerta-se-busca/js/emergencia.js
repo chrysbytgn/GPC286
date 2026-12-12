@@ -41,7 +41,7 @@
         [].concat(d.ordenes || []).forEach((o) => {
           if (!o || !String(o.clave).startsWith("seBusca.")) return;
           const valor = o.valor == null ? null : String(o.valor);
-          if (localStorage.getItem(o.clave) === valor) return; // ya aplicada aquí
+          // Se avisa siempre: la alerta descarta lo que ya ha hecho (por su hora).
           guardar(o.clave, valor);
           avisar(o.clave, valor);
         });

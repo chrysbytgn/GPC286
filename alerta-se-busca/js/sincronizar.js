@@ -7,7 +7,7 @@
   const SERVIDOR = "http://localhost:3999/api/datos";
   const PREFIJOS = ["seBusca.", "cumple."];
   // Cosas de un momento que no hace falta guardar.
-  const FUERA = new Set(["seBusca.prueba", "seBusca.orden", "seBusca.subsEvento", "cumple.prueba", "cumple.latido", "seBusca.sinc"]);
+  const FUERA = new Set(["seBusca.prueba", "seBusca.orden", "seBusca.pausa", "seBusca.quitar", "seBusca.subsEvento", "cumple.prueba", "cumple.latido", "seBusca.sinc"]);
   const ESTADO = "seBusca.sinc"; // { desde, vistos: { clave: huella } }
 
   const huella = (v) => {
