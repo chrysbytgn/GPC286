@@ -66,18 +66,94 @@
     .lista-privacidad li label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
     .lista-privacidad li button { margin-left: auto; padding: 4px 10px; }
     .lista-privacidad li.vacia { opacity: 0.65; font-style: italic; }
+    .galeria-temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+    .tarjeta-tema { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; border: 2px solid rgba(19, 26, 55, 0.2); border-radius: 12px; background: rgba(255, 255, 255, 0.55); color: #131a37; text-align: left; cursor: pointer; font: inherit; }
+    .tarjeta-tema:hover { border-color: #747adf; }
+    .tarjeta-tema.elegido { border-color: #1d2a81; background: #dfe1ff; box-shadow: 0 0 0 3px rgba(116, 122, 223, 0.45); }
+    .tarjeta-tema .emoji { font-size: 28px; line-height: 1; }
+    .tarjeta-tema b { font-size: 14px; }
+    .tarjeta-tema small { font-size: 11.5px; opacity: 0.8; margin: 0; }
+    .tarjeta-tema .muestras { display: flex; gap: 3px; }
+    .tarjeta-tema .muestras i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); }
+    .imagen-tema { margin-top: 10px; }
+    .imagen-tema small { display: block; }
+    .fila-imagen { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+    .fila-imagen img { width: 56px; height: 56px; object-fit: contain; border-radius: 8px; background: rgba(19, 26, 55, 0.12); }
+    .fila-imagen .sin-imagen { width: 56px; height: 56px; display: grid; place-items: center; font-size: 10px; text-align: center; border-radius: 8px; background: rgba(19, 26, 55, 0.08); }
+    .fila-imagen input[type=file] { flex: 1; font-size: 12px; padding: 4px; }
 </style>
 </head>
 <body>
   <header>
     <h1>Ajustes de los carteles</h1>
-    <p>Cambia textos, tipografías, sonidos y qué carteles salen. Se guarda solo y la alerta lo usa al momento. Deja un campo vacío para usar el texto original.</p>
+    <p>Elige el tema, cambia textos, tipografías, sonidos y qué carteles salen. Se guarda solo y la alerta lo usa al momento. Deja un campo vacío para usar el texto del tema.</p>
   </header>
 
-  <nav class="pestanas"><a class="activa" href="ajustes.html">🤠 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a href="castigos.html">🔒 Castigos</a></nav>
+  <nav class="pestanas"><a class="activa" href="ajustes.html">🎨 Carteles</a><a href="cumple/panel.html">🎂 Cumpleaños</a><a href="castigos.html">🔒 Castigos</a></nav>
 
   <div class="marco">
     <form id="formulario" autocomplete="off">
+      <fieldset id="caja-temas">
+        <legend>🎨 Tema</legend>
+        <small>El tema cambia <b>todo a la vez</b>: textos, rangos, tipografías, colores, sonidos, la moneda y el vehículo del <code>!lurk</code>. Pulsa uno para usarlo: se ve al momento en la vista previa y en OBS. Puedes volver a cambiar cuando quieras.</small>
+        <div id="galeria-temas" class="galeria-temas"></div>
+        <div class="botones izquierda">
+          <button type="button" class="secundario oscuro" id="tema-duplicar">📄 Copiar este tema para editarlo</button>
+          <button type="button" class="secundario oscuro" id="tema-cero">✨ Crear un tema desde cero</button>
+        </div>
+        <div id="tema-propio" hidden>
+          <b style="display:block;margin-top:12px">✏️ Tu tema</b>
+          <small>Todo lo que cambies más abajo (textos, rangos, colores, letras, sonidos e imágenes) se guarda <b>en este tema</b>. Los demás temas no se tocan.</small>
+          <div class="doble">
+            <div><label for="tema-nombre">Nombre</label><input id="tema-nombre" maxlength="40"></div>
+            <div><label for="tema-emoji">Icono (un emoji)</label><input id="tema-emoji" maxlength="4"></div>
+          </div>
+          <label for="tema-base">Aspecto de los carteles (forma, materiales y animaciones)</label>
+          <select id="tema-base"></select>
+          <div class="botones izquierda">
+            <button type="button" class="secundario oscuro" id="tema-exportar">⬇️ Guardar el tema en un archivo</button>
+            <button type="button" class="secundario oscuro" id="tema-borrar">🗑️ Borrar este tema</button>
+          </div>
+        </div>
+        <label for="tema-importar">¿Te han pasado un tema? Ábrelo aquí (archivo <code>.tema.json</code>)</label>
+        <input id="tema-importar" type="file" accept=".json,application/json">
+        <small>Cada tema guarda sus propios textos y colores. Lo demás (qué carteles salen, comandos, volúmenes, sitio en pantalla…) vale para todos los temas.</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>🌸 Ambientación de temporada</legend>
+        <small>Se pone <b>encima de cualquier tema</b>: flores en primavera, nieve en invierno, calabazas en Halloween… Con «Automático» cambia sola según la fecha.</small>
+        <label for="ambiente">Ambientación</label>
+        <select id="ambiente" data-campo="ambiente">
+          <option value="auto">Automático según la fecha</option>
+          <option value="no">Ninguna</option>
+          <option value="primavera">🌸 Primavera (flores y mariposas)</option>
+          <option value="verano">☀️ Verano (pelotas de playa, sandías, palmeras)</option>
+          <option value="otono">🍂 Otoño (hojas que caen)</option>
+          <option value="invierno">❄️ Invierno (nieve)</option>
+          <option value="lluvia">🌧️ Lluvia</option>
+          <option value="halloween">🎃 Halloween (murciélagos, calabazas, telarañas)</option>
+          <option value="navidad">🎄 Navidad (nieve, regalos y estrellas)</option>
+          <option value="sanvalentin">💘 San Valentín</option>
+          <option value="anonuevo">🎆 Año nuevo</option>
+          <option value="propia">✏️ La mía (elige los emojis)</option>
+        </select>
+        <small id="ambiente-hoy"></small>
+        <label for="ambienteEmojis">Emojis de «La mía» (separados por espacios)</label><input id="ambienteEmojis" data-campo="ambienteEmojis">
+        <div class="doble">
+          <div><label for="ambienteParticulas">Cosas que caen</label><select id="ambienteParticulas" data-campo="ambienteParticulas"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="ambienteAdornos">Adornos en las esquinas</label><select id="ambienteAdornos" data-campo="ambienteAdornos"><option value="si">Sí</option><option value="no">No</option></select></div>
+        </div>
+        <label for="ambienteCreditos">También en los créditos del final</label><select id="ambienteCreditos" data-campo="ambienteCreditos"><option value="si">Sí</option><option value="no">No</option></select>
+        <small>Calendario automático: primavera (21 mar – 20 jun), verano (21 jun – 22 sep), otoño (23 sep – 19 oct y 3 nov – 30 nov), Halloween (20 oct – 2 nov), Navidad (1 dic – 30 dic y 2 – 6 ene), Año nuevo (31 dic – 1 ene), invierno (7 ene – 20 mar) y San Valentín (10 – 14 feb).</small>
+      </fieldset>
+
+      <fieldset>
+        <legend>🖼️ Tus imágenes (de este tema)</legend>
+        <small>Sube tus propias ilustraciones: PNG con fondo transparente o GIF animado (máx. 2 MB). Se guardan en el tema que estás usando. Si no subes nada, se usa lo del tema.</small>
+        <div id="imagenes-tema"></div>
+      </fieldset>
+
       <fieldset>
         <legend>Cabecera</legend>
         <small>Lo que se lee arriba del cartel, en letras grandes.</small>
@@ -160,7 +236,7 @@
 
       <fieldset>
         <legend>🙈 Privacidad: gente sin foto</legend>
-        <small>Quien esté en esta lista <b>nunca sale con su foto</b>: ni en los carteles, ni en duelos, castigos, la diligencia, cumpleaños, álbum, créditos o rankings. Sale su nombre con una silueta. Si además marcas «Fuera de rankings y créditos», tampoco aparece en ninguna clasificación ni en los créditos del final.</small>
+        <small>Quien esté en esta lista <b>nunca sale con su foto</b>: ni en los carteles, ni en duelos, castigos, el vehículo del !lurk, cumpleaños, álbum, créditos o rankings. Sale su nombre con una silueta. Si además marcas «Fuera de rankings y créditos», tampoco aparece en ninguna clasificación ni en los créditos del final.</small>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
           <input id="priv-nombre" placeholder="nombre de usuario (sin @)" aria-label="Usuario para la lista de privacidad" style="flex:1;min-width:160px">
           <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:400"><input type="checkbox" id="priv-fuera" style="width:auto"> Fuera de rankings y créditos</label>
@@ -177,9 +253,9 @@
       <fieldset>
         <legend>Extras del directo</legend>
         <small>Pequeñas sorpresas que salen solas. Cada una se puede apagar y sus frases se pueden cambiar. {usuario} = quien sea, {canal} = tu canal.</small>
-        <b style="display:block;margin-top:10px">🥇 Primer forajido</b>
+        <b style="display:block;margin-top:10px">🥇 Primera persona del directo</b>
         <small>La primera persona que escribe en el chat cuando estás en directo recibe un cartel pequeño (una vez por directo; tú y los bots no cuentan).</small>
-        <select id="primerForajido" data-campo="primerForajido" aria-label="Primer forajido"><option value="si">Sí</option><option value="no">No</option></select>
+        <select id="primerForajido" data-campo="primerForajido" aria-label="Primera persona del directo"><option value="si">Sí</option><option value="no">No</option></select>
         <div class="doble">
           <div><label for="tituloPrimero">Título</label><input id="tituloPrimero" data-campo="tituloPrimero"></div>
           <div><label for="subtituloPrimero">Subtítulo</label><input id="subtituloPrimero" data-campo="subtituloPrimero"></div>
@@ -204,30 +280,27 @@
         </div>
         <label for="delitoApuesta">Frase del resultado</label><input id="delitoApuesta" data-campo="delitoApuesta">
 
-        <b style="display:block;margin-top:14px">🐎 Diligencia de !lurk</b>
-        <small>Cuando alguien escribe <code>!lurk</code>, una diligencia con su foto cruza la pantalla. No tapa los carteles.</small>
+        <b style="display:block;margin-top:14px">🚀 Vehículo del !lurk</b>
+        <small>Cuando alguien escribe <code>!lurk</code>, un vehículo con su foto cruza la pantalla (cada tema trae el suyo: diligencia, nave, dragón, barco, moto, fantasma o globo). No tapa los carteles.</small>
         <div class="doble">
-          <div><label for="lurk">Diligencia</label><select id="lurk" data-campo="lurk"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label for="lurk">¿Sale?</label><select id="lurk" data-campo="lurk"><option value="si">Sí</option><option value="no">No</option></select></div>
           <div><label for="lurkAltura">Por dónde pasa</label><select id="lurkAltura" data-campo="lurkAltura"><option value="abajo">Por abajo</option><option value="arriba">Por arriba</option></select></div>
         </div>
-        <label for="lurkEstilo">Dibujo</label><select id="lurkEstilo" data-campo="lurkEstilo"><option value="lapoblet">La de Lapoblet (contigo de cochera)</option><option value="dibujo">La clásica dibujada</option></select>
+        <label for="lurkEstilo">Dibujo</label><select id="lurkEstilo" data-campo="lurkEstilo"><option value="dibujo">El del tema</option><option value="propia">El mío (súbelo en «Tus imágenes»)</option></select>
         <div class="doble">
           <div><label for="lurkTamano">Tamaño</label><select id="lurkTamano" data-campo="lurkTamano"><option value="60">Pequeña</option><option value="80">Mediana</option><option value="100">Normal</option><option value="130">Grande</option><option value="160">Muy grande</option></select></div>
           <div><label for="lurkSegundos">Segundos en cruzar</label><select id="lurkSegundos" data-campo="lurkSegundos"><option value="7">7 (rápida)</option><option value="11">11 (normal)</option><option value="16">16 (lenta)</option></select></div>
         </div>
-        <label for="lurk-imagen">Tu propia diligencia (opcional)</label>
-        <small>Sube una imagen PNG con fondo transparente o un GIF animado (máx. 2 MB), con la diligencia mirando hacia la <b>derecha</b>. La foto de quien hace lurk sale en un medallón encima. Si subes una, se usa en lugar del «Dibujo» de arriba.</small>
-        <div class="fila" style="display:flex;gap:8px;margin-top:6px"><input id="lurk-imagen" type="file" accept="image/png,image/gif,image/webp"><button type="button" class="secundario oscuro" id="lurk-quitar" style="padding:6px 10px">Quitar la mía</button></div>
         <div class="doble">
           <div><label for="comandoLurk">Comando</label><input id="comandoLurk" data-campo="comandoLurk"></div>
           <div><label for="textoLurk">Texto</label><input id="textoLurk" data-campo="textoLurk"></div>
         </div>
         <div class="botones izquierda">
-          <button type="button" class="secundario oscuro" data-ejemplo="primero">Ver primer forajido</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="primero">Ver primer mensaje</button>
           <button type="button" class="secundario oscuro" data-ejemplo="aniversario">Ver aniversario</button>
           <button type="button" class="secundario oscuro" data-ejemplo="apuestainicio">Ver apuesta abierta</button>
           <button type="button" class="secundario oscuro" data-ejemplo="apuesta">Ver resultado</button>
-          <button type="button" class="secundario oscuro" data-ejemplo="lurk">Ver diligencia</button>
+          <button type="button" class="secundario oscuro" data-ejemplo="lurk">Ver el !lurk</button>
         </div>
       </fieldset>
 
@@ -258,17 +331,17 @@
 
       <fieldset>
         <legend>VIP del canal</legend>
-        <small>Los VIP son los «sheriffs del pueblo».</small>
+        <small>Los VIP tienen su propio cartel (el nombre lo pone el tema: sheriff, almirante, caballero…).</small>
         <div class="doble">
           <div><label for="vipSheriff">Al escribir por primera vez en el directo</label>
-            <select id="vipSheriff" data-campo="vipSheriff"><option value="si">Cartel «SHERIFF DEL PUEBLO»</option><option value="no">Nada</option></select></div>
+            <select id="vipSheriff" data-campo="vipSheriff"><option value="si">Cartel de VIP</option><option value="no">Nada</option></select></div>
           <div><label for="vipNuevo">Cuando nombras un VIP nuevo</label>
-            <select id="vipNuevo" data-campo="vipNuevo"><option value="si">Cartel «NUEVO SHERIFF»</option><option value="no">Nada</option></select></div>
+            <select id="vipNuevo" data-campo="vipNuevo"><option value="si">Cartel de VIP nuevo</option><option value="no">Nada</option></select></div>
         </div>
         <label for="vipInsignia">Estrella junto al nombre en sus carteles (subs, duelos…)</label>
         <select id="vipInsignia" data-campo="vipInsignia"><option value="si">Sí</option><option value="no">No</option></select>
-        <label for="delitoVip">Frase del sheriff</label><input id="delitoVip" data-campo="delitoVip">
-        <label for="delitoVipNuevo">Frase del nuevo sheriff</label><input id="delitoVipNuevo" data-campo="delitoVipNuevo">
+        <label for="delitoVip">Frase del VIP</label><input id="delitoVip" data-campo="delitoVip">
+        <label for="delitoVipNuevo">Frase del VIP nuevo</label><input id="delitoVipNuevo" data-campo="delitoVipNuevo">
       </fieldset>
 
       <fieldset>
@@ -288,7 +361,7 @@
           <div><label for="creditosCastigos">Título de esa sección</label><input id="creditosCastigos" data-campo="creditosCastigos"></div>
         </div>
         <div class="doble">
-          <div><label for="creditosVipSeccion">Sheriffs (VIP) del día</label>
+          <div><label for="creditosVipSeccion">VIP del día</label>
             <select id="creditosVipSeccion" data-campo="creditosVipSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
           <div><label for="creditosRaidsSeccion">Raids recibidos</label>
             <select id="creditosRaidsSeccion" data-campo="creditosRaidsSeccion"><option value="si">Sí</option><option value="no">No</option></select></div>
@@ -340,9 +413,7 @@
           <option value="abajo">Abajo (centro)</option>
         </select>
         <small>Pulsa en la pantalla pequeña el sitio donde quieres los carteles. Más abajo, en «¿Qué cartel quieres pintar?», puedes poner un tipo de cartel en otro sitio o con otro tamaño (por ejemplo, los castigos en el centro y grandes). Marca «Ver con el tamaño y la posición reales» debajo de la vista previa para comprobarlo.<br>💡 También puedes mover y agrandar la fuente entera en OBS: haz clic en ella dentro de la escena y arrástrala o tira de sus esquinas rojas.</small>
-        <label for="sheriffJuego">⭐ Dibujos de Lapoblet sheriff</label>
-        <select id="sheriffJuego" data-campo="sheriffJuego"><option value="chaleco">Con chaleco y pañuelo</option><option value="clasica">Clásicos (camiseta de rayas)</option></select>
-        <small>Salen junto a los carteles de castigo, no vas, raid, VIP y duelo. En cada cartel (aquí debajo) puedes apagarla, cambiarla de lado o de tamaño, o subir otro dibujo.</small>
+        <small>🧍 <b>Tu personaje:</b> si subes tu ilustración en «Tus imágenes», sale junto a los carteles de castigo, no vas, raid, VIP y duelo. En cada cartel (aquí debajo) puedes apagarlo, cambiarlo de lado o de tamaño, o subir un dibujo distinto para ese cartel.</small>
         <label for="tipo-diseno">¿Qué cartel quieres pintar?</label>
         <select id="tipo-diseno"></select>
         <div id="grupos-diseno"></div>
@@ -378,7 +449,7 @@
         <div id="galeria-emotes" class="galeria"></div>
         <b style="display:block;margin-top:10px">Subir un emote propio</b>
         <div class="doble">
-          <div><label for="emote-nombre">Nombre (una palabra, como en el chat)</label><input id="emote-nombre" placeholder="pobletHype"></div>
+          <div><label for="emote-nombre">Nombre (una palabra, como en el chat)</label><input id="emote-nombre" placeholder="miCanalHype"></div>
           <div><label for="emote-archivo">Imagen o GIF</label><input id="emote-archivo" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div>
         </div>
         <div class="botones izquierda"><button type="button" class="secundario oscuro" id="emote-subir">➕ Añadir emote</button></div>
@@ -428,7 +499,7 @@
 
       <fieldset>
         <legend>Rangos por antigüedad</legend>
-        <small>El «título de forajido» que recibe cada sub según los meses que lleva.</small>
+        <small>El título (rango) que recibe cada sub según los meses que lleva.</small>
         <div class="doble" id="rangos"></div>
       </fieldset>
 
@@ -470,8 +541,8 @@
         <button data-ejemplo="duelo">Duelo</button>
         <button data-ejemplo="hito">Hito 12 meses</button>
         <button data-ejemplo="fianza">Fianza</button>
-        <button data-ejemplo="vip">Sheriff VIP</button>
-        <button data-ejemplo="primero">Primer forajido</button>
+        <button data-ejemplo="vip">VIP</button>
+        <button data-ejemplo="primero">Primera persona</button>
         <button data-ejemplo="aniversario">Aniversario</button>
         <button data-ejemplo="apuesta">Apuesta</button>
         <button data-ejemplo="lurk">!lurk</button>
@@ -505,6 +576,7 @@
   <script src="js/temas.js"></script>
   <script src="js/temas-serie.js"></script>
   <script src="js/recompensa.js"></script>
+  <script src="js/ambientes.js"></script>
   <script src="js/emotes.js"></script>
   <script src="js/moneda.js"></script>
   <script src="js/textos.js"></script>
@@ -514,7 +586,9 @@
   <script>
     "use strict";
     const $ = (id) => document.getElementById(id);
-    const { textos: T, TEXTOS_POR_DEFECTO: D } = KitAlertas;
+    const { textos: T } = KitAlertas;
+    // Textos de serie del tema activo (salen en gris en los campos vacíos).
+    let D = KitAlertas.textosDelTema();
 
     const ETIQUETAS_RANGOS = ["1 mes", "2 a 5 meses", "6 a 11 meses", "12 a 23 meses", "24 a 35 meses", "36 meses o más"];
     const ETIQUETAS_REGALO = ["1 a 4 subs", "5 a 9 subs", "10 a 49 subs", "50 subs o más"];
@@ -536,7 +610,7 @@
 
     // ----- Sonidos -----
     const S = KitAlertas.sonidos;
-    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas", Raid: "Raid", Duelo: "Duelo", Fianza: "Fianza", Vip: "VIP", Primero: "Primer forajido", Aniversario: "Aniversario", Apuesta: "Apuestas", Lurk: "Diligencia (!lurk)" };
+    const NOMBRES_SONIDO = { 1: "Tier 1", 2: "Tier 2", 3: "Tier 3", Prime: "Prime", Follow: "Follow", Bits: "Bits", Castigo: "Castigo", NoVas: "No vas", Raid: "Raid", Duelo: "Duelo", Fianza: "Fianza", Vip: "VIP", Primero: "Primer mensaje", Aniversario: "Aniversario", Apuesta: "Apuestas", Lurk: "!lurk" };
     S.CLAVES.forEach((k) => {
       const fila = document.createElement("div");
       fila.className = "sonido";
@@ -640,20 +714,20 @@
       modo.setAttribute("aria-label", `Cómo se colocan los emotes (${t.nombre})`);
       [["", "En las esquinas del cartel"], ["fila", "En fila debajo del cartel"], ["lluvia", "Lluvia de emotes"]].forEach(([v, n]) => modo.appendChild(new Option(n, v)));
       g.append(le, ocultoEm, galEm, lm, modo);
-      // Lapoblet sheriff asomada por un lado del cartel.
+      // Personaje del streamer (ilustración propia) junto al cartel.
       const sh = document.createElement("div");
-      sh.className = "caja-sheriff";
-      sh.innerHTML = `<b style="display:block;margin-top:12px">⭐ Lapoblet sheriff</b>
-        <small>Lapoblet de sheriff, de cuerpo entero, junto al cartel. Si el cartel está pegado a un lado de la pantalla, ella se pone sola en el otro. Puedes subir tu propio dibujo: PNG con fondo transparente (máx. 2 MB).</small>
+      sh.className = "caja-personaje";
+      sh.innerHTML = `<b style="display:block;margin-top:12px">🧍 Tu personaje junto a este cartel</b>
+        <small>Sale tu ilustración (la general de «Tus imágenes» o una propia para este cartel). Si el cartel está pegado a un lado de la pantalla, se pone sola en el otro.</small>
         <div class="doble">
-          <div><label>¿Sale?</label><select data-campo="sheriff_${k}" aria-label="Lapoblet sheriff (${t.nombre})"><option value="">${["castigo", "novas", "raid", "vip", "duelo"].includes(k) ? "Sí (de serie)" : "No (de serie)"}</option><option value="si">Sí</option><option value="no">No</option></select></div>
-          <div><label>Lado</label><select data-campo="sheriffLado_${k}" aria-label="Lado del sheriff (${t.nombre})"><option value="">El de serie</option><option value="derecha">Derecha</option><option value="izquierda">Izquierda</option></select></div>
+          <div><label>¿Sale?</label><select data-campo="personaje_${k}" aria-label="Personaje (${t.nombre})"><option value="">${["castigo", "novas", "raid", "vip", "duelo"].includes(k) ? "Sí (de serie)" : "No (de serie)"}</option><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div><label>Lado</label><select data-campo="personajeLado_${k}" aria-label="Lado del personaje (${t.nombre})"><option value="">El de serie</option><option value="derecha">Derecha</option><option value="izquierda">Izquierda</option></select></div>
         </div>
         <div class="doble">
-          <div><label>Altura</label><select data-campo="sheriffAlto_${k}" aria-label="Altura del sheriff (${t.nombre})"><option value="">Abajo (de pie)</option><option value="medio">En medio</option><option value="arriba">Arriba</option></select></div>
-          <div><label>Tamaño</label><select data-campo="sheriffTam_${k}" aria-label="Tamaño del sheriff (${t.nombre})"><option value="60">Pequeño</option><option value="80">Mediano</option><option value="">Normal</option><option value="130">Grande</option><option value="170">Muy grande</option></select></div>
+          <div><label>Altura</label><select data-campo="personajeAlto_${k}" aria-label="Altura del personaje (${t.nombre})"><option value="">Abajo (de pie)</option><option value="medio">En medio</option><option value="arriba">Arriba</option></select></div>
+          <div><label>Tamaño</label><select data-campo="personajeTam_${k}" aria-label="Tamaño del personaje (${t.nombre})"><option value="60">Pequeño</option><option value="80">Mediano</option><option value="">Normal</option><option value="130">Grande</option><option value="170">Muy grande</option></select></div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input type="file" accept="image/png,image/webp,image/gif" data-sheriff-subir="${k}" aria-label="Subir dibujo de sheriff (${t.nombre})"><button type="button" class="secundario oscuro" data-sheriff-quitar="${k}" style="padding:6px 10px">Usar el de serie</button></div>`;
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input type="file" accept="image/png,image/webp,image/gif" data-imagen-subir="personaje_${k}" aria-label="Subir dibujo para este cartel (${t.nombre})"><button type="button" class="secundario oscuro" data-imagen-quitar="personaje_${k}" style="padding:6px 10px">Usar el general</button></div>`;
       g.appendChild(sh);
       const materia = t.metal ? "Color del metal" : "Color del papel";
       [["tituloColor_", "Color del título"], ["tinta_", "Color de las demás letras"], ["fondo_", materia], ["marco_", "Color del marco de la foto"]].forEach(([c, texto]) => {
@@ -769,7 +843,7 @@
         document.querySelector(`[data-campo="textura_${k}"]`).value = "";
         document.querySelector(`[data-campo="posicion_${k}"]`).value = "";
         document.querySelector(`[data-campo="tamano_${k}"]`).value = "";
-        ["sheriff_", "sheriffLado_", "sheriffAlto_", "sheriffTam_"].forEach((c) => { document.querySelector(`[data-campo="${c + k}"]`).value = ""; });
+        ["personaje_", "personajeLado_", "personajeAlto_", "personajeTam_"].forEach((c) => { document.querySelector(`[data-campo="${c + k}"]`).value = ""; });
       });
       document.querySelectorAll("select").forEach((el) => { if (el.pintarRejilla) el.pintarRejilla(); });
       guardarYa();
@@ -878,48 +952,52 @@
     });
     globalThis.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("kitAlertas.emotes")) pintarEmotes(); });
 
-    // ----- Diligencia propia (!lurk) -----
-    // Dibujos de Lapoblet sheriff (uno por tipo de cartel).
-    document.querySelectorAll("[data-sheriff-subir]").forEach((inp) => inp.addEventListener("change", () => {
-      const k = inp.dataset.sheriffSubir, f = inp.files[0];
+    // ----- Imágenes propias de cada tema (personaje, vehículo, moneda) -----
+    const TM = KitAlertas.temas;
+    const IMAGENES = [
+      ["personaje", "🧍 Tu personaje", "Tu ilustración de cuerpo entero. Sale junto a los carteles de castigo, no vas, raid, VIP y duelo.", "castigo"],
+      ["lurk", "🚀 Tu vehículo del !lurk", "Mirando hacia la derecha. La foto de quien hace lurk sale en un medallón encima. Para usarlo, elige «El mío» en el apartado del !lurk.", "lurk"],
+      ["moneda", "🪙 Tu moneda", "Icono cuadrado que sale junto a la recompensa (en lugar de la moneda del tema).", "plata"],
+    ];
+    function pintarImagenes() {
+      const caja = $("imagenes-tema");
+      caja.replaceChildren();
+      IMAGENES.forEach(([k, nombre, ayuda, ejemplo]) => {
+        const d = document.createElement("div");
+        d.className = "imagen-tema";
+        const actual = TM.imagen(k);
+        d.innerHTML = `<b>${nombre}</b><small>${ayuda}</small><div class="fila-imagen">${actual ? `<img src="${actual}" alt="">` : '<span class="sin-imagen">Sin imagen</span>'}<input type="file" accept="image/png,image/webp,image/gif" data-imagen-subir="${k}" data-ejemplo-imagen="${ejemplo}" aria-label="Subir: ${nombre}"><button type="button" class="secundario oscuro" data-imagen-quitar="${k}" ${actual ? "" : "hidden"}>Quitar</button></div>`;
+        caja.appendChild(d);
+      });
+    }
+    pintarImagenes();
+    document.addEventListener("change", (e) => {
+      const inp = e.target;
+      if (!inp.dataset || !inp.dataset.imagenSubir) return;
+      const k = inp.dataset.imagenSubir, f = inp.files[0];
       if (!f) return;
       if (f.size > 2 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 2 MB)."; return; }
       const lector = new FileReader();
       lector.onload = () => {
         try {
-          localStorage.setItem("kitAlertas.sheriff." + k, lector.result);
-          $("estado").textContent = "✔ Dibujo de sheriff guardado. Ya sale en la vista previa.";
-          guardarYa();
+          TM.guardarImagen(k, lector.result);
+          $("estado").textContent = "✔ Imagen guardada en este tema. Ya sale en la vista previa.";
+          pintarImagenes();
+          if (k === "lurk" && $("lurkEstilo").value !== "propia") { $("lurkEstilo").value = "propia"; guardarYa(); }
+          mostrar(inp.dataset.ejemploImagen || (k.startsWith("personaje_") ? k.slice(10) : undefined));
         } catch (_e) { $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña."; }
       };
       lector.readAsDataURL(f);
-    }));
-    document.querySelectorAll("[data-sheriff-quitar]").forEach((b) => b.addEventListener("click", () => {
-      localStorage.removeItem("kitAlertas.sheriff." + b.dataset.sheriffQuitar);
-      $("estado").textContent = "✔ Vuelve el dibujo de sheriff de serie.";
-      guardarYa();
-    }));
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest("[data-imagen-quitar]");
+      if (!b) return;
+      TM.guardarImagen(b.dataset.imagenQuitar, "");
+      $("estado").textContent = "✔ Imagen quitada.";
+      pintarImagenes();
+      mostrar();
+    });
 
-    $("lurk-imagen").addEventListener("change", () => {
-      const f = $("lurk-imagen").files[0];
-      if (!f) return;
-      if (f.size > 2 * 1024 * 1024) { $("estado").textContent = "✘ La imagen pesa demasiado (máx. 2 MB)."; return; }
-      const lector = new FileReader();
-      lector.onload = () => {
-        try {
-          localStorage.setItem("kitAlertas.lurkImagen", lector.result);
-          $("estado").textContent = "✔ Diligencia propia guardada. Pulsa «Ver diligencia» para verla.";
-          mostrar("lurk");
-        } catch (_e) { $("estado").textContent = "✘ No cabe: prueba con una imagen más pequeña."; }
-      };
-      lector.readAsDataURL(f);
-    });
-    $("lurk-quitar").addEventListener("click", () => {
-      localStorage.removeItem("kitAlertas.lurkImagen");
-      $("lurk-imagen").value = "";
-      $("estado").textContent = "✔ Vuelve la diligencia de serie.";
-      mostrar("lurk");
-    });
     [...T.FUENTES_TITULO, ...T.FUENTES_TEXTO].forEach((f) => {
       const l = document.createElement("link");
       l.rel = "stylesheet";
@@ -973,6 +1051,7 @@
         const vals = [...document.querySelectorAll(`[data-lista="${lista}"]`)].map((el) => el.value.trim());
         if (vals.some(Boolean)) t[lista] = vals;
       }
+      t.tema = KitAlertas.temas.idActivo();
       return t;
     }
 
@@ -994,17 +1073,17 @@
       oro: { tipo: "renovacion", tier: "3000", meses: 36, usuario: "OroPuro", plus: { suma: 6, antes: 296, despues: 302, objetivo: 300, alcanzado: true } },
       regalo: { tipo: "regalo", tier: "1000", cantidad: 20, anonimo: true, plus: { suma: 0, antes: 302, despues: 302, objetivo: 300 } },
       prime: { tipo: "nuevo", tier: "1000", prime: true, usuario: "Corona_Morada" },
-      bits: { tipo: "bits", bits: 1500, usuario: "Lluvia_De_Bits", mensaje: "¡Yeehaw, sheriff!" },
+      bits: { tipo: "bits", bits: 1500, usuario: "Lluvia_De_Bits", mensaje: "¡Vamos! {e1}" },
       follow: { tipo: "follow", usuario: "Recien_Llegado" },
       castigo: { tipo: "castigo", usuario: "Spoileador", mensaje: "por spoilear el final" },
       novas: { tipo: "novas", usuario: "Fiestero_99", mensaje: "a la fiesta" },
       raid: { tipo: "raid", usuario: "BandaDelSur", viewers: 87 },
-      duelo: { tipo: "duelo", usuario: "Pistolera_Rapida", rival: "Vaquero_Lento" },
+      duelo: { tipo: "duelo", usuario: "Ana_Gamer", rival: "Pepe_Streams" },
       hito: { tipo: "renovacion", tier: "2000", meses: 12, usuario: "Plata_Fiel" },
       fianza: { tipo: "fianza", usuario: "Spoileador", pagador: "Buen_Amigo" },
       vip: { tipo: "vip", usuario: "Estrella_Fiel" },
       resubMensaje: { tipo: "renovacion", tier: "1000", meses: 8, usuario: "ElViajero", mensaje: "¡8 meses en la banda! {e1} Gracias por cada directo {e2}" },
-      bitsLargo: { tipo: "bits", bits: 500, usuario: "Lluvia_De_Bits", mensaje: "{e1} Lapoblet, esto es para que te compres un caballo nuevo, que el de ayer se escapó del saloon otra vez y nadie lo encuentra. ¡Yeehaw! {e2} {e1} Y que viva el pueblo entero, sheriff incluido, aunque nos castigue cada dos por tres {e2}" },
+      bitsLargo: { tipo: "bits", bits: 500, usuario: "Lluvia_De_Bits", mensaje: "{e1} Esto es para que te compres un teclado nuevo, que el de ayer ya no tiene ni la tecla de la E y así no hay quien escriba en el chat. {e2} {e1} Y que viva la comunidad entera, mods incluidos, aunque nos castiguen cada dos por tres {e2}" },
       primero: { tipo: "primero", usuario: "Madrugador_77" },
       aniversario: { tipo: "aniversario", usuario: "Vecina_Fiel", anos: 2 },
       apuestainicio: { tipo: "apuestainicio", pregunta: "¿Saldrá viva de la partida?", opciones: ["Sí, como siempre", "Ni de broma"] },
@@ -1024,7 +1103,7 @@
       const w = $("lienzo").contentWindow;
       const forzar = $("ver-real").checked ? {} : { escala: 1, posicion: "centro" };
       w.postMessage({ origen: "se-busca-prueba", limpiar: true, ...forzar, textos: recoger() }, "*");
-      w.postMessage({ origen: "se-busca-prueba", canal: "Lapoblet", duracion: 60, ...forzar, textos: recoger(), evento: conEmotes({ ...EJEMPLOS[ultimo] }) }, "*");
+      w.postMessage({ origen: "se-busca-prueba", canal: "MiCanal", duracion: 60, ...forzar, textos: recoger(), evento: conEmotes({ ...EJEMPLOS[ultimo] }) }, "*");
     }
     $("lienzo").addEventListener("load", () => mostrar());
 
@@ -1115,7 +1194,124 @@
       $("estado").textContent = "✔ Todo vuelve a estar como al principio.";
       mostrar();
     });
+    // ----- Galería y editor de temas -----
+    const AMB = KitAlertas.ambientes;
+    function pintarAmbienteHoy() {
+      const hoy = AMB.porFecha();
+      const a = AMB.AMBIENTES[hoy];
+      $("ambiente-hoy").textContent = "Hoy, en automático, toca: " + (a ? a.nombre : "ninguna");
+    }
+    function pintarTemas() {
+      const actual = TM.idActivo();
+      const caja = $("galeria-temas");
+      caja.replaceChildren();
+      TM.lista().forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tarjeta-tema" + (t.id === actual ? " elegido" : "");
+        b.dataset.tema = t.id;
+        b.setAttribute("aria-pressed", t.id === actual ? "true" : "false");
+        const muestras = (t.colores || []).map((c) => `<i style="background:${c}"></i>`).join("");
+        b.innerHTML = `<span class="emoji">${t.emoji || "🎨"}</span><b></b><small></small><span class="muestras">${muestras}</span>`;
+        b.querySelector("b").textContent = t.nombre + (t.propio ? " (tuyo)" : "");
+        b.querySelector("small").textContent = t.descripcion || "";
+        caja.appendChild(b);
+      });
+      const t = TM.activo();
+      $("tema-propio").hidden = !t.propio;
+      if (t.propio) {
+        $("tema-nombre").value = t.nombre;
+        $("tema-emoji").value = t.emoji || "";
+        const sel = $("tema-base");
+        sel.replaceChildren();
+        Object.values(TM.DE_SERIE).forEach((b) => {
+          const o = document.createElement("option");
+          o.value = b.id;
+          o.textContent = `${b.emoji} Como «${b.nombre}»`;
+          sel.appendChild(o);
+        });
+        sel.value = t.base;
+      }
+      pintarAmbienteHoy();
+    }
+    function cambiarDeTema(id, aviso) {
+      TM.elegir(id);
+      TM.fijar(null);
+      D = KitAlertas.textosDelTema();
+      rellenar();
+      pintarImagenes();
+      pintarTemas();
+      $("estado").textContent = aviso || `✔ Tema «${TM.activo().nombre}» puesto. La alerta ya lo usa.`;
+      mostrar();
+    }
+    $("galeria-temas").addEventListener("click", (e) => {
+      const b = e.target.closest(".tarjeta-tema");
+      if (b && b.dataset.tema !== TM.idActivo()) cambiarDeTema(b.dataset.tema);
+    });
+    function copiarImagenes(desde, hacia) {
+      ["personaje", "lurk", "moneda", ...Object.keys(DZ.TIPOS).map((k) => "personaje_" + k)].forEach((k) => {
+        const v = TM.imagen(k, desde);
+        if (v) try { TM.guardarImagen(k, v, hacia); } catch (_e) { /* sin sitio */ }
+      });
+    }
+    $("tema-duplicar").addEventListener("click", () => {
+      const desde = TM.idActivo();
+      let cambios = {};
+      try { cambios = JSON.parse(localStorage.getItem("kitAlertas.textos." + desde) || "{}") || {}; } catch (_e) { /* nada */ }
+      const id = TM.duplicar(desde, null, cambios);
+      copiarImagenes(desde, id);
+      cambiarDeTema(id, "✔ Copia creada. Ponle nombre arriba y cambia lo que quieras: el tema original no se toca.");
+      $("tema-nombre").focus();
+    });
+    $("tema-cero").addEventListener("click", () => {
+      const id = TM.duplicar("neutro", "Mi tema");
+      cambiarDeTema(id, "✔ Tema nuevo creado. Ponle nombre y cambia textos, colores y letras más abajo.");
+      $("tema-nombre").focus();
+    });
+    $("tema-nombre").addEventListener("change", () => { TM.renombrar(TM.idActivo(), $("tema-nombre").value.trim()); pintarTemas(); });
+    $("tema-emoji").addEventListener("change", () => { TM.renombrar(TM.idActivo(), null, $("tema-emoji").value.trim()); pintarTemas(); });
+    $("tema-base").addEventListener("change", () => { TM.cambiarBase(TM.idActivo(), $("tema-base").value); cambiarDeTema(TM.idActivo(), "✔ Aspecto cambiado."); });
+    $("tema-exportar").addEventListener("click", () => {
+      const datos = TM.exportar(TM.idActivo());
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
+      a.download = (datos.nombre || "tema").replace(/[^\wáéíóúñü -]/gi, "").trim().replace(/\s+/g, "-") + ".tema.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      $("estado").textContent = "✔ Tema guardado en Descargas. Pásaselo a quien quieras: lo abre aquí mismo.";
+    });
+    let borrandoTema = null;
+    $("tema-borrar").addEventListener("click", () => {
+      if (!borrandoTema) {
+        $("tema-borrar").textContent = "⚠️ Pulsa otra vez para borrarlo";
+        borrandoTema = setTimeout(() => { borrandoTema = null; $("tema-borrar").textContent = "🗑️ Borrar este tema"; }, 4000);
+        return;
+      }
+      clearTimeout(borrandoTema); borrandoTema = null;
+      $("tema-borrar").textContent = "🗑️ Borrar este tema";
+      TM.borrar(TM.idActivo());
+      cambiarDeTema(TM.idActivo(), "✔ Tema borrado. Vuelves al tema por defecto.");
+    });
+    $("tema-importar").addEventListener("change", () => {
+      const f = $("tema-importar").files[0];
+      if (!f) return;
+      const lector = new FileReader();
+      lector.onload = () => {
+        try {
+          const id = TM.importar(JSON.parse(lector.result));
+          cambiarDeTema(id, "✔ Tema añadido y puesto. Lo tienes en la lista de arriba.");
+        } catch (_e) {
+          $("estado").textContent = "✘ Ese archivo no es un tema. Pide que te lo pasen otra vez (termina en .tema.json).";
+        }
+        $("tema-importar").value = "";
+      };
+      lector.readAsText(f);
+    });
+    addEventListener("storage", (e) => {
+      if (e.key === TM.CLAVE_TEMA || e.key === TM.CLAVE_PROPIOS) { D = KitAlertas.textosDelTema(); rellenar(); pintarImagenes(); pintarTemas(); }
+    });
     rellenar();
+    pintarTemas();
 
     // ----- Cumpleaños (se guarda en los ajustes de la carpeta cumple/) -----
     function ajustesCumple() {

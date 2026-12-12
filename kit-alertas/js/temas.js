@@ -117,6 +117,10 @@
   function renombrar(id, nombre, emoji) {
     guardarPropios(propios().map((t) => t.id === id ? { ...t, nombre: String(nombre || t.nombre).slice(0, 40), emoji: emoji || t.emoji } : t));
   }
+  function cambiarBase(id, base) {
+    if (!DE_SERIE[base]) return;
+    guardarPropios(propios().map((t) => t.id === id ? { ...t, base } : t));
+  }
   function borrar(id) {
     guardarPropios(propios().filter((t) => t.id !== id));
     try {
@@ -215,6 +219,7 @@
       propios,
       duplicar,
       renombrar,
+      cambiarBase,
       borrar,
       importar,
       exportar,
